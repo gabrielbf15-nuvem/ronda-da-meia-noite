@@ -1,4 +1,4 @@
-import { ICONES } from 'virtual:icones'
+import ICONES from 'virtual:icones'
 
 /** Desenhos de game-icons.net (CC BY 3.0). O nome precisa aparecer escrito em algum arquivo de src. */
 export function Icone({ nome, tamanho = 4 }: { nome: string; tamanho?: number }) {
