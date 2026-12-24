@@ -91,6 +91,13 @@ vec3 c=vec3(1.,.24+q*.72,.07+clamp((q-.55)*2.2,0.,1.)*.65);gl_FragColor=vec4(c*a
   })
 }
 
+/** Mancha escura e mole, para sombra no chão. */
+export function materialSombra(forca: number): THREE.ShaderMaterial {
+  const m = materialBrilho('#000000', 1)
+  m.fragmentShader = m.fragmentShader.replace('vec4(cor*a,0.)', `vec4(0.,0.,0.,min(a*1.6,${forca.toFixed(2)}))`)
+  return m
+}
+
 /** Brilho redondo, somado à cena. */
 export function materialBrilho(cor: string, forca: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
@@ -377,7 +384,9 @@ export class Palco {
     conf.camadas.forEach((c, i) => {
       por1(this.camada(c, texturas[i]!))
       for (const f of conf.fogos ?? []) if (f.depois === c.img) this.fogo(f, por1)
-      for (const p of conf.sentados ?? []) if (p.depois === c.img) por1(this.sentado(p))
+      if (conf.sol?.depois === c.img)
+        for (const [lado, forca] of [[170, 1.5], [760, 0.3]] as const) por1(quadro(materialBrilho('#ffd9a0', forca), conf.sol.x, conf.sol.y, lado, lado, c.prof))
+      for (const p of conf.sentados ?? []) if (p.depois === c.img) this.sentado(p, por1)
       for (const n of conf.nevoas ?? [])
         if (n.depois === c.img) {
           const m = materialNevoa(n.cor, n.forca)
@@ -434,7 +443,7 @@ export class Palco {
     this.aoTrocar?.(false)
   }
 
-  private sentado({ img, x, y, s, vira, prof, cor }: NonNullable<Cena['sentados']>[number]) {
+  private sentado({ img, x, y, s, vira, prof, cor }: NonNullable<Cena['sentados']>[number], por1: (o: THREE.Object3D) => void) {
     const m = materialFigura(null)
     m.uniforms.op!.value = 0
     if (vira) m.uniforms.quadro!.value.set(1, 0, -1, 1)
@@ -449,7 +458,10 @@ export class Palco {
     })
     const f = (FIGURAS as Record<string, Medida>)[img]!
     const k = s / f.escala
-    return quadro(m, x, y, f.w * k, f.h * k, prof, vira ? 1 - f.pe : f.pe, 0.97)
+    const pe = vira ? 1 - f.pe : f.pe
+    // sombra de contato: uma larga e mole no chão, outra curta debaixo do tronco e das botas
+    for (const [w, h, forca] of [[1.5, 0.42, 0.5], [1.05, 0.17, 0.8]] as const) por1(quadro(materialSombra(forca), x + (0.5 - pe) * f.w * k, y - f.h * k * 0.05, f.w * k * w, f.h * k * h, prof))
+    por1(quadro(m, x, y, f.w * k, f.h * k, prof, pe, 0.97))
   }
 
   private cavaleiro(img: string, x: number, y: number, s: number, prof: number, passo: boolean, fase: number, silhueta = false, cor?: [number, number, number]) {

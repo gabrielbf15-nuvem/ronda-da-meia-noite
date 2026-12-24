@@ -268,9 +268,10 @@ ul, ol { list-style: none; }
 .compacto .recompensa .mao { margin: 1.6rem 0 .4rem; }
 .compacto .acampamento-objetivo { max-width: 34rem; margin-top: -5.4rem; }
 .compacto .acampamento-objetivo p { font-size: var(--t-pequeno); margin-top: .4rem; }
-.compacto .lugares { position: static; width: auto; aspect-ratio: auto; transform: none; margin-top: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .8rem; padding-bottom: .8rem; }
+/* em coluna à esquerda: em fileira embaixo, os botões cobririam quem senta em volta do fogo */
+.compacto .lugares { position: static; width: auto; aspect-ratio: auto; transform: none; margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
 .compacto .lugares .lugar { position: static; transform: none; font-size: 2.6rem; padding: 0 1.4rem .2rem 1rem; }
-.compacto .acampamento-baixo { margin-top: 0; gap: .8rem; }
+.compacto .acampamento-baixo { position: absolute; right: max(2rem, env(safe-area-inset-right)); bottom: max(1.2rem, env(safe-area-inset-bottom)); gap: .8rem; }
 .compacto .painel { width: 98vw; height: 97vh; }
 .compacto .colunas { gap: 3rem; }
 .compacto .fichas { grid-template-columns: repeat(auto-fill, minmax(46rem, 1fr)); gap: 2rem 3rem; }

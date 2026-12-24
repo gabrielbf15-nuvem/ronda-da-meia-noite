@@ -26,6 +26,7 @@ export interface Cena {
   fogos?: (Depois & { x: number; y: number; w: number; h: number; prof: number; brilho?: number; soLuz?: boolean })[]
   /** Gente sentada, com a medida em figuras.json. `vira` olha para a esquerda. */
   sentados?: (Depois & { img: string; x: number; y: number; s: number; vira: boolean; prof: number; cor: [number, number, number] })[]
+  sol?: Depois & { x: number; y: number }
   nevoas?: (Depois & { y: number; h: number; prof: number; cor: string; forca: number })[]
   olhos?: (Depois & { x: number; y: number; s: number; fase: number })[]
   pontos?: (Depois & { tipo: 'faiscas' | 'vagalumes' | 'brasas'; n: number; x: number; y: number; w: number; h: number })[]
@@ -174,32 +175,32 @@ const batalhaPintada = (id: Lugar) => (o: OpcoesCena): Cena => {
 /** A pintura já traz barraca, carroça e cavalos: cada melhoria comprada acende um lampião no seu canto. */
 const LAMPIOES: [string, number, number][] = [['barraca', 300, 800], ['curral', 1640, 520], ['altar', 690, 610], ['paiol', 1390, 745], ['cozinha', 1120, 985]]
 
-/** Lugares em volta do fogo do acampamento pintado, na ordem em que se ocupam. */
+/** Lugares no chão claro em volta do fogo do acampamento pintado, na ordem em que se ocupam. */
 const BANCOS = [
-  { x: 705, y: 965, s: 1.95, vira: false, prof: 11.6 },
-  { x: 1245, y: 965, s: 1.95, vira: true, prof: 11.6 },
-  { x: 850, y: 772, s: 1.4, vira: false, prof: 12.2 },
-  { x: 1215, y: 765, s: 1.4, vira: true, prof: 12.2 },
+  { x: 850, y: 945, s: 1.5, vira: false, prof: 11.6 },
+  { x: 1180, y: 945, s: 1.5, vira: true, prof: 11.6 },
+  { x: 835, y: 785, s: 1.25, vira: false, prof: 12.2 },
+  { x: 1175, y: 785, s: 1.25, vira: true, prof: 12.2 },
 ]
-/** Quem ainda não tem pintura senta como vulto, na forma de quem tem. */
-const VULTO: Record<string, string> = { rosa: 'firmina' }
+/** Pinturas que ainda não batem com o retrato ou com a época: a pessoa só senta quando a pintura nova chegar. */
+const A_REPINTAR = ['tomas', 'sete']
+export const temAssento = (id: string) => ARTE.includes(`sentado-${id}`) && !A_REPINTAR.includes(id)
 
 const acampamentoPintado = (o: OpcoesCena): Cena => {
   const noite = o.noite ?? true
   const img = 'pintura-acampamento'
   const lampioes = LAMPIOES.filter(([nome]) => o.campo?.includes(nome))
-  const sentados = (o.sentados ?? []).slice(0, BANCOS.length).map((id, i) => {
-    const pintado = ARTE.includes(`sentado-${id}`)
-    return {
-      depois: img, ...BANCOS[i]!, img: `sentado-${pintado ? id : (VULTO[id] ?? 'sete')}`,
-      cor: (pintado ? (noite ? [0.86, 0.82, 0.82] : [1.05, 0.95, 0.88]) : noite ? [0.16, 0.13, 0.13] : [0.3, 0.24, 0.22]) as [number, number, number],
-    }
-  })
+  const sentados = (o.sentados ?? []).filter(temAssento).slice(0, BANCOS.length).map((id, i) => ({
+    depois: img, ...BANCOS[i]!, img: `sentado-${id}`,
+    cor: (noite ? [0.86, 0.82, 0.82] : [1.05, 0.95, 0.88]) as [number, number, number],
+  }))
   return {
     camadas: [pintura('acampamento', noite)],
     // os de trás primeiro
     sentados: sentados.sort((a, b) => b.prof - a.prof),
     quinto: o.quinto ? { depois: img, x: 560, y: 470, escala: 0.26 } : undefined,
+    // de dia, a lua da pintura vira sol atrás das nuvens
+    sol: noite ? undefined : { depois: img, x: 468, y: 100 },
     fogos: [{ depois: img, x: 966, y: 812, w: 150, h: 230, prof: 13 }, ...lampioes.map(([, x, y]) => ({ depois: img, x, y, w: 26, h: 50, prof: 12.8, brilho: 7 }))],
     nevoas: [{ depois: img, y: 470, h: 190, prof: 12.6, cor: noite ? '#8fa3b6' : '#d9b48a', forca: 0.24 }],
     olhos: noite ? OLHOS_ACAMPAMENTO.map((e) => ({ ...e, depois: img })) : [],
