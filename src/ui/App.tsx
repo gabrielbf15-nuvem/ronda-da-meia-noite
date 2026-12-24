@@ -35,6 +35,9 @@ ajustarEscala()
 
 const campoDe = (c: Campanha) => Object.entries(c.melhorias).filter(([, v]) => v > 0).map(([k]) => k)
 
+/** Tomás e os companheiros. O jogador não aparece: é ele quem olha. */
+const emVolta = (c: Campanha) => ['tomas', ...ativos(c).filter((i) => !i.protagonista).map((i) => i.id)]
+
 function cenaDe(c: Campanha | null, viajando: boolean, criando: boolean): [NomeCena, OpcoesCena] {
   if (!c) return [criando ? 'criacao' : 'menu', {}]
   const n = noite(c)
@@ -46,13 +49,13 @@ function cenaDe(c: Campanha | null, viajando: boolean, criando: boolean): [NomeC
   if (viajando) return ['viagem', { noite: n, cavaleiros, quinto: c.quintoCavaleiro }]
   switch (c.fase) {
     case 'acampamento':
-      return ['acampamento', { noite: n, cavaleiros, quinto: c.quintoCavaleiro, campo: campoDe(c) }]
+      return ['acampamento', { noite: n, cavaleiros, sentados: emVolta(c), quinto: c.quintoCavaleiro, campo: campoDe(c) }]
     case 'evento':
     case 'consequencia':
     case 'recompensa':
       // quem chega à fogueira de Tomás ainda não tem acampamento: são ele e mais três em volta do fogo
-      if (c.evento?.id === 'fogueiraDeTomas') return ['acampamento', { noite: true, cavaleiros: 4, semPouso: true }]
-      if (noFogo) return ['acampamento', { noite: n, cavaleiros, campo: campoDe(c) }]
+      if (c.evento?.id === 'fogueiraDeTomas') return ['acampamento', { noite: true, cavaleiros: 4, sentados: ['tomas', 'bento', 'sinha', 'sete'], semPouso: true }]
+      if (noFogo) return ['acampamento', { noite: n, cavaleiros, sentados: emVolta(c), campo: campoDe(c) }]
       return [`lugar:${onde}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), quinto: c.quintoCavaleiro }]
     case 'mapa':
       return ['mapa', {}]

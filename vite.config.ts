@@ -47,7 +47,7 @@ function arte(): Plugin {
     resolveId: (n) => (n === 'virtual:arte' ? id : undefined),
     load(n) {
       if (n !== id) return
-      return `export default ${JSON.stringify(readdirSync(pasta).filter((a) => /^(retrato|pintura)-/.test(a)).map((a) => a.replace('.webp', '')))}`
+      return `export default ${JSON.stringify(readdirSync(pasta).filter((a) => /^(retrato|pintura|sentado)-/.test(a)).map((a) => a.replace('.webp', '')))}`
     },
   }
 }
