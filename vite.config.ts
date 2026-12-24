@@ -38,7 +38,7 @@ function icones(): Plugin {
   }
 }
 
-/** `virtual:arte` diz quais imagens existem em public/arte, para a tela usar um retrato pintado assim que ele aparecer. */
+/** `virtual:arte` diz quais imagens existem em public/arte, para a tela usar uma pintura assim que ela aparecer. */
 function arte(): Plugin {
   const id = '\0virtual:arte'
   const pasta = join(import.meta.dirname, 'public/arte')
@@ -47,7 +47,7 @@ function arte(): Plugin {
     resolveId: (n) => (n === 'virtual:arte' ? id : undefined),
     load(n) {
       if (n !== id) return
-      return `export default ${JSON.stringify(readdirSync(pasta).filter((a) => a.startsWith('retrato-')).map((a) => a.replace('.webp', '')))}`
+      return `export default ${JSON.stringify(readdirSync(pasta).filter((a) => /^(retrato|pintura)-/.test(a)).map((a) => a.replace('.webp', '')))}`
     },
   }
 }
