@@ -1,4 +1,6 @@
-import type { Campanha, Perfil } from './tipos'
+import type { Campanha, NivelId, Perfil } from './tipos'
+import { CARTAS } from './dados/cartas'
+import { FINAIS } from './dados/mundo'
 
 /*
  * Tudo fica no navegador, em IndexedDB: a campanha atual, a cópia anterior
@@ -12,6 +14,7 @@ const PERFIL = 'perfil'
 
 export const PERFIL_VAZIO: Perfil = {
   versao: 1, criaturas: [], cartas: [], finais: [], campanhas: 0, eventos: [], caidos: [], ultimoFinal: null, ultimaCampanha: null,
+  nivelLiberado: 1, segredos: [],
 }
 
 function abrir(): Promise<IDBDatabase> {
@@ -54,6 +57,7 @@ function atualizarPerfil(p: Perfil, c: Campanha): Perfil {
     novo.caidos = [...c.caidos, ...p.caidos].slice(0, 12)
     novo.ultimoFinal = c.final.id
     novo.ultimaCampanha = c.id
+    if (!FINAIS[c.final.id].derrota && c.nivel === p.nivelLiberado && c.nivel < 5) novo.nivelLiberado = (c.nivel + 1) as NivelId
   }
   return novo
 }
@@ -96,4 +100,16 @@ export async function apagar(): Promise<void> {
 export async function carregarPerfil(): Promise<Perfil> {
   const valor = await transacao<Partial<Perfil>>('readonly', (loja) => loja.get(PERFIL))
   return { ...PERFIL_VAZIO, ...valor }
+}
+
+/** Guarda uma carta secreta descoberta no menu. Ela entra na coleção da próxima campanha. */
+export async function descobrirSegredo(cartaId: string): Promise<void> {
+  if (!CARTAS[cartaId]?.secreta) throw new Error(`"${cartaId}" não é uma carta secreta`)
+  await transacao('readwrite', (loja) => {
+    const pedido = loja.get(PERFIL)
+    pedido.onsuccess = () => {
+      const p: Perfil = { ...PERFIL_VAZIO, ...pedido.result }
+      loja.put({ ...p, segredos: unir(p.segredos, [cartaId]) }, PERFIL)
+    }
+  })
 }

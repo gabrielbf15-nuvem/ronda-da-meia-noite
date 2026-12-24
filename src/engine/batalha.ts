@@ -3,9 +3,12 @@ import type {
   Integrante, TipoDano,
 } from './tipos'
 import { bonusDeEquipamento, embaralhar, ErroDeRegra, escolherPorPeso, escolherUm, limitar, sorte, vitalidadeTotal } from './base'
+import { ID_PROTAGONISTA } from './protagonista'
 import { CARTAS, TATICAS } from './dados/cartas'
+import { DUPLAS, PRAZO_DA_DUPLA } from './dados/duplas'
 import { CLASSES } from './dados/personagens'
 import { CRIATURAS } from './dados/criaturas'
+import { TEXTO_DO_CADERNO } from './dados/lanceiros'
 
 const PASSO = 100
 const INTERVALO_DE_ESCOLHA = 5000
@@ -30,6 +33,15 @@ export interface PedidoDeBatalha {
   destino: string[]
   verdadeDoGeneral: boolean
   aceiro: boolean
+  armadilha?: boolean
+  lacos?: { a: string; b: string }[]
+  rixas?: { a: string; b: string }[]
+  /** Nomes de caídos de outras campanhas, dados aos primeiros Esquecidos. */
+  nomesDosEsquecidos?: string[]
+  /** Nível Sangue no Vento: um inimigo a mais, menos contra chefes. */
+  inimigoAMais?: boolean
+  /** Nível Hora Morta: mortos desta campanha que voltam como Esquecidos. */
+  voltam?: string[]
   /** Quem volta como criatura no encontro "reencontro". */
   transformado?: Integrante
 }
@@ -39,18 +51,27 @@ export function criarBatalha(p: PedidoDeBatalha): Batalha {
   const inimigos = p.encontro.inimigos.slice(0, p.grupo.length + 1)
   const soHumanos = inimigos.every((id) => CRIATURAS[id].tipo === 'humano')
   if (soHumanos && p.destino.includes('procurado')) inimigos.push('cacador')
+  if (p.inimigoAMais && !inimigos.some((id) => CRIATURAS[id].tipo === 'chefe')) inimigos.push(soHumanos ? 'soldado' : 'esquecido')
+  const voltam = p.voltam ?? []
+  inimigos.push(...voltam.map(() => 'esquecido' as const))
 
   const b: Batalha = {
     encontro: p.encontro.id, titulo: p.encontro.titulo, semente: p.semente, tempoMs: 0, noite: p.noite,
     formacao: p.formacao, estrategia: p.estrategia, combatentes: [], fogos: [], municao: p.municao,
     compra: [], descarte: [], gastas: [], escolha: null, proximaEscolha: 3000, fim: null, eventos: [], resto: 0,
-    verdadeDoGeneral: p.verdadeDoGeneral, destino: [...p.destino], aceiro: p.aceiro, invocacoes: 0,
+    verdadeDoGeneral: p.verdadeDoGeneral, destino: [...p.destino], aceiro: p.aceiro, invocacoes: 0, cadernoUsado: false,
+    escolhasFeitas: 0, jogadas: [], tiroCerteiro: null, esqueceram: [],
+    lacos: (p.lacos ?? []).map(({ a, b }) => ({ a, b, usado: false })),
   }
   b.compra = embaralhar(b, p.cartas)
 
   p.grupo.forEach(({ integrante, fileira }, n) => {
-    b.combatentes.push(criarAliado(integrante, fileira, n % 5, p.destino))
+    const aliado = criarAliado(integrante, fileira, n % 5, p.destino, p.noite)
+    const comRixa = p.rixas?.some((r) => [r.a, r.b].includes(integrante.id) && [r.a, r.b].every((id) => p.grupo.some((g) => g.integrante.id === id)))
+    if (comRixa) aliado.coragem = limitar(aliado.coragem - 10)
+    b.combatentes.push(aliado)
   })
+  const nomes = [...(p.nomesDosEsquecidos ?? [])]
   inimigos.forEach((id, n) => {
     const c = criarInimigo(id, `inimigo-${n}`, limitar(0.78 + 0.07 * n, 0, 0.98), inimigos.length === 1 ? 2 : n % 5, p.escala)
     if (id === 'transformado' && p.transformado) {
@@ -58,7 +79,13 @@ export function criarBatalha(p: PedidoDeBatalha): Batalha {
       c.classe = p.transformado.classe
       c.integranteId = p.transformado.id
     }
+    const nome = n >= inimigos.length - voltam.length ? voltam[n - inimigos.length + voltam.length] : id === 'esquecido' ? nomes.shift() : undefined
+    if (nome) c.nome = nome
     if (p.formacao === 'emboscada') c.i.imobilizadoAte = 3000
+    if (p.armadilha) {
+      c.vida = Math.round(c.vida * 0.85)
+      c.i.imobilizadoAte = Math.max(c.i.imobilizadoAte, 2000)
+    }
     b.combatentes.push(c)
   })
 
@@ -71,14 +98,14 @@ export function criarBatalha(p: PedidoDeBatalha): Batalha {
   return b
 }
 
-function criarAliado(m: Integrante, fileira: Fileira, faixa: number, destino: string[]): Combatente {
+function criarAliado(m: Integrante, fileira: Fileira, faixa: number, destino: string[], noite: boolean): Combatente {
   const classe = CLASSES[m.classe]
   const eq = bonusDeEquipamento(m)
   return {
     id: m.id, nome: m.nome, lado: 'ronda', classe: m.classe, criatura: null, integranteId: m.id, chefe: false,
     vida: m.atributos.vitalidade, vidaMax: vitalidadeTotal(m), escudo: 0,
     energia: m.atributos.energia, sanidade: m.atributos.sanidade, corrupcao: m.atributos.corrupcao,
-    coragem: limitar(m.atributos.coragem - (destino.includes('covardia') ? 10 : 0)),
+    coragem: limitar(m.atributos.coragem - (destino.includes('covardia') ? 10 : 0) - (noite && destino.includes('nomesCalados') ? 8 : 0)),
     x: X_DA_FILEIRA[fileira], faixa, estado: 'lutando', acao: 'parado', montado: m.equipamento.montaria !== null, alvoId: null,
     i: {
       dano: (classe.dano + eq.dano) * (destino.includes('marcaDoJarau') ? 1.2 : 1),
@@ -141,6 +168,7 @@ function simularPasso(b: Batalha) {
     agirCombatente(b, c)
     verificarFim(b)
   }
+  if (!b.fim && b.tempoMs >= 15000) abrirCaderno(b)
   if (!b.fim && !b.escolha && b.tempoMs >= b.proximaEscolha) abrirEscolha(b)
 }
 
@@ -228,7 +256,9 @@ function atacar(b: Batalha, c: Combatente, alvoOriginal: Combatente) {
   b.eventos.push({ tipo: 'ataque', de: c.id, para: alvo.id, tipoDano, aDistancia: c.i.alcance > 0.2 })
 
   const chanceDeErro = 0.07 + (c.i.traumas.includes('tremor') ? 0.12 : 0) + (b.noite && c.lado === 'ronda' ? 0.04 : 0)
-  if (sorte(b) < chanceDeErro) {
+  const certeiro = b.tiroCerteiro !== null && c.lado === 'ronda' && alvo.lado === 'inimigo' &&
+    (c.i.alcance > 0.2 || !ativos(b, 'ronda').some((o) => o.i.alcance > 0.2))
+  if (sorte(b) < chanceDeErro && !certeiro) {
     b.eventos.push({ tipo: 'errou', de: c.id, para: alvo.id })
   } else {
     let valor = c.i.dano * (0.85 + sorte(b) * 0.3)
@@ -239,6 +269,10 @@ function atacar(b: Batalha, c: Combatente, alvoOriginal: Combatente) {
     }
     if (c.lado === 'ronda' && c.corrupcao > 60) valor *= 1.25
     valor *= forcaDe(c, alvo)
+    if (certeiro) {
+      valor *= b.tiroCerteiro!
+      b.tiroCerteiro = null
+    }
     c.i.golpes += 1
     causarDano(b, alvo, valor, tipoDano, sorte(b) < 0.08, c)
     if (alvo.lado === 'ronda' && c.i.medo > 0) assustar(b, alvo, c.i.medo)
@@ -284,6 +318,18 @@ function causarDano(b: Batalha, alvo: Combatente, bruto: number, tipoDano: TipoD
   alvo.vida -= valor - noEscudo
   b.eventos.push({ tipo: 'dano', alvo: alvo.id, valor: Math.round(valor), tipoDano, critico })
   if (alvo.vida <= 0) derrubar(b, alvo)
+  else if (alvo.lado === 'ronda' && alvo.vida < alvo.vidaMax * 0.3) protegerPorLaco(b, alvo)
+}
+
+/** O laço vale uma vez por batalha: o companheiro se mete na frente. */
+function protegerPorLaco(b: Batalha, ferido: Combatente) {
+  const laco = b.lacos.find((l) => !l.usado && (l.a === ferido.id || l.b === ferido.id))
+  const amigo = laco && ativos(b, 'ronda').find((o) => o.id !== ferido.id && (laco.a === o.id || laco.b === o.id))
+  if (!laco || !amigo) return
+  laco.usado = true
+  ferido.escudo += 15
+  amigo.i.protetorAte = b.tempoMs + 5000
+  b.eventos.push({ tipo: 'laco', de: amigo.id, para: ferido.id })
 }
 
 function derrubar(b: Batalha, c: Combatente) {
@@ -302,11 +348,22 @@ function derrubar(b: Batalha, c: Combatente) {
   if (c.lado !== 'ronda') return
 
   for (const o of ativos(b, 'ronda')) assustar(b, o, 9)
+  abrirCaderno(b)
   if (b.destino.includes('misericordia')) {
     b.destino = b.destino.filter((d) => d !== 'misericordia')
     b.eventos.push({ tipo: 'destino', cartaId: 'misericordia', texto: 'Um uivo conhecido. A criatura que tu poupaste salta do escuro.' })
     for (const o of ativos(b, 'inimigo')) causarDano(b, o, 45, 'comum', false)
   }
+}
+
+/** Caderno dos Nomes: contra os Esquecidos, os lanceiros carregam uma vez por batalha. */
+function abrirCaderno(b: Batalha) {
+  if (b.cadernoUsado || !b.destino.includes('cadernoDosNomes') || !b.combatentes.some((c) => c.criatura === 'esquecido')) return
+  b.cadernoUsado = true
+  b.eventos.push({ tipo: 'destino', cartaId: 'cadernoDosNomes', texto: TEXTO_DO_CADERNO })
+  for (const o of ativos(b, 'ronda')) o.coragem = limitar(o.coragem + 10)
+  for (const o of ativos(b, 'inimigo')) causarDano(b, o, 60, 'sagrado', false)
+  verificarFim(b)
 }
 
 function assustar(b: Batalha, c: Combatente, valor: number) {
@@ -413,14 +470,22 @@ function usarPoderSombrio(b: Batalha, c: Combatente) {
   c.corrupcao = limitar(c.corrupcao + 2)
 }
 
+/** Sem alvo escolhido: quem está marcado, depois o chefe, depois o mais avançado. */
+function alvoPadrao(b: Batalha): Combatente | undefined {
+  const inimigos = ativos(b, 'inimigo')
+  if (inimigos.length === 0) return undefined
+  return inimigos.find((o) => o.i.focoAte > b.tempoMs) ??
+    inimigos.reduce((m, o) => (o.chefe !== m.chefe ? (o.chefe ? o : m) : o.x < m.x ? o : m))
+}
+
 function aplicarEfeito(b: Batalha, e: EfeitoBatalha, por: { quem?: Combatente; alvoId?: string }) {
   const ronda = ativos(b, 'ronda')
   const inimigos = ativos(b, 'inimigo')
   const foco =
     inimigos.find((o) => o.id === por.alvoId) ??
-    inimigos.find((o) => o.i.focoAte > b.tempoMs) ??
-    (por.quem && inimigos.length ? inimigos.reduce((m, o) => (distancia(o, por.quem!) < distancia(m, por.quem!) ? o : m)) : undefined) ??
-    (inimigos.length ? inimigos.reduce((m, o) => (o.chefe !== m.chefe ? (o.chefe ? o : m) : o.x < m.x ? o : m)) : undefined)
+    (por.quem && inimigos.length && !inimigos.some((o) => o.i.focoAte > b.tempoMs)
+      ? inimigos.reduce((m, o) => (distancia(o, por.quem!) < distancia(m, por.quem!) ? o : m))
+      : alvoPadrao(b))
 
   const alvos = (): Combatente[] => {
     if (!('alvo' in e)) return []
@@ -459,7 +524,7 @@ function aplicarEfeito(b: Batalha, e: EfeitoBatalha, por: { quem?: Combatente; a
       return
     case 'forca': {
       const mortos = b.combatentes.filter((c) => c.lado === 'ronda' && c.estado === 'caido').length
-      const vezes = e.so === 'porMorte' ? 1 + (e.vezes - 1) * mortos : e.vezes
+      const vezes = e.so === 'porMorte' ? Math.min(e.maximo ?? Infinity, 1 + (e.vezes - 1) * mortos) : e.vezes
       for (const o of alvos()) o.i.mods.push({ tipo: 'forca', vezes, ate: b.tempoMs + e.ms, ...(e.so ? { so: e.so } : {}) })
       return
     }
@@ -482,6 +547,19 @@ function aplicarEfeito(b: Batalha, e: EfeitoBatalha, por: { quem?: Combatente; a
       return
     case 'apagarFogo': b.fogos = []; return
     case 'municao': b.municao += e.valor; return
+    case 'tiroCerteiro': b.tiroCerteiro = e.vezes; return
+    case 'lugarVago': {
+      const caido = companheiroCaido(b)
+      if (!caido) return
+      caido.estado = 'lutando'
+      caido.vida = Math.round(caido.vidaMax * 0.5)
+      caido.corrupcao = limitar(caido.corrupcao + 15)
+      caido.coragem = Math.max(caido.coragem, 50)
+      b.lacos = b.lacos.filter((l) => l.a !== caido.id && l.b !== caido.id)
+      b.esqueceram.push(caido.id)
+      b.eventos.push({ tipo: 'levantou', alvo: caido.id })
+      return
+    }
     case 'levantar': {
       const caido = b.combatentes.find((c) => c.lado === 'ronda' && c.estado === 'caido')
       if (!caido) return
@@ -495,11 +573,34 @@ function aplicarEfeito(b: Batalha, e: EfeitoBatalha, por: { quem?: Combatente; a
   }
 }
 
+const companheiroCaido = (b: Batalha) =>
+  b.combatentes.find((c) => c.lado === 'ronda' && c.estado === 'caido' && c.id !== ID_PROTAGONISTA)
+
 // ---------------------------------------------------------------- escolha de cartas
+
+/** Duplas que se fecham se `carta` for jogada na escolha atual. */
+function duplasAbertas(b: Batalha, carta?: string) {
+  return DUPLAS.flatMap((d) => {
+    if (carta && d.segunda !== carta) return []
+    const primeira = b.jogadas.findLast((j) => j.carta === d.primeira && b.escolhasFeitas - j.escolha <= PRAZO_DA_DUPLA)
+    return primeira ? [{ dupla: d, primeira }] : []
+  })
+}
 
 function abrirEscolha(b: Batalha) {
   const cartas: Carta[] = []
-  for (let n = 0; n < 2; n++) {
+  // Quem abriu uma dupla recebe a segunda carta já na escolha seguinte, se ela estiver no baralho levado.
+  const prometida = duplasAbertas(b).map((d) => d.dupla.segunda).find((id) => b.compra.includes(id) || b.descarte.includes(id))
+  if (prometida) {
+    for (const monte of [b.compra, b.descarte]) {
+      const pos = monte.indexOf(prometida)
+      if (pos < 0) continue
+      monte.splice(pos, 1)
+      cartas.push(CARTAS[prometida]!)
+      break
+    }
+  }
+  while (cartas.length < 2) {
     if (b.compra.length === 0) {
       b.compra = embaralhar(b, b.descarte)
       b.descarte = []
@@ -518,13 +619,19 @@ function abrirEscolha(b: Batalha) {
     const { classes: _, ...carta } = t
     cartas.push(carta)
   }
-  b.escolha = { cartas, restanteMs: TEMPO_PARA_ESCOLHER, totalMs: TEMPO_PARA_ESCOLHER }
+  const duplas: Record<string, string> = {}
+  for (const c of cartas) {
+    const [aberta] = duplasAbertas(b, c.id)
+    if (aberta) duplas[c.id] = aberta.dupla.nome
+  }
+  b.escolha = { cartas, restanteMs: TEMPO_PARA_ESCOLHER, totalMs: TEMPO_PARA_ESCOLHER, duplas }
 }
 
 function fecharEscolha(b: Batalha, usada?: string) {
   if (!b.escolha) return
   for (const c of b.escolha.cartas) if (!TATICAS[c.id] && c.id !== usada) b.descarte.push(c.id)
   b.escolha = null
+  b.escolhasFeitas += 1
   b.resto = 0
   b.proximaEscolha = b.tempoMs + INTERVALO_DE_ESCOLHA
 }
@@ -537,6 +644,7 @@ export function motivoParaNaoJogar(b: Batalha, carta: Carta): string | null {
   for (const e of carta.efeitosBatalha ?? []) {
     if (e.tipo === 'fugir' && b.encontro === 'general') return 'Não há para onde fugir dentro do Jarau'
     if (e.tipo === 'fugir' && !b.combatentes.some((c) => c.lado === 'ronda' && c.montado)) return 'Ninguém tem montaria'
+    if (e.tipo === 'lugarVago' && !companheiroCaido(b)) return 'Nenhum companheiro caiu'
     if (e.tipo === 'levantar' && !b.combatentes.some((c) => c.lado === 'ronda' && c.estado === 'caido')) return 'Ninguém caiu'
   }
   return null
@@ -562,10 +670,18 @@ export function jogarCarta(batalha: Batalha, cartaId: string | null, alvoId?: st
     quem.energia -= carta.custo.energia
   }
   if (carta.consumivel) b.gastas.push(carta.id)
+  const duplas = duplasAbertas(b, carta.id)
+  const alvo = alvoId ?? alvoPadrao(b)?.id ?? null
+  b.jogadas.push({ carta: carta.id, escolha: b.escolhasFeitas, alvo })
   fecharEscolha(b, carta.id)
   if (!TATICAS[carta.id] && !carta.consumivel) b.descarte.push(carta.id)
   b.eventos.push({ tipo: 'carta', cartaId })
-  for (const e of carta.efeitosBatalha ?? []) aplicarEfeito(b, e, alvoId ? { alvoId } : {})
+  for (const e of carta.efeitosBatalha ?? []) aplicarEfeito(b, e, alvo ? { alvoId: alvo } : {})
+  for (const { dupla, primeira } of duplas) {
+    b.eventos.push({ tipo: 'dupla', id: dupla.id, nome: dupla.nome })
+    const noAlvo = dupla.noAlvoDaPrimeira ? primeira.alvo : alvo
+    for (const e of dupla.efeitos) aplicarEfeito(b, e, noAlvo ? { alvoId: noAlvo } : {})
+  }
   verificarFim(b)
   return b
 }

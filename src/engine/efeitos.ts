@@ -3,7 +3,8 @@ import { eNoite, escolherUm, limitar } from './base'
 import { CARTAS } from './dados/cartas'
 import { FINAIS, ITENS, RECURSOS } from './dados/mundo'
 import { CLASSES, PERSONAGENS, TRAUMAS } from './dados/personagens'
-import { alvosDe, ativosDe, criarIntegrante, mudarAtributo, mudarConfianca, traumatizar } from './integrantes'
+import { acharAtivo, alvosDe, ativosDe, criarIntegrante, desequipar, mudarAtributo, mudarConfianca, traumatizar } from './integrantes'
+import { criarRixa, esquecerRelacoes } from './relacoes'
 
 export type Mudancas = Consequencia['mudancas']
 
@@ -24,7 +25,7 @@ export function valeCondicao(c: Campanha, se: Condicao): boolean {
     case 'classe': return ativosDe(c).some((i) => i.classe === se.classe)
     case 'recurso': return c.recursos[se.recurso] >= se.minimo
     case 'pistas': return c.pistas[se.sobre] >= se.minimo
-    case 'noite': return eNoite(c.hora) === se.valor
+    case 'noite': return eNoite(c.hora, c.nivel) === se.valor
     case 'integrantes': {
       const n = ativosDe(c).length
       return se.exatos !== undefined ? n === se.exatos : n >= (se.minimo ?? 0)
@@ -45,6 +46,11 @@ export function motivoDoBloqueio(se: Condicao): string {
   }
 }
 
+/** Na Primeira Ronda a ameaça sobe pela metade até o terceiro dia. */
+export function subirAmeaca(c: Campanha, valor: number) {
+  c.ameaca = limitar(c.ameaca + (c.nivel === 1 && c.dia <= 3 ? valor / 2 : valor))
+}
+
 /** Passa o tempo. Cada hora de noite tira coragem e corrompe quem está com pouca sanidade; cada dia aumenta a ameaça. */
 export function passarHoras(c: Campanha, horas: number) {
   if (horas < 0) {
@@ -57,9 +63,9 @@ export function passarHoras(c: Campanha, horas: number) {
     if (c.hora === 24) {
       c.hora = 0
       c.dia += 1
-      c.ameaca = limitar(c.ameaca + 3)
+      subirAmeaca(c, 3)
     }
-    if (!eNoite(c.hora)) continue
+    if (!eNoite(c.hora, c.nivel)) continue
     for (const i of ativosDe(c)) {
       mudarAtributo(i, 'coragem', -0.8)
       // Cabeça fraca é porta aberta para o que anda de noite.
@@ -145,7 +151,8 @@ export function aplicar(c: Campanha, e: Efeito, mudancas: Mudancas, escolhido?: 
       dizer(e.horas > 0 ? `Passaram ${e.horas} h` : `Economizou ${-e.horas} h`, e.horas < 0)
       return
     case 'ameaca':
-      c.ameaca = limitar(c.ameaca + e.valor)
+      if (e.valor > 0) subirAmeaca(c, e.valor)
+      else c.ameaca = limitar(c.ameaca + e.valor)
       dizer(e.valor > 0 ? 'A ameaça do Jarau cresce' : 'A ameaça do Jarau diminui', e.valor < 0)
       return
     case 'pista':
@@ -182,10 +189,32 @@ export function aplicar(c: Campanha, e: Efeito, mudancas: Mudancas, escolhido?: 
       c.caidos = c.caidos.filter((x) => x.nome !== morto.nome)
       dizer(`${morto.nome} voltou`, true)
       anotar(c, `${morto.nome} voltou dos mortos. Ninguém perguntou como.`)
+      // Quem é de reza não perdoa o pacto.
+      const devoto = ativosDe(c).find((i) => i.id !== morto.id && PERSONAGENS[i.id]?.temperamento === 'devoto')
+      if (devoto) criarRixa(c, devoto, morto, true, `${morto.nome} voltou por um pacto`, mudancas)
+      return
+    }
+    case 'rixaResolvida': {
+      const rixa = c.rixas.find((r) => r.grave)
+      c.rixas = c.rixas.filter((r) => r !== rixa)
+      if (rixa) dizer('A rixa acabou', true)
+      return
+    }
+    case 'rixaSeparada': {
+      const rixa = c.rixas.find((r) => r.grave)
+      if (rixa) partir(c, acharAtivo(c, escolherUm(c, [rixa.a, rixa.b])), mudancas)
       return
     }
     case 'final':
       c.final = { id: e.final, nome: FINAIS[e.final].nome, texto: FINAIS[e.final].texto, epilogos: [] }
       return
   }
+}
+
+export function partir(c: Campanha, i: Integrante, mudancas: Mudancas) {
+  i.estado = 'partiu'
+  for (const encaixe of ['arma', 'montaria', 'acessorio'] as const) desequipar(c, i, encaixe)
+  esquecerRelacoes(c, i.id)
+  mudancas.push({ texto: `${i.nome} abandonou a Ronda`, bom: false })
+  anotar(c, `${i.nome} foi embora sem se despedir.`)
 }
