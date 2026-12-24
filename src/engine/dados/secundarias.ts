@@ -34,11 +34,11 @@ const cenas: Evento[] = [
     fala: tomas('— Esse aí está de serviço. Quer mostrar alguma coisa.'),
     escolhas: [
       op('seguirCachorro', 'Seguir o cachorro', 'narrativa', 'incomum', 'paw',
-        ['Consome um pouco de tempo', 'Ele sabe para onde vai'], [
-          d(1, 'Ele vai na frente, sem correr, e a cada coxilha confere se vocês ainda vêm. Na beira de uma sanga, para e deita.', [tempo(1), agendar('oPosteiro', 0)]),
+        ['Pode levar o dia', 'Ele sabe para onde vai'], [
+          d(1, 'Ele vai na frente, sem correr, e a cada coxilha confere se vocês ainda vêm. Lá adiante, uma fila de salsos marca uma sanga.', [tempo(1), agendar('oPosteiro', 0)]),
         ]),
       op('darCharque', 'Dar um pedaço de charque', 'sobrevivencia', 'comum', 'meat',
-        ['Custa 1 de comida', 'Para ver o que ele faz'], [
+        ['Custa 1 de comida', 'Pode levar o dia'], [
           d(1, 'Ele come metade. A outra metade leva na boca, campo afora. Tem alguém esperando.', [rec('comida', -1), conf(3), agendar('oPosteiro', 0)]),
         ], { tipo: 'recurso', recurso: 'comida', minimo: 1 }),
       op('deixarCachorro', 'Pegar a estrada', 'destino', 'comum', 'footprint',
@@ -47,7 +47,7 @@ const cenas: Evento[] = [
         ]),
     ] },
   { id: 'oPosteiro', titulo: 'O Posteiro', tipo: 'secundaria', hora: 17,
-    texto: 'Na sanga, um velho está encostado num salso, com a perna presa debaixo do cavalo morto. É Anselmo, posteiro da estância. Ele coça a orelha do cachorro e olha o sol, que está baixo.',
+    texto: 'É longe. Vocês só chegam num fim de tarde. Na sanga há um velho, com a perna presa debaixo do cavalo morto. É Anselmo, posteiro da estância. Ele coça o cachorro e olha o sol baixo.',
     fala: { quem: 'Anselmo', texto: '— Faz dois dias que ele traz gente até aqui. Os outros que vieram já não estavam vivos. E voltam quando escurece.' },
     escolhas: [
       op('puxarCavalo', 'Tirar o cavalo de cima', 'sobrevivencia', 'incomum', 'rope-coil',
