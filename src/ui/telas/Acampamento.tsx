@@ -11,7 +11,7 @@ type Lugar = 'fogueira' | 'mate' | 'cavalos' | 'barraca' | 'diario' | 'altar' | 
 const PINTADO = ARTE.includes('pintura-acampamento')
 /** Onde cada lugar fica na pintura do acampamento. */
 const NA_PINTURA: Record<string, [number, number]> = {
-  barraca: [390, 690], cartas: [1180, 850], altar: [745, 560], mate: [1130, 700], fogueira: [966, 880], cavalos: [1740, 560],
+  barraca: [390, 690], cartas: [1000, 985], altar: [735, 500], mate: [1080, 640], fogueira: [966, 905], cavalos: [1740, 560],
 }
 const LUGARES: { id: Lugar; nome: string; icone: string; x: number; y: number }[] = [
   { id: 'barraca', nome: 'Barraca', icone: 'camping-tent', x: 250, y: 690 },

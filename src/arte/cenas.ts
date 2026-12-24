@@ -17,11 +17,15 @@ export interface Camada {
   horizonte?: number
   /** Oscila como luz de fogueira. */
   treme?: boolean
+  /** Chama já pintada, que ondula: centro e base, meia largura e altura, de 0 a 1 e de baixo para cima. */
+  chama?: [number, number, number, number]
 }
 type Depois = { depois: string }
 export interface Cena {
   camadas: Camada[]
-  fogos?: (Depois & { x: number; y: number; w: number; h: number; prof: number; brilho?: number })[]
+  fogos?: (Depois & { x: number; y: number; w: number; h: number; prof: number; brilho?: number; soLuz?: boolean })[]
+  /** Gente sentada, com a medida em figuras.json. `vira` olha para a esquerda. */
+  sentados?: (Depois & { img: string; x: number; y: number; s: number; vira: boolean; prof: number; cor: [number, number, number] })[]
   nevoas?: (Depois & { y: number; h: number; prof: number; cor: string; forca: number })[]
   olhos?: (Depois & { x: number; y: number; s: number; fase: number })[]
   pontos?: (Depois & { tipo: 'faiscas' | 'vagalumes' | 'brasas'; n: number; x: number; y: number; w: number; h: number })[]
@@ -42,6 +46,8 @@ export interface OpcoesCena {
   /** Só o fogo e quem está em volta, sem barraca nem mesa. */
   semPouso?: boolean
   cavaleiros?: number
+  /** Quem está em volta do fogo, pelo id. */
+  sentados?: string[]
   fogo?: boolean
   chuva?: boolean
   /** Peças do acampamento já construídas. */
@@ -63,8 +69,7 @@ const LUGAR: Record<Lugar, string> = {
   cerro: 'lugar-cerro',
 }
 
-/** Olhos no escuro da cena da fogueira, em pontos do desenho. */
-export const OLHOS_FOGUEIRA = ARTE.includes('pintura-acampamento')
+const OLHOS_ACAMPAMENTO = ARTE.includes('pintura-acampamento')
   ? [
       { x: 70, y: 470, s: 4, fase: 0 },
       { x: 905, y: 452, s: 3.4, fase: 0.4 },
@@ -75,6 +80,15 @@ export const OLHOS_FOGUEIRA = ARTE.includes('pintura-acampamento')
       { x: 690, y: 764, s: 3.8, fase: 0.4 },
       { x: 1010, y: 752, s: 3.4, fase: 0.7 },
     ]
+
+/** Olhos no escuro do menu, em pontos do desenho. São um segredo: o toque neles vale. */
+export const OLHOS_FOGUEIRA = ARTE.includes('pintura-menu')
+  ? [
+      { x: 62, y: 446, s: 4, fase: 0 },
+      { x: 1530, y: 128, s: 3.6, fase: 0.4 },
+      { x: 1858, y: 936, s: 4.4, fase: 0.7 },
+    ]
+  : OLHOS_ACAMPAMENTO
 
 const fogueira = (tipo: 'menu' | 'criacao' | 'acampamento') => (o: OpcoesCena): Cena => {
   const noite = o.noite ?? true
@@ -108,7 +122,7 @@ const fogueira = (tipo: 'menu' | 'criacao' | 'acampamento') => (o: OpcoesCena): 
       { depois: fundo, y: 770, h: 190, prof: 13, cor: noite ? '#8a7a96' : '#d9a06a', forca: 0.34 },
       { depois: 'campo-sombra', y: 960, h: 240, prof: 8.6, cor: '#5d5468', forca: 0.2 },
     ],
-    olhos: noite ? OLHOS_FOGUEIRA.map((e) => ({ ...e, depois: fundo })) : [],
+    olhos: noite ? OLHOS_ACAMPAMENTO.map((e) => ({ ...e, depois: fundo })) : [],
     pontos: [
       { depois: 'campo-lenha', tipo: 'faiscas', n: 46, x: fogoX, y: 760, w: 330, h: 620 },
       ...(noite ? [{ depois: 'capim-frente', tipo: 'vagalumes' as const, n: 38, x: 960, y: 830, w: 1850, h: 330 }] : []),
@@ -160,24 +174,53 @@ const batalhaPintada = (id: Lugar) => (o: OpcoesCena): Cena => {
 /** A pintura já traz barraca, carroça e cavalos: cada melhoria comprada acende um lampião no seu canto. */
 const LAMPIOES: [string, number, number][] = [['barraca', 300, 800], ['curral', 1640, 520], ['altar', 800, 640], ['paiol', 1390, 745], ['cozinha', 1120, 985]]
 
-const fogueiraPintada = (tipo: 'menu' | 'acampamento') => (o: OpcoesCena): Cena => {
+/** Lugares em volta do fogo do acampamento pintado, na ordem em que se ocupam. */
+const BANCOS = [
+  { x: 705, y: 965, s: 1.95, vira: false, prof: 11.6 },
+  { x: 1245, y: 965, s: 1.95, vira: true, prof: 11.6 },
+  { x: 850, y: 772, s: 1.4, vira: false, prof: 12.2 },
+  { x: 1215, y: 765, s: 1.4, vira: true, prof: 12.2 },
+]
+/** Quem ainda não tem pintura senta como vulto, na forma de quem tem. */
+const VULTO: Record<string, string> = { rosa: 'firmina' }
+
+const acampamentoPintado = (o: OpcoesCena): Cena => {
   const noite = o.noite ?? true
   const img = 'pintura-acampamento'
-  // a gente ainda vem do desenho antigo: contra o fogo, fica como vulto e combina com a pintura
-  const vulto: Camada['cor'] = noite ? [0.3, 0.26, 0.3] : [0.5, 0.4, 0.36]
-  // no menu, só o fogo: os vultos esperam a pintura deles
-  const gente = tipo === 'menu' ? 0 : Math.min(4, o.cavaleiros ?? 4)
-  const senta = (n: number, prof: number): Camada[] => (gente >= n ? [{ img: `campo-lugar-${n}`, prof, cor: vulto, treme: true, dx: 966 - 1240, dy: -60 }] : [])
   const lampioes = LAMPIOES.filter(([nome]) => o.campo?.includes(nome))
+  const sentados = (o.sentados ?? []).slice(0, BANCOS.length).map((id, i) => {
+    const pintado = ARTE.includes(`sentado-${id}`)
+    return {
+      depois: img, ...BANCOS[i]!, img: `sentado-${pintado ? id : (VULTO[id] ?? 'sete')}`,
+      cor: (pintado ? (noite ? [0.86, 0.82, 0.82] : [1.05, 0.95, 0.88]) : noite ? [0.16, 0.13, 0.13] : [0.3, 0.24, 0.22]) as [number, number, number],
+    }
+  })
   return {
-    camadas: [pintura('acampamento', noite), ...senta(3, 12.2), ...senta(2, 12.2), ...senta(1, 11.6), ...senta(4, 11.6)],
+    camadas: [pintura('acampamento', noite)],
+    // os de trás primeiro
+    sentados: sentados.sort((a, b) => b.prof - a.prof),
     quinto: o.quinto ? { depois: img, x: 560, y: 470, escala: 0.26 } : undefined,
     fogos: [{ depois: img, x: 966, y: 812, w: 150, h: 230, prof: 13 }, ...lampioes.map(([, x, y]) => ({ depois: img, x, y, w: 26, h: 50, prof: 12.8, brilho: 7 }))],
     nevoas: [{ depois: img, y: 470, h: 190, prof: 12.6, cor: noite ? '#8fa3b6' : '#d9b48a', forca: 0.24 }],
-    olhos: noite ? OLHOS_FOGUEIRA.map((e) => ({ ...e, depois: img })) : [],
+    olhos: noite ? OLHOS_ACAMPAMENTO.map((e) => ({ ...e, depois: img })) : [],
     pontos: [
       { depois: img, tipo: 'faiscas', n: 40, x: 966, y: 640, w: 240, h: 520 },
       ...(noite ? [{ depois: img, tipo: 'vagalumes' as const, n: 30, x: 960, y: 830, w: 1850, h: 330 }] : []),
+    ],
+  }
+}
+
+/** A tela de início: gente e chama já vêm na pintura; o jogo faz a chama ondular e põe luz, faísca e névoa. */
+const menuPintado = (): Cena => {
+  const img = 'pintura-menu'
+  return {
+    camadas: [{ ...pintura('menu', true), chama: [0.553, 0.19, 0.045, 0.24] }],
+    fogos: [{ depois: img, x: 1062, y: 850, w: 150, h: 230, prof: 13, soLuz: true }],
+    nevoas: [{ depois: img, y: 480, h: 150, prof: 13, cor: '#7f97b4', forca: 0.2 }],
+    olhos: OLHOS_FOGUEIRA.map((e) => ({ ...e, depois: img })),
+    pontos: [
+      { depois: img, tipo: 'faiscas', n: 46, x: 1062, y: 640, w: 230, h: 560 },
+      { depois: img, tipo: 'vagalumes', n: 26, x: 960, y: 850, w: 1850, h: 300 },
     ],
   }
 }
@@ -243,7 +286,8 @@ export const CENAS = new Proxy({} as Record<NomeCena, (o: OpcoesCena) => Cena>, 
         camadas: [{ img: 'mapa', prof: 10 }],
         fogos: [{ depois: 'mapa', x: 90, y: 208, w: 46, h: 96, prof: 10, brilho: 13 }],
       })
-    if (nome !== 'criacao' && pintada('acampamento')) return fogueiraPintada(nome === 'acampamento' ? 'acampamento' : 'menu')
+    if (nome === 'menu' && pintada('menu')) return menuPintado
+    if (nome === 'acampamento' && pintada('acampamento')) return acampamentoPintado
     return fogueira(nome === 'criacao' || nome === 'acampamento' ? nome : 'menu')
   },
 })

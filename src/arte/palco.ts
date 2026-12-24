@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import type { Batalha } from '../engine/tipos'
 import { Luta, type Flutuante } from './luta'
-import { CENAS, type Camada, type NomeCena, type OpcoesCena } from './cenas'
+import { CENAS, type Camada, type Cena, type NomeCena, type OpcoesCena } from './cenas'
+import FIGURAS from './figuras.json'
 
 THREE.ColorManagement.enabled = false
 
@@ -49,11 +50,12 @@ export function materialFigura(mapa: THREE.Texture | null): THREE.ShaderMaterial
       vento: { value: new THREE.Vector3(0, 0, 1) },
       relevo: { value: new THREE.Vector3(0, 0, 0) },
       nitido: { value: 0 },
+      chama: { value: new THREE.Vector4(0, 0, 0, 0) },
       t: { value: 0 },
     },
     vertexShader: VERT,
     fragmentShader: /* glsl */ `
-uniform sampler2D mapa;uniform vec3 cor;uniform vec4 clarao;uniform float op,t,nitido;uniform vec4 quadro;uniform vec3 vento,relevo;varying vec2 vUv;
+uniform sampler2D mapa;uniform vec3 cor;uniform vec4 clarao;uniform float op,t,nitido;uniform vec4 quadro,chama;uniform vec3 vento,relevo;varying vec2 vUv;
 // Catmull-Rom em 9 leituras, com um pouco de realce: ampliar a pintura não deixa degrau nem borrão
 vec4 ampliar(vec2 u,vec2 n){vec2 p=u*n,c=floor(p-.5)+.5,f=p-c;
 vec2 a=f*(-.5+f*(1.-.5*f)),b=1.+f*f*(-2.5+1.5*f),d=f*(.5+f*(2.-1.5*f)),e=f*f*(-.5+.5*f),m=b+d;
@@ -65,6 +67,8 @@ vec2 o=1.1/n;vec4 v=(textureLod(mapa,u+vec2(o.x,0.),0.)+textureLod(mapa,u-vec2(o
 s.a=clamp(s.a,0.,1.);s.rgb=clamp(s.rgb+(s.rgb-v.rgb)*.35,0.,s.a);return s;}
 void main(){vec2 u=vUv;if(vento.x>0.){float h=clamp((u.y-vento.y)/vento.z,0.,1.);
 u.x+=vento.x*h*h*(sin(t*1.25+u.x*17.)*.6+sin(t*2.6+u.x*43.)*.3+.5);}
+if(chama.w>0.){vec2 k=(u-chama.xy)/chama.zw;float h=clamp(k.y,0.,1.),m=smoothstep(1.6,.5,abs(k.x))*smoothstep(0.,.35,k.y)*smoothstep(1.35,.8,k.y);
+u+=m*chama.zw*vec2((sin(t*5.1-k.y*7.)*.16+sin(t*8.7-k.y*13.+1.3)*.09)*h,(sin(t*6.3+k.x*3.-k.y*4.)*.05)*h);}
 if(relevo.z>0.)u+=relevo.xy*(1.-smoothstep(0.,relevo.z,u.y));
 vec2 q=quadro.xy+u*quadro.zw,n=vec2(textureSize(mapa,0));vec4 c=texture2D(mapa,q);float l=length(fwidth(q)*n);if(nitido>0.&&l<1.5)c=ampliar(q,n);c.rgb*=cor;c.rgb=mix(c.rgb,clarao.rgb*c.a,clarao.a);gl_FragColor=c*op;}`,
   })
@@ -329,7 +333,7 @@ export class Palco {
       t.minFilter = THREE.LinearMipmapLinearFilter
       t.wrapS = THREE.MirroredRepeatWrapping
       t.anisotropy = 4
-      t.userData.pintura = /^(pintura-|criatura-lobisomem)/.test(nome)
+      t.userData.pintura = /^(pintura-|sentado-|criatura-lobisomem)/.test(nome)
       this.texturas.set(nome, t)
       return t
     })
@@ -373,6 +377,7 @@ export class Palco {
     conf.camadas.forEach((c, i) => {
       por1(this.camada(c, texturas[i]!))
       for (const f of conf.fogos ?? []) if (f.depois === c.img) this.fogo(f, por1)
+      for (const p of conf.sentados ?? []) if (p.depois === c.img) por1(this.sentado(p))
       for (const n of conf.nevoas ?? [])
         if (n.depois === c.img) {
           const m = materialNevoa(n.cor, n.forca)
@@ -429,6 +434,24 @@ export class Palco {
     this.aoTrocar?.(false)
   }
 
+  private sentado({ img, x, y, s, vira, prof, cor }: NonNullable<Cena['sentados']>[number]) {
+    const m = materialFigura(null)
+    m.uniforms.op!.value = 0
+    if (vira) m.uniforms.quadro!.value.set(1, 0, -1, 1)
+    void this.textura(img).then((t) => {
+      m.uniforms.mapa!.value = t
+      m.uniforms.op!.value = 1
+    })
+    const fase = x * 0.01
+    this.animados.push((t) => {
+      const k = 1 + (this.reduzir ? 0 : (Math.sin(t * 9 + fase) + Math.sin(t * 15.7 + fase)) * 0.03)
+      m.uniforms.cor!.value.setRGB(cor[0] * k, cor[1] * k, cor[2] * k)
+    })
+    const f = (FIGURAS as Record<string, Medida>)[img]!
+    const k = s / f.escala
+    return quadro(m, x, y, f.w * k, f.h * k, prof, vira ? 1 - f.pe : f.pe, 0.97)
+  }
+
   private cavaleiro(img: string, x: number, y: number, s: number, prof: number, passo: boolean, fase: number, silhueta = false, cor?: [number, number, number]) {
     const m = materialFigura(null)
     if (cor) m.uniforms.cor!.value.setRGB(...cor)
@@ -465,7 +488,8 @@ export class Palco {
     if (t.userData.pintura) this.animados.push(() => (m.uniforms.nitido!.value = this.degrau < 1 ? 1 : 0))
     if (c.vento) m.uniforms.vento!.value.set(...c.vento)
     const folga = c.horizonte ? 1.04 : c.prof < FOCO ? 1.03 : 1.005
-    if (c.vento) this.animados.push((x) => (m.uniforms.t!.value = this.reduzir ? 0 : x))
+    if (c.chama) m.uniforms.chama!.value.set(...c.chama)
+    if (c.vento || c.chama) this.animados.push((x) => (m.uniforms.t!.value = this.reduzir ? 0 : x))
     if (c.horizonte)
       this.animados.push(() => {
         // a pintura é uma imagem só: o chão perto da câmera anda mais do que o céu
@@ -481,10 +505,10 @@ export class Palco {
     return quadro(m, 960 + (c.dx ?? 0), 540 + (c.dy ?? 0), LARGURA * folga, ALTURA * folga, c.prof)
   }
 
-  private fogo(f: { x: number; y: number; w: number; h: number; prof: number; brilho?: number }, por1: (o: THREE.Object3D) => void) {
+  private fogo(f: { x: number; y: number; w: number; h: number; prof: number; brilho?: number; soLuz?: boolean }, por1: (o: THREE.Object3D) => void) {
     const luz = materialBrilho('#ff8a35', 0.5)
     por1(quadro(luz, f.x, f.y - f.h * 0.35, f.w * (f.brilho ?? 4), f.w * (f.brilho ?? 4), f.prof))
-    const pecas: [number, number, number, number][] = f.w > 90 ? [[0, 1, 1, 3], [-0.15, 0.55, 0.6, 8], [0.16, 0.5, 0.54, 12]] : [[0, 1, 1, 4]]
+    const pecas: [number, number, number, number][] = f.soLuz ? [] : f.w > 90 ? [[0, 1, 1, 3], [-0.15, 0.55, 0.6, 8], [0.16, 0.5, 0.54, 12]] : [[0, 1, 1, 4]]
     for (const [dx, w, h, s] of pecas) {
       const m = materialFogo(s)
       this.animados.push((t) => (m.uniforms.t!.value = this.reduzir ? t * 0.35 : t))
