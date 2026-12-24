@@ -3,6 +3,8 @@
  * Tudo aqui é JSON puro: dá para salvar, copiar e comparar sem conversão.
  */
 
+import type { Aparencia } from './protagonista'
+
 // ---------------------------------------------------------------- cartas
 
 export type CategoriaCarta =
@@ -86,6 +88,9 @@ export interface Integrante {
   esquecimentos: number
   equipamento: Record<Encaixe, string | null>
   conversas: number
+  /** Personagem criado pelo jogador: não morre nem abandona a Ronda. */
+  protagonista?: boolean
+  aparencia?: Aparencia
 }
 
 export type TraumaId = 'tremor' | 'pesadelos' | 'medoDoFogo' | 'desconfianca'
@@ -219,7 +224,11 @@ export interface EventoAberto {
   tipo: Evento['tipo']
   texto: string
   fala: { quem: string; texto: string } | null
-  escolhas: (Omit<Escolha, 'desfechos' | 'se'>)[]
+  /**
+   * Sempre três. `ajuda` diz qual classe presente melhora as chances;
+   * `bloqueada` diz por que a carta aparece apagada e não pode ser escolhida.
+   */
+  escolhas: (Omit<Escolha, 'desfechos' | 'se'> & { ajuda?: string; bloqueada?: string })[]
 }
 
 /** O que aconteceu depois da escolha. Mostrar na fase 'consequencia'. */
@@ -228,6 +237,8 @@ export interface Consequencia {
   texto: string
   /** Mudanças já aplicadas, prontas para exibir: "Moedas +20", "Perdeu Dona Cota". */
   mudancas: { texto: string; bom: boolean }[]
+  /** Por que deu nisso, quando uma classe pesou na sorte. */
+  motivo?: string
 }
 
 // ---------------------------------------------------------------- batalha
@@ -313,9 +324,10 @@ export interface Combatente {
   i: {
     dano: number; alcance: number; intervaloMs: number; velocidade: number; tipoDano: TipoDano
     medo: number; firmeza: number; investida: number; usaMunicao: boolean; sobrenatural: boolean
-    proximoAtaque: number; proximaHabilidade: number; imobilizadoAte: number
+    proximoAtaque: number; proximaHabilidade: number; proximoPoder: number; imobilizadoAte: number
     protetorAte: number; focoAte: number; levantou: boolean; golpes: number
     traumas: TraumaId[]
+    fileira: Fileira; recuando: boolean; ultimoFogo: number
     mods: { tipo: 'forca' | 'vulneravel' | 'converter'; vezes: number; ate: number; so?: string; tipoDano?: TipoDano }[]
   }
 }
@@ -365,6 +377,10 @@ export interface Batalha {
   /** Sobra de tempo menor que um passo da simulação. */
   resto: number
   verdadeDoGeneral: boolean
+  /** Cartas de destino que valem nesta batalha. */
+  destino: string[]
+  aceiro: boolean
+  invocacoes: number
 }
 
 export interface Encontro {
@@ -388,6 +404,8 @@ export type Fase =
 
 export interface Campanha {
   versao: 1
+  /** Fixo durante a campanha inteira. */
+  id: number
   semente: number
   fase: Fase
   dia: number
@@ -418,12 +436,20 @@ export interface Campanha {
   /** Encontro que espera na preparação ou está em curso. */
   encontro: string | null
   batalha: Batalha | null
-  recompensa: { cartas: Carta[]; moedas: number } | null
+  /** `mudancas` traz o saldo da batalha: quem caiu, quem fugiu. */
+  recompensa: { cartas: Carta[]; moedas: number; mudancas: Consequencia['mudancas'] } | null
   final: { id: FinalId; nome: string; texto: string; epilogos: { nome: string; texto: string }[] } | null
   diario: { dia: number; hora: number; texto: string }[]
   /** O Quinto Cavaleiro está ao fundo. Mostrar sem nenhum aviso. */
   quintoCavaleiro: boolean
+  /** Cartas do acampamento já usadas desde o último descanso. */
+  usadasHoje: string[]
+  caidos: Caido[]
+  /** O que veio de campanhas anteriores. */
+  legado: { eventosVistos: string[]; caidos: Caido[]; ultimoFinal: FinalId | null }
 }
+
+export interface Caido { nome: string; classe: ClasseId; causa: string }
 
 export type Acao =
   // acampamento
@@ -459,5 +485,11 @@ export interface Perfil {
   criaturas: CriaturaId[]
   cartas: string[]
   finais: FinalId[]
+  /** Campanhas terminadas. */
   campanhas: number
+  eventos: string[]
+  caidos: Caido[]
+  ultimoFinal: FinalId | null
+  /** Id da última campanha contada, para não contar duas vezes. */
+  ultimaCampanha: number | null
 }
