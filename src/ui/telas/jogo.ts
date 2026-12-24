@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Palco } from '../../arte/palco'
-import type { Acao, AtributoId, Campanha, Integrante, RecursoId } from '../../engine/tipos'
-import { agir } from '../../engine'
+import type { Acao, AtributoId, Campanha, Integrante } from '../../engine/tipos'
+import { agir, eNoite } from '../../engine'
 
 export interface Jogo {
   c: Campanha
@@ -28,17 +28,9 @@ export function impedimento(c: Campanha, a: Acao): string | null {
   }
 }
 
-export const RECURSOS: Record<RecursoId, { nome: string; icone: string }> = {
-  moedas: { nome: 'Moedas', icone: 'two-coins' },
-  comida: { nome: 'Comida', icone: 'meat' },
-  erva: { nome: 'Erva-mate', icone: 'sprout' },
-  municao: { nome: 'Munição', icone: 'chumbo' },
-  prata: { nome: 'Prata', icone: 'metal-bar' },
-  ervasMedicinais: { nome: 'Ervas medicinais', icone: 'herbs-bundle' },
-}
 export const ATRIBUTOS: AtributoId[] = ['vitalidade', 'energia', 'sanidade', 'coragem', 'corrupcao']
 
-export const noite = (hora: number) => hora >= 19 || hora < 5
+export const noite = eNoite
 export const ativos = (c: Campanha): Integrante[] => c.integrantes.filter((i) => i.estado === 'ativo')
 
 /** A mesma hora do mesmo dia no mesmo lugar tem sempre o mesmo tempo. */

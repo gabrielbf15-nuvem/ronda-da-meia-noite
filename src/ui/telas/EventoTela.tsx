@@ -56,7 +56,7 @@ export function EventoTela() {
         <div className="mao" role="group" aria-label="Escolhe uma carta">
           {e.escolhas.map((carta) => (
             <div key={carta.id} className={`mao-carta ${saindo ? (saindo === carta.id ? 'mao-escolhida' : 'mao-descartada') : ''}`}>
-              <CartaVisual carta={carta} onClick={() => escolher(carta.id)} />
+              <CartaVisual carta={carta} aviso={carta.ajuda} onClick={() => escolher(carta.id)} />
             </div>
           ))}
         </div>
@@ -74,6 +74,7 @@ export function ConsequenciaTela() {
       <section className="folha">
         <h1>{q.titulo}</h1>
         <p>{q.texto}</p>
+        {q.motivo && <p className="porque">{q.motivo}</p>}
         {q.mudancas.length > 0 && (
           <ul className="mudancas">
             {q.mudancas.map((m) => <li key={m.texto} className={m.bom ? 'bom' : 'ruim'}>{m.texto}</li>)}

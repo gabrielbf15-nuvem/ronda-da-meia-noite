@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { REGIOES } from '../../engine'
+import { RECURSOS, REGIOES } from '../../engine'
 import type { Campanha, RecursoId } from '../../engine/tipos'
 import { Botao, Confirmar, Icone } from '../comum'
-import { noite, RECURSOS, usarJogo } from './jogo'
+import { noite, usarJogo } from './jogo'
 
 export function objetivo(c: Campanha): string {
   if (c.local === 'cerro') return 'Enfrenta o que desperta no Cerro do Jarau'

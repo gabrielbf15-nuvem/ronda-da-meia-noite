@@ -9,6 +9,8 @@ export interface Camada {
   vento?: [number, number, number]
   /** Rola para o lado, em larguras por segundo. */
   corre?: number
+  /** Desloca a camada, em pontos do desenho. */
+  dx?: number
   /** Oscila como luz de fogueira. */
   treme?: boolean
 }
@@ -27,6 +29,8 @@ export interface Cena {
   raios?: boolean
   /** Mostra o desenho inteiro, sem cortar as bordas, e segura a câmera. */
   inteira?: boolean
+  /** Câmera quase parada, para cenas com figuras em HTML por cima. */
+  calma?: boolean
 }
 export interface OpcoesCena {
   noite?: boolean
@@ -60,35 +64,41 @@ export const OLHOS_FOGUEIRA = [
 const fogueira = (tipo: 'menu' | 'criacao' | 'acampamento') => (o: OpcoesCena): Cena => {
   const noite = o.noite ?? true
   const cor: Camada['cor'] = noite ? undefined : [1.25, 1.08, 1]
-  const tem = (nome: string) => o.campo?.includes(nome)
-  const peca = (nome: string, prof: number): Camada[] => (tem(nome) ? [{ img: `campo-${nome}`, prof, cor }] : [])
-  const gente = tipo !== 'criacao'
-  const roda = gente ? 'acampamento-roda' : 'campo-lenha'
+  const peca = (nome: string, prof: number): Camada[] => (o.campo?.includes(nome) ? [{ img: `campo-${nome}`, prof, cor }] : [])
+  const gente = tipo === 'criacao' ? 0 : tipo === 'menu' ? 4 : Math.min(4, o.cavaleiros ?? 4)
+  const senta = (n: number, prof: number): Camada[] => (gente >= n ? [{ img: `campo-lugar-${n}`, prof, cor, treme: true }] : [])
+  const fundo = tipo === 'criacao' ? 'criacao-fundo' : 'acampamento-fundo'
+  const fogoX = tipo === 'criacao' ? 960 : 1240
   return {
+    calma: tipo === 'criacao',
     camadas: [
       { img: noite ? 'ceu-noite' : 'ceu-dia', prof: 34 },
-      { img: 'acampamento-fundo', prof: 14, cor },
+      { img: fundo, prof: 14, cor },
       ...peca('curral', 13),
       ...peca('barraca', 12),
       ...(tipo === 'acampamento' ? [{ img: 'campo-inicio', prof: 11, cor }] : []),
       ...peca('altar', 11),
       ...peca('paiol', 10.6),
-      { img: gente ? 'acampamento-roda' : 'campo-lenha', prof: 10.4, cor, treme: true },
+      ...senta(3, 10.6),
+      ...senta(2, 10.6),
+      { img: 'campo-lenha', prof: 10.4, cor, treme: true, dx: fogoX - 1240 },
       ...peca('cozinha', 10),
-      ...(gente ? [{ img: 'acampamento-frente', prof: 9, cor, treme: true }] : []),
+      ...senta(1, 9),
+      ...senta(4, 9),
+      { img: 'campo-sombra', prof: 8.8 },
       { img: 'capim-frente', prof: 8, vento: [0.005, 0.02, 0.14] },
     ],
-    fogos: [{ depois: roda, x: 1240, y: 890, w: 230, h: 300, prof: 10.4 }],
+    fogos: [{ depois: 'campo-lenha', x: fogoX, y: 890, w: 230, h: 300, prof: 10.4 }],
     nevoas: [
-      { depois: 'acampamento-fundo', y: 770, h: 190, prof: 13, cor: noite ? '#8a7a96' : '#d9a06a', forca: 0.34 },
-      { depois: 'capim-frente', y: 960, h: 240, prof: 8.6, cor: '#5d5468', forca: 0.2 },
+      { depois: fundo, y: 770, h: 190, prof: 13, cor: noite ? '#8a7a96' : '#d9a06a', forca: 0.34 },
+      { depois: 'campo-sombra', y: 960, h: 240, prof: 8.6, cor: '#5d5468', forca: 0.2 },
     ],
-    olhos: noite ? OLHOS_FOGUEIRA.map((e) => ({ ...e, depois: 'acampamento-fundo' })) : [],
+    olhos: noite ? OLHOS_FOGUEIRA.map((e) => ({ ...e, depois: fundo })) : [],
     pontos: [
-      { depois: roda, tipo: 'faiscas', n: 46, x: 1240, y: 760, w: 330, h: 620 },
+      { depois: 'campo-lenha', tipo: 'faiscas', n: 46, x: fogoX, y: 760, w: 330, h: 620 },
       ...(noite ? [{ depois: 'capim-frente', tipo: 'vagalumes' as const, n: 38, x: 960, y: 830, w: 1850, h: 330 }] : []),
     ],
-    quinto: o.quinto && tipo === 'acampamento' ? { depois: 'acampamento-fundo', x: 1130, y: 792, escala: 0.42 } : undefined,
+    quinto: o.quinto && tipo === 'acampamento' ? { depois: fundo, x: 1130, y: 792, escala: 0.42 } : undefined,
   }
 }
 

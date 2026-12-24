@@ -35,7 +35,7 @@ function cenaDe(c: Campanha | null, viajando: boolean): [NomeCena, OpcoesCena] {
   if (viajando) return ['viagem', { noite: n, cavaleiros, quinto: c.quintoCavaleiro }]
   switch (c.fase) {
     case 'acampamento':
-      return ['acampamento', { noite: n, quinto: c.quintoCavaleiro, campo: Object.entries(c.melhorias).filter(([, v]) => v > 0).map(([k]) => k) }]
+      return ['acampamento', { noite: n, cavaleiros, quinto: c.quintoCavaleiro, campo: Object.entries(c.melhorias).filter(([, v]) => v > 0).map(([k]) => k) }]
     case 'mapa':
       return ['mapa', {}]
     case 'preparacao':
