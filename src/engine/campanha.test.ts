@@ -13,12 +13,12 @@ const abrir = (c: Campanha, id: string): Campanha => {
   const evento: EventoAberto = { id, titulo: e.titulo, tipo: e.tipo, texto: e.texto, fala: null, escolhas: e.escolhas }
   return { ...c, fase: 'evento', evento }
 }
-/** Já na Ronda, de dia, no acampamento, com Bento e Dona Cota. */
+/** Já na Ronda, de dia, no acampamento, com Bento e Dona Sinhá. */
 const noAcampamento = (mudar: Partial<Campanha> = {}): Campanha => {
   const c = novaCampanha({ semente: 5 })
   return {
     ...c, fase: 'acampamento', hora: 9, evento: null, fila: [], marcas: ['encontrouTomas'], batalhas: 5,
-    integrantes: [...c.integrantes, criarIntegrante('bento'), criarIntegrante('cota')], ...mudar,
+    integrantes: [...c.integrantes, criarIntegrante('bento'), criarIntegrante('sinha')], ...mudar,
   }
 }
 const batalhaCom = (c: Campanha, encontro: string): Campanha =>
@@ -41,9 +41,9 @@ describe('começo da história', () => {
     c = agir(c, { tipo: 'escolherCarta', cartaId: 'esconderCapim' })
     while (c.evento?.id !== 'fogueiraDeTomas') c = agir(c, { tipo: 'continuar' })
     expect(c.evento.fala).toMatchObject({ quem: 'Tomás', texto: expect.stringContaining('Puxa um banco, vivente') })
-    c = agir(agir(c, { tipo: 'escolherCarta', cartaId: 'sentarCota' }), { tipo: 'continuar' })
+    c = agir(agir(c, { tipo: 'escolherCarta', cartaId: 'sentarSinha' }), { tipo: 'continuar' })
     expect(c.fase).toBe('acampamento')
-    expect(c.integrantes.map((i) => i.id)).toEqual(['protagonista', 'cota'])
+    expect(c.integrantes.map((i) => i.id)).toEqual(['protagonista', 'sinha'])
   })
 
   it('cair antes de encontrar Tomás não encerra a jornada', () => {
@@ -176,18 +176,18 @@ describe('amizades e rixas', () => {
   it('discordar de uma escolha pode criar rixa leve, e dois mates resolvem', () => {
     let rixa: Campanha | undefined
     for (let semente = 1; semente <= 30 && !rixa; semente++) {
-      // Dona Cota é devota; revirar os mortos ofende.
+      // Dona Sinhá é devota; revirar os mortos ofende.
       const c = agir(abrir(noAcampamento({ semente }), 'batalhaSemFim'), { tipo: 'escolherCarta', cartaId: 'revirarMortos' })
       if (c.rixas.length) rixa = c
     }
-    expect(rixa!.rixas[0]).toMatchObject({ a: 'cota', b: 'bento', grave: false })
+    expect(rixa!.rixas[0]).toMatchObject({ a: 'sinha', b: 'bento', grave: false })
     const mate = (c: Campanha) => agir({ ...c, fase: 'acampamento' }, { tipo: 'tomarMate' })
     expect(mate(rixa!).rixas).toHaveLength(1)
     expect(mate(mate(rixa!)).rixas).toHaveLength(0)
   })
   const grave = () => terminar(batalhaCom(noAcampamento({ batalhas: 0, semente: 3 }), 'lobisomem'), 'vitoria', (b) => {
     b.combatentes.find((f) => f.id === 'bento')!.estado = 'caido'
-    b.combatentes.find((f) => f.id === 'cota')!.estado = 'fugiu'
+    b.combatentes.find((f) => f.id === 'sinha')!.estado = 'fugiu'
   })
   it('abandonar alguém no chão cria rixa grave, que o mate não resolve e o evento sim', () => {
     let c = grave()
@@ -201,7 +201,7 @@ describe('amizades e rixas', () => {
     expect(c.integrantes.filter((i) => i.estado === 'partiu')).toHaveLength(1)
   })
   it('discordar de novo pode tornar a rixa grave', () => {
-    const leve = { a: 'bento', b: 'cota', grave: false, mates: 0, motivo: '' }
+    const leve = { a: 'bento', b: 'sinha', grave: false, mates: 0, motivo: '' }
     const rixas = Array.from({ length: 60 }, (_, semente) =>
       agir(abrir(noAcampamento({ semente, rixas: [leve] }), 'batalhaSemFim'), { tipo: 'escolherCarta', cartaId: 'revirarMortos' }))
     const graves = rixas.filter((c) => c.rixas[0]!.grave)
@@ -212,8 +212,8 @@ describe('amizades e rixas', () => {
   it('com duas rixas graves, resolver uma deixa a outra marcada', () => {
     const rixa = (a: string, b: string) => ({ a, b, grave: true, mates: 0, motivo: '' })
     for (const cartaId of ['mandarEmbora', 'dueloDeFaca']) {
-      const base = noAcampamento({ rixas: [rixa('bento', 'cota'), rixa('amaro', 'inacio')] })
-      base.integrantes.push(criarIntegrante('amaro'), criarIntegrante('inacio'))
+      const base = noAcampamento({ rixas: [rixa('bento', 'sinha'), rixa('gumercindo', 'inacio')] })
+      base.integrantes.push(criarIntegrante('gumercindo'), criarIntegrante('inacio'))
       const c = agir(abrir(base, 'umDosDois'), { tipo: 'escolherCarta', cartaId })
       expect(c.rixas).toHaveLength(1)
       expect(c.agendados.map((x) => x.evento)).toContain('umDosDois')
@@ -237,7 +237,7 @@ describe('amizades e rixas', () => {
   })
   it('perder quem tem laço custa 25 de coragem', () => {
     for (let semente = 1; semente <= 40; semente++) {
-      const c = batalhaCom(noAcampamento({ semente, lacos: [{ a: 'bento', b: 'cota', motivo: '' }] }), 'lobisomem')
+      const c = batalhaCom(noAcampamento({ semente, lacos: [{ a: 'bento', b: 'sinha', motivo: '' }] }), 'lobisomem')
       const depois = terminar(c, 'vitoria', (b) => Object.assign(b.combatentes[1]!, { estado: 'caido', vida: 0 }))
       if (depois.integrantes[1]!.estado !== 'morto') continue
       // Os 6 vêm da vitória.
@@ -257,8 +257,8 @@ describe('noites mais longas', () => {
       batalhaCom(noAcampamento({ dia: 5, ...mudar }), encontro).batalha!.combatentes.filter((f) => f.lado === 'inimigo')
     expect(inimigos({ nivel: 4 })).toHaveLength(inimigos({ nivel: 3 }).length + 1)
     expect(inimigos({ nivel: 4 }, 'mula')).toHaveLength(1)
-    const caidos = [{ nome: 'Iberê', classe: 'rastreador' as const, causa: '' }]
-    expect(inimigos({ nivel: 5, caidos }, 'general').map((f) => f.nome)).toContain('Iberê')
+    const caidos = [{ nome: 'Sete', classe: 'rastreador' as const, causa: '' }]
+    expect(inimigos({ nivel: 5, caidos }, 'general').map((f) => f.nome)).toContain('Sete')
   })
   it('na Primeira Ronda ninguém morre nas primeiras batalhas', () => {
     for (let semente = 1; semente <= 30; semente++) {
@@ -272,12 +272,12 @@ describe('noites mais longas', () => {
 })
 
 describe('lembranças de outras campanhas', () => {
-  const perfil = { ...PERFIL_VAZIO, ultimoFinal: 'guardiao' as const, segredos: ['lugarVago'], caidos: [{ nome: 'Jango Trovador', classe: 'payador' as const, causa: 'Caiu em "Dois Uivos"' }] }
+  const perfil = { ...PERFIL_VAZIO, ultimoFinal: 'guardiao' as const, segredos: ['lugarVago'], caidos: [{ nome: 'Cirilo', classe: 'payador' as const, causa: 'Caiu em "Dois Uivos"' }] }
   it('Tomás comenta o final anterior e os caídos viram causo', () => {
     expect(falasDaFogueira(novaCampanha())).toEqual([])
     const falas = falasDaFogueira(novaCampanha({ perfil }))
     expect(falas[0]!.quem).toBe('Tomás')
-    expect(falas[1]!.texto).toContain('Jango Trovador')
+    expect(falas[1]!.texto).toContain('Cirilo')
   })
   it('um caído pode voltar entre os Esquecidos com o mesmo nome', () => {
     const nomes = new Set<string>()
@@ -285,11 +285,11 @@ describe('lembranças de outras campanhas', () => {
       const c = noAcampamento({ semente, legado: { eventosVistos: [], ultimoFinal: null, caidos: perfil.caidos } })
       for (const f of batalhaCom(c, 'mortosDoCampo').batalha!.combatentes) nomes.add(f.nome)
     }
-    expect(nomes).toContain('Jango Trovador')
+    expect(nomes).toContain('Cirilo')
   })
   it('Lugar Vago entra na coleção; quem volta por ela perde laços e lembranças', () => {
     expect(novaCampanha({ perfil }).colecao).toContain('lugarVago')
-    let c = noAcampamento({ colecao: ['lugarVago'], lacos: [{ a: 'bento', b: 'cota', motivo: '' }] })
+    let c = noAcampamento({ colecao: ['lugarVago'], lacos: [{ a: 'bento', b: 'sinha', motivo: '' }] })
     Object.assign(c.integrantes[1]!, { confianca: 90, conversas: 3 })
     c = batalhaCom(c, 'lobisomem')
     c = terminar(c, 'vitoria', (b) => { b.esqueceram.push('bento'); b.gastas.push('lugarVago') })
@@ -322,7 +322,7 @@ describe('finais', () => {
   it('Guardião com companheiros vivos, Último Caçador se só o jogador ficou de pé', () => {
     const c = batalhaCom(noCerro({}), 'general')
     expect(terminar(c, 'vitoria').final!.id).toBe('guardiao')
-    const so = terminar(c, 'vitoria', (b) => { for (const f of b.combatentes) if (['bento', 'cota'].includes(f.id)) f.estado = 'caido' })
+    const so = terminar(c, 'vitoria', (b) => { for (const f of b.combatentes) if (['bento', 'sinha'].includes(f.id)) f.estado = 'caido' })
     expect(so.final!.id).toBe('ultimoCacador')
     expect(so.final!.epilogos).toHaveLength(3)
   })

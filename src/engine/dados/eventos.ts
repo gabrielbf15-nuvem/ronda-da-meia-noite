@@ -50,7 +50,10 @@ const op = (
   id, nome, categoria, raridade, icone, linhas, desfechos, discorda: DISCORDA[id] ?? DISCORDA_POR_CATEGORIA[categoria], ...(se ? { se } : {}),
 })
 
-const tomas = (texto: string) => ({ quem: 'Tomás', texto })
+const dizendo = (quem: string, retrato: string) => (texto: string) => ({ quem, retrato, texto })
+const tomas = dizendo('Tomás', 'tomas')
+/** O encontro só acontece enquanto a pessoa nunca andou com a Ronda. */
+const desconhecido = (personagem: string): Condicao => ({ tipo: 'desconhecido', personagem })
 
 // ================================================================ missões
 
@@ -105,15 +108,15 @@ const missoes: Evento[] = [
     ] },
 
   { id: 'vilaDosDesaparecidos', titulo: 'A Vila dos Desaparecidos', tipo: 'missao',
-    texto: 'As casas da vila têm as portas pregadas por fora. Uma velha explica: é para ninguém sair quando ouvir a mãe chamando no campo.',
-    fala: tomas('— Se alguém te chamar pelo nome hoje de noite, não responde. Nem se for eu.'),
+    texto: 'Na vila do Umbu, as portas estão pregadas por fora. Uma velha ergue o lampião e olha bem o rosto de cada um. "Se alguém te chamar pelo nome hoje de noite, não responde", avisa Tomás. "Nem se for eu."',
+    fala: dizendo('Dona Zulmira', 'zulmira')('— Fui eu que preguei as portas. É para ninguém sair quando ouvir a mãe chamando no campo.'),
     escolhas: [
       op('seguirAVoz', 'Seguir a voz', 'sobrenatural', 'rara', 'ghost',
         ['Encontra quem sumiu', 'Alto risco de batalha', 'Custa sanidade'], [
           d(3, 'A voz vem de um corpo pendurado na cerca, seco como graveto. Ele imita cada um de vocês. E não está sozinho.',
             [atr('todos', 'sanidade', -8), batalha('bruxaDaMata')]),
-          d(2, 'O Irmão que reza nas ruínas chegou antes. Ele segura três crianças pela mão e uma cruz torta na outra. — Demoraram, diz ele.',
-            [rep('povo', 15), recrutar('inacio'), atr('todos', 'sanidade', -4)], { com: ['benzedeira', 1] }),
+          d(2, 'O missioneiro que reza nas ruínas chegou antes. Três crianças se agarram no cajado dele. — Demoraram, diz Inácio.',
+            [rep('povo', 15), recrutar('inacio'), atr('todos', 'sanidade', -4)], { com: ['benzedeira', 1], se: desconhecido('inacio') }),
         ]),
       op('guardarPortas', 'Guardar as portas', 'combate', 'comum', 'wooden-door',
         ['Batalha certa', 'Protege o povo', 'Boa reputação'], [
@@ -130,7 +133,7 @@ const missoes: Evento[] = [
 
   { id: 'chamadaDosMortos', titulo: 'A Chamada dos Mortos', tipo: 'missao',
     texto: 'O sargento farroupilha lê a lista toda manhã. Faz três dias que os mortos respondem "presente", de baixo da terra.',
-    fala: { quem: 'Sargento Lautério', texto: '— Eu continuo chamando porque tenho medo do que acontece no dia em que eu parar.' },
+    fala: dizendo('Sargento Valério', 'valerio')('— Eu continuo chamando porque tenho medo do que acontece no dia em que eu parar.'),
     escolhas: [
       op('cavar', 'Cavar as covas', 'combate', 'incomum', 'spade',
         ['Resolve de uma vez', 'Batalha certa', 'Ganha respeito dos farrapos'], [
@@ -299,13 +302,13 @@ const consequencias: Evento[] = [
         ['Bento Ferraz fica contigo', 'Protege e bate forte'], [
           d(1, 'O lanceiro abre espaço no tronco sem dizer nada. Tomás aponta com o queixo: "O Bento não vai com a cara de ninguém. Contigo, ele foi." Agora tu fazes parte da Ronda da Meia-Noite.', sentar('bento')),
         ]),
-      op('sentarCota', 'Aceitar o mate da velha', 'recrutamento', 'rara', 'prayer',
-        ['Dona Cota fica contigo', 'Cura e benze'], [
-          d(1, 'Dona Cota te passa a cuia e olha a tua mão antes de soltar. "Esse aqui serve, Tomás." Agora tu fazes parte da Ronda da Meia-Noite.', sentar('cota')),
+      op('sentarSinha', 'Aceitar o mate da benzedeira', 'recrutamento', 'rara', 'prayer',
+        ['Dona Sinhá fica contigo', 'Cura e benze'], [
+          d(1, 'Dona Sinhá te passa a cuia e olha a tua mão antes de soltar. "Esse aqui serve, Tomás." Agora tu fazes parte da Ronda da Meia-Noite.', sentar('sinha')),
         ]),
-      op('sentarIbere', 'Olhar o escuro com o rastreador', 'recrutamento', 'rara', 'deer-track',
-        ['Iberê fica contigo', 'Atira longe e lê rastros'], [
-          d(1, 'Iberê aponta o chão atrás de ti. Ao lado das tuas pegadas há outras, que tu não tinhas visto. "Vieram contigo até aqui", ele diz. Agora tu fazes parte da Ronda da Meia-Noite.', sentar('ibere')),
+      op('sentarSete', 'Olhar o escuro com o rastreador', 'recrutamento', 'rara', 'deer-track',
+        ['Sete fica contigo', 'Atira longe e lê rastros'], [
+          d(1, 'Sete aproxima o lampião do chão atrás de ti. Ao lado das tuas pegadas há outras, que tu não tinhas visto. "Vieram contigo até aqui", ele diz, e pela primeira vez não ri. Agora tu fazes parte da Ronda da Meia-Noite.', sentar('sete')),
         ]),
     ] },
 
@@ -503,12 +506,13 @@ const aleatorios: Evento[] = [
           d(3, 'A luz se apaga. A voz gentil, não. Agora ela vem de todos os lados.', [atr('todos', 'sanidade', -12), atr('todos', 'coragem', -8)]),
         ]),
     ] },
-  { id: 'mascateNaEstrada', titulo: 'A Carroça do Mascate', tipo: 'aleatorio', areas: ['campos', 'ruinas'],
-    texto: 'Uma carroça atolada até o eixo. O dono, muito calmo, toma mate em cima da carga. "Se me ajudam, eu faço um preço."',
+  { id: 'mascateNaEstrada', titulo: 'A Carroça do Mascate', tipo: 'aleatorio', areas: ['campos', 'ruinas'], se: [desconhecido('gumercindo')],
+    texto: 'Uma carroça atolada até o eixo. O dono, muito calmo, embaralha umas cartas em cima da carga.',
+    fala: dizendo('Gumercindo', 'gumercindo')('— Se me ajudam, eu faço um preço.'),
     escolhas: [
       op('ajudarMascate', 'Desatolar a carroça', 'recrutamento', 'rara', 'old-wagon',
         ['Cansa a Ronda', 'Ele pode querer ir junto'], [
-          d(2, 'A carroça sai do barro e ele olha para o céu. "Ando sozinho demais para o que tem andando por aí."', [atr('todos', 'energia', -12), recrutar('amaro')]),
+          d(2, 'A carroça sai do barro e ele olha para o céu. "Ando sozinho demais para o que tem andando por aí."', [atr('todos', 'energia', -12), recrutar('gumercindo')]),
           d(1, 'Ele paga com um embrulho e um piscar de olho.', [atr('todos', 'energia', -12), carta('polvoraSeca'), rec('erva', 2)]),
         ]),
       op('comprarMascate', 'Comprar alguma coisa', 'equipamento', 'comum', 'knapsack',
@@ -535,12 +539,13 @@ const aleatorios: Evento[] = [
           d(1, 'As botas servem. Ninguém comenta.', [rec('municao', 8), rec('moedas', 15), conf(-6), atr('todos', 'sanidade', -4), marca('salvouSoldado')]),
         ]),
     ] },
-  { id: 'payadorNaPulperia', titulo: 'Duelo na Pulperia', tipo: 'aleatorio', areas: ['campos', 'ruinas'],
+  { id: 'payadorNaPulperia', titulo: 'Duelo na Pulperia', tipo: 'aleatorio', areas: ['campos', 'ruinas'], se: [desconhecido('cirilo')],
     texto: 'Na pulperia, um payador desafia qualquer um para um duelo de versos. As cordas do violão dele estão manchadas de sangue seco.',
+    fala: dizendo('Cirilo', 'cirilo')('— Quem perder paga a canha. Quem ganhar me conta o que anda caçando.'),
     escolhas: [
       op('duelar', 'Aceitar o desafio', 'narrativa', 'incomum', 'guitar',
         ['Pode ganhar um amigo', 'Pode passar vergonha'], [
-          d(3, 'Verso vai, verso vem, até que ele ri e baixa o violão. "Com quem luta assim, eu ando junto."', [recrutar('jango'), atr('todos', 'coragem', 8)]),
+          d(3, 'Verso vai, verso vem, até que ele ri e baixa o violão. "Com quem luta assim, eu ando junto."', [recrutar('cirilo'), atr('todos', 'coragem', 8)]),
           d(1, 'A rima não vem. A pulperia inteira ri, e até que faz bem.', [atr('todos', 'coragem', -4), atr('todos', 'sanidade', 6)]),
         ]),
       op('ouvirMilonga', 'Pagar uma canha e ouvir', 'sobrevivencia', 'comum', 'square-bottle',
@@ -552,21 +557,22 @@ const aleatorios: Evento[] = [
           d(1, 'O silêncio que se faz é resposta suficiente. E dois homens saem pelos fundos.', [rep('imperiais', -5), batalha('patrulha')]),
         ]),
     ] },
-  { id: 'potroNegro', titulo: 'O Potro Negro', tipo: 'aleatorio', areas: ['campos', 'ruinas'],
-    texto: 'Um cavalo negro sem marca pasta ao lado da estrada. Um domador, com a mão enfaixada, observa de longe. "Aquele ali eu não consegui."',
+  { id: 'potroNegro', titulo: 'O Potro Negro', tipo: 'aleatorio', areas: ['campos', 'ruinas'], se: [desconhecido('firmina')],
+    texto: 'Um cavalo negro sem marca pasta ao lado da estrada. Uma domadora, com o braço enfaixado, observa de longe.',
+    fala: dizendo('Firmina', 'firmina')('— Aquele ali eu não consegui.'),
     escolhas: [
       op('domarPotro', 'Tentar a doma', 'equipamento', 'rara', 'horse-head',
         ['Pode ganhar um bom cavalo', 'Pode machucar'], [
           d(2, 'Ele empina, derruba, empina de novo. Depois encosta a testa no teu peito e fica quieto.', [item('crioulo'), atr('todos', 'coragem', 5)], { com: ['domador', 3] }),
           d(2, 'O coice pega de raspão. De raspão já é bastante.', [atr('aleatorio', 'vitalidade', -28)]),
         ]),
-      op('chamarDomador', 'Chamar o domador', 'recrutamento', 'rara', 'lasso',
-        ['Custa 20 moedas', 'Ele conhece bicho estranho'], [d(1, '"Vocês caçam aquilo? Então eu vou. Tenho dois dedos para cobrar."', [rec('moedas', -20), recrutar('chico')])],
+      op('chamarDomador', 'Chamar a domadora', 'recrutamento', 'rara', 'lasso',
+        ['Custa 20 moedas', 'Ela conhece bicho estranho'], [d(1, '"Vocês caçam aquilo? Então eu vou. Um deles me deixou uma marca, e eu quero devolver."', [rec('moedas', -20), recrutar('firmina')])],
         { tipo: 'recurso', recurso: 'moedas', minimo: 20 }),
       op('deixarPotro', 'Deixar o bicho em paz', 'narrativa', 'comum', 'high-grass',
         ['Nada se ganha', 'Quase nada'], [d(1, 'O cavalo segue vocês por uma légua, ao longe, como quem confere o caminho.', [atr('todos', 'sanidade', 6), atr('todos', 'coragem', 5)])]),
     ] },
-  { id: 'casaDaRosa', titulo: 'A Casa Queimada', tipo: 'aleatorio', areas: ['campos', 'ruinas'],
+  { id: 'casaDaRosa', titulo: 'A Casa Queimada', tipo: 'aleatorio', areas: ['campos', 'ruinas'], se: [desconhecido('rosa')],
     texto: 'Uma mulher varre o chão de uma casa que não tem mais paredes. Tem um trabuco encostado na vassoura. Ou o contrário.',
     escolhas: [
       op('oferecerJustica', 'Oferecer um lugar na Ronda', 'recrutamento', 'rara', 'hood',
@@ -582,8 +588,30 @@ const aleatorios: Evento[] = [
           d(1, '"Os de lenço vermelho." Vocês contam a história na primeira pulperia, com nome e patente.', [rep('imperiais', 10), rep('farroupilhas', -10), rec('municao', 5)]),
         ]),
     ] },
+  { id: 'tropaParada', titulo: 'A Tropa Parada', tipo: 'aleatorio', areas: ['campos', 'ruinas'], se: [desconhecido('francisco')],
+    texto: 'Duzentas cabeças de gado, todas viradas para o mesmo lado, sem mastigar. O tropeiro segura o cavalo pela rédea e não tira os olhos do escuro.',
+    fala: dizendo('Francisco', 'francisco')('— Faz uma hora que elas estão assim. Bicho não reza. Mas isso aí parece reza.'),
+    escolhas: [
+      op('tocarTropa', 'Tocar a tropa com ele', 'recrutamento', 'rara', 'saddle',
+        ['Consome tempo e energia', 'Ele pode querer ir junto'], [
+          d(2, 'O gado só anda quando vocês passam na frente. De manhã, ele entrega a tropa a outro capataz e volta a galope. "Boi eu sei contar. Aquilo lá, não."',
+            [tempo(4), atr('todos', 'energia', -10), recrutar('francisco')]),
+          d(1, 'A tropa anda. Ele agradece com charque e segue para o norte, sem olhar para trás.', [tempo(4), atr('todos', 'energia', -10), rec('comida', 6)]),
+        ]),
+      op('olharAdiante', 'Ver o que elas olham', 'combate', 'incomum', 'torch',
+        ['Batalha provável', 'O tropeiro paga'], [
+          d(2, 'O que elas olham também estava olhando.', [rec('moedas', 30), batalha('lobisomem')]),
+          d(1, 'Não há nada ali. Quando vocês se viram, as duzentas cabeças estão olhando para vocês.', [rec('moedas', 15), atr('todos', 'sanidade', -7)]),
+        ]),
+      op('pedirRes', 'Pedir uma rês', 'sobrevivencia', 'comum', 'meat',
+        ['Comida para a Ronda', 'A carne pode vir estranha'], [
+          d(2, 'Ele separa uma novilha sem discutir. "Leva. Essa ainda está mastigando."', [rec('comida', 8)]),
+          d(1, 'A carne não pega sal e não esfria. Vocês comem assim mesmo.', [rec('comida', 6), atr('aleatorio', 'corrupcao', 6)]),
+        ]),
+    ] },
   { id: 'patrulhaNaPonte', titulo: 'Patrulha na Ponte', tipo: 'aleatorio', areas: ['campos', 'ruinas'],
     texto: 'Uma patrulha imperial fecha a ponte. O cabo quer ver documentos que ninguém tem.',
+    fala: dizendo('Soldado imperial', 'soldado')('— Se tiverem papel, mostrem logo. Ninguém aqui quer estar nesta ponte quando escurecer.'),
     escolhas: [
       op('enganarPatrulha', 'Inventar uma história', 'narrativa', 'incomum', 'talk',
         ['Pode passar sem luta', 'Precisa de boa lábia'], [
@@ -598,7 +626,8 @@ const aleatorios: Evento[] = [
         ['Moedas fáceis', 'O Império passa a contar contigo'], [d(1, 'Ele anota o teu nome num livro preto. "O capitão gosta de gente que sabe ouvir."', [rec('moedas', 35), rep('imperiais', 15), conf(-8), marca('contatoImperial')])]),
     ] },
   { id: 'criancaNoPoco', titulo: 'A Voz no Poço', tipo: 'aleatorio',
-    texto: 'De dentro de um poço seco, uma criança chama. Não há casa por perto. Nem corda. Nem motivo para um poço ali.',
+    texto: 'De dentro de um poço seco, uma criança chama. Não há casa por perto. Nem corda. Nem motivo para um poço ali. Um guri de roupa rasgada para a dez passos e não chega mais perto.',
+    fala: dizendo('Nico', 'nico')('— Não desce. Ontem ela me chamou com a voz do meu irmão.'),
     escolhas: [
       op('descerPoco', 'Descer', 'narrativa', 'incomum', 'well',
         ['Pode ser uma criança', 'Pode não ser'], [
@@ -644,6 +673,7 @@ const aleatorios: Evento[] = [
     ] },
   { id: 'velorioSemMorto', titulo: 'Velório sem Morto', tipo: 'aleatorio',
     texto: 'Uma família vela um caixão vazio. "Ele saiu faz pouco", explica a viúva, servindo o café. "Mas volta para o enterro."',
+    fala: dizendo('Padre Honório', 'honorio')('— Já me pagaram pela reza. Eu devia ter perguntado onde estava o morto.'),
     escolhas: [
       op('esperarMorto', 'Esperar com a família', 'combate', 'incomum', 'coffin',
         ['Batalha provável', 'A família agradece'], [

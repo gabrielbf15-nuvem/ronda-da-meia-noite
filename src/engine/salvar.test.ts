@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { IDBFactory } from 'fake-indexeddb'
 import { agir, novaCampanha } from './campanha'
 import { apagar, carregar, carregarPerfil, descobrirSegredo, PERFIL_VAZIO, salvar } from './salvar'
+import { criarIntegrante } from './integrantes'
+import { APARENCIA_INICIAL } from './protagonista'
 import { jogarCampanha } from './simulador'
 
 beforeEach(() => { globalThis.indexedDB = new IDBFactory() })
@@ -38,6 +40,25 @@ describe('salvamento', () => {
     await apagar()
     expect(await carregar()).toBeNull()
     expect((await carregarPerfil()).finais).toHaveLength(1)
+  })
+  it('campanha salva com os personagens antigos volta com os de hoje', async () => {
+    const c = novaCampanha({ semente: 1, personagem: { nome: 'Dona Cota', classe: 'payador', aparencia: APARENCIA_INICIAL.payador } })
+    const antigo = (id: string, nome: string, novo: string) => ({ ...criarIntegrante(novo), id, nome })
+    await salvar({
+      ...c,
+      integrantes: [...c.integrantes, antigo('chico', 'Chico Laço', 'firmina'), antigo('ibere', 'Iberê', 'sete'), criarIntegrante('bento')],
+      lacos: [{ a: 'chico', b: 'ibere', motivo: '' }], juntos: { 'bento+chico': 2, 'chico+ibere': 1 },
+      usadasHoje: ['conversa:chico'], caidos: [{ nome: 'Jango Trovador', classe: 'payador', causa: '' }],
+      diario: [{ dia: 1, hora: 1, texto: 'Dona Cota viu Chico Laço chegar.' }],
+      final: { id: 'guardiao', nome: '', texto: '', epilogos: [] },
+    })
+    const lida = (await carregar())!
+    expect(lida.integrantes.map((i) => [i.id, i.nome])).toEqual([['protagonista', 'Dona Cota'], ['firmina', 'Firmina'], ['sete', 'Sete'], ['bento', 'Bento Ferraz']])
+    expect(lida.lacos[0]).toMatchObject({ a: 'firmina', b: 'sete' })
+    expect(lida.juntos).toEqual({ 'bento+firmina': 2, 'firmina+sete': 1 })
+    expect(lida.usadasHoje).toEqual(['conversa:firmina'])
+    expect(lida.diario[0]!.texto).toBe('Dona Cota viu Firmina chegar.')
+    expect((await carregarPerfil()).caidos[0]!.nome).toBe('Cirilo')
   })
   it('conta a campanha terminada uma vez só', async () => {
     const fim = jogarCampanha({ semente: 9 })

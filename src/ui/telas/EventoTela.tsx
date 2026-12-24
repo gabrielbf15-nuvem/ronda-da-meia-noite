@@ -13,8 +13,9 @@ const DAMIAO: Pick<Integrante, 'classe' | 'aparencia'> = {
   aparencia: { corpo: 'homem', cabelo: 'curto', barba: 'cheia', cobertura: 'chapeu', pele: 5, corCabelo: 0, roupa: 3 },
 }
 
-function Falante({ quem }: { quem: string }) {
+function Falante({ quem, retrato }: { quem: string; retrato?: string }) {
   const { c } = usarJogo()
+  if (retratoPintado(retrato)) return <Retrato id={retrato} classe="lanceiro" className="falante" />
   if (/tom[aá]s/i.test(quem)) return retratoPintado('tomas') ? <Retrato id="tomas" classe="lanceiro" className="falante" /> : <img className="falante" src={imagemArte('tomas')} alt="" />
   if (/dami[aã]o/i.test(quem)) return <Retrato id="damiao" de={DAMIAO} classe="lanceiro" className="falante" />
   const i = ativos(c).find((x) => x.nome === quem || x.id === quem)
@@ -54,7 +55,7 @@ export function EventoTela() {
         <div className="conversa">
           {e.fala && (
             <>
-              <Falante quem={e.fala.quem} />
+              <Falante quem={e.fala.quem} retrato={e.fala.retrato} />
               <div>
                 <strong>{e.fala.quem}</strong>
                 <p>{e.fala.texto}</p>

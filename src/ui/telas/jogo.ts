@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Palco } from '../../arte/palco'
-import type { Acao, AtributoId, Campanha, Integrante } from '../../engine/tipos'
-import { agir, eNoite } from '../../engine'
+import type { Acao, AtributoId, Campanha, ClasseId, Integrante } from '../../engine/tipos'
+import { agir, CLASSES, eNoite, PERSONAGENS } from '../../engine'
 
 export interface Jogo {
   c: Campanha
@@ -53,6 +53,12 @@ export function completar(c: Campanha): Campanha {
       escolha: b.escolha && { ...b.escolha, duplas: b.escolha.duplas ?? {} },
     },
   }
+}
+
+/** O ofício de alguém, no gênero da pessoa. O protagonista fica com o nome da classe que o jogador escolheu. */
+export const oficio = (i: { id: string; classe: ClasseId }) => {
+  const p = PERSONAGENS.find((x) => x.id === i.id)
+  return p ? p.papel[0]!.toUpperCase() + p.papel.slice(1) : CLASSES.find((k) => k.id === i.classe)!.nome
 }
 
 export const ativos = (c: Campanha): Integrante[] => c.integrantes.filter((i) => i.estado === 'ativo')
