@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { CARTAS, CLASSES, CRIATURAS, faixaDeCorrupcao, ITENS, MELHORIAS, PERSONAGENS, precoDeRecrutar, precoDoItem, precoDoRecurso, RECURSOS, TRAUMAS, vitalidadeTotal } from '../../engine'
+import { CARTAS, CLASSES, CRIATURAS, faixaDeCorrupcao, falasDaFogueira, ITENS, MELHORIAS, NIVEIS, NOTA_HISTORICA, PERSONAGENS, precoDeRecrutar, precoDoItem, precoDoRecurso, RECURSOS, TRAUMAS, vitalidadeTotal } from '../../engine'
 import type { Acao, Encaixe, FaixaCorrupcao, Integrante, RecursoId } from '../../engine/tipos'
 import { BarraAtributo, Botao, CartaVisual, Icone, Painel } from '../comum'
-import { ativos, ATRIBUTOS, impedimento, noite, usarJogo } from './jogo'
+import { ativos, ATRIBUTOS, impedimento, noite, relacoes, usarJogo } from './jogo'
 import { Retrato } from './Retrato'
 import { objetivo, Topo } from './Topo'
 
@@ -41,6 +41,7 @@ function Fazer({ acao, children, principal, depois, calado }: { acao: Acao; chil
 const Fechado = () => <p className="nota">De noite ninguém abre a porta. Volta de dia.</p>
 
 function Ficha({ i, children }: { i: Integrante; children?: React.ReactNode }) {
+  const { c } = usarJogo()
   const classe = CLASSES.find((k) => k.id === i.classe)!
   const corr = CORRUPCAO[faixaDeCorrupcao(i.atributos.corrupcao)]
   return (
@@ -56,6 +57,7 @@ function Ficha({ i, children }: { i: Integrante; children?: React.ReactNode }) {
             {[corr, ...i.traumas.map((t) => { const x = TRAUMAS.find((k) => k.id === t); return x ? `${x.nome}: ${x.descricao.toLowerCase()}` : '' })].filter(Boolean).join('. ')}
           </p>
         )}
+        {relacoes(c, i.id).map((r) => <p key={r.texto} className={r.bom ? 'laco' : 'rixa'}>{r.texto}</p>)}
         {children}
       </div>
     </li>
@@ -63,12 +65,19 @@ function Ficha({ i, children }: { i: Integrante; children?: React.ReactNode }) {
 }
 
 function Fogueira({ fechar }: { fechar: () => void }) {
+  const { c } = usarJogo()
+  const falas = falasDaFogueira(c)
   return (
     <div className="colunas">
       <section>
         <h3>Descansar até amanhã</h3>
         <p>A Ronda come, dorme e se recupera. O tempo passa, e o que anda no campo também se fortalece.</p>
         <Fazer principal acao={{ tipo: 'descansar' }} depois={fechar}>Descansar</Fazer>
+        <h3>Preparar uma armadilha</h3>
+        <p>Custa 4 de munição e duas horas. Na próxima batalha, os inimigos começam feridos e mais lentos.</p>
+        <Fazer acao={{ tipo: 'prepararArmadilha' }}>Preparar</Fazer>
+        {falas.length > 0 && <h3>O que se conta no fogo</h3>}
+        {falas.map((f) => <p key={f.texto} className="causo"><strong>{f.quem}</strong>{f.texto}</p>)}
       </section>
       <section>
         <h3>Crescer o acampamento</h3>
@@ -120,13 +129,13 @@ function Mate() {
         ))}
       </ul>
       <h3>Gente que aceitaria vir</h3>
-      {noite(c.hora) && <Fechado />}
+      {noite(c) && <Fechado />}
       <ul className="lista">
         {PERSONAGENS.filter((p) => !conhecidos.has(p.id)).map((p) => (
           <li key={p.id}>
             <Retrato classe={p.classe} />
             <span><strong>{p.nome}, {CLASSES.find((k) => k.id === p.classe)?.nome}</strong>{p.bio}</span>
-            <Fazer calado={noite(c.hora)} acao={{ tipo: 'recrutar', personagemId: p.id }}>{precoDeRecrutar(c, p.id)} moedas</Fazer>
+            <Fazer calado={noite(c)} acao={{ tipo: 'recrutar', personagemId: p.id }}>{precoDeRecrutar(c, p.id)} moedas</Fazer>
           </li>
         ))}
       </ul>
@@ -179,20 +188,20 @@ function Comercio({ encaixes, recursos }: { encaixes: Encaixe[]; recursos?: bool
   return (
     <section>
       <h3>Comprar</h3>
-      {noite(c.hora) && <Fechado />}
+      {noite(c) && <Fechado />}
       <ul className="lista">
         {recursos && (Object.keys(RECURSOS) as RecursoId[]).filter((r) => r !== 'moedas').map((r) => (
           <li key={r}>
             <Icone nome={r === 'municao' ? 'chumbo' : RECURSOS[r].icone} tamanho={5} />
             <span><strong>{RECURSOS[r].nome}</strong>Mais {RECURSOS[r].lote}</span>
-            <Fazer calado={noite(c.hora)} acao={{ tipo: 'comprarRecurso', recurso: r as Exclude<RecursoId, 'moedas'> }}>{precoDoRecurso(c, r)} moedas</Fazer>
+            <Fazer calado={noite(c)} acao={{ tipo: 'comprarRecurso', recurso: r as Exclude<RecursoId, 'moedas'> }}>{precoDoRecurso(c, r)} moedas</Fazer>
           </li>
         ))}
         {ITENS.filter((x) => encaixes.includes(x.encaixe)).map((x) => (
           <li key={x.id}>
             <Icone nome={x.icone} tamanho={5} />
             <span><strong>{x.nome}</strong>{x.descricao}</span>
-            <Fazer calado={noite(c.hora)} acao={{ tipo: 'comprarItem', itemId: x.id }}>{precoDoItem(c, x.id)} moedas</Fazer>
+            <Fazer calado={noite(c)} acao={{ tipo: 'comprarItem', itemId: x.id }}>{precoDoItem(c, x.id)} moedas</Fazer>
           </li>
         ))}
       </ul>
@@ -213,6 +222,8 @@ function Diario() {
       <section>
         <h3>Objetivo</h3>
         <p>{objetivo(c)}.</p>
+        <h3>{NIVEIS.find((n) => n.id === c.nivel)?.nome}</h3>
+        <p>{NIVEIS.find((n) => n.id === c.nivel)?.regra}.</p>
         <h3>Fama</h3>
         <ul className="fama">
           <li>Povo <strong>{c.reputacao.povo}</strong></li>
@@ -227,8 +238,20 @@ function Diario() {
           })}
           {c.criaturasVistas.length === 0 && <li><span>Nenhuma ainda.</span></li>}
         </ul>
+        {c.marcas.includes('encontrouLanceiros') && <Nota />}
       </section>
     </div>
+  )
+}
+
+/** O que é história e o que é invenção no encontro com os lanceiros. */
+function Nota() {
+  return (
+    <section className="nota-historica">
+      <h3>{NOTA_HISTORICA.titulo}</h3>
+      {NOTA_HISTORICA.texto.map((t) => <p key={t}>{t}</p>)}
+      <p>Fontes: {NOTA_HISTORICA.fontes.map((f, n) => <span key={f.url}>{n > 0 && ', '}<a href={f.url} target="_blank" rel="noreferrer">{f.nome}</a></span>)}.</p>
+    </section>
   )
 }
 

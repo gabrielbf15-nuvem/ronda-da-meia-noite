@@ -26,14 +26,25 @@ export function Bestiario({ criaturas, vistas, aoFechar }: { criaturas: Criatura
           })}
         </div>
         {atual && (
-          <article className="bestiario-ficha" aria-live="polite">
-            <img key={atual.id} className={conhecida ? '' : 'bestiario-vulto'} src={`${BASE}arte/${imagemCriatura(atual.id)}.webp`} alt="" />
+          <article key={atual.id} className="bestiario-ficha" aria-live="polite">
+            <img className={conhecida ? '' : 'bestiario-vulto'} src={`${BASE}arte/${imagemCriatura(atual.id)}.webp`} alt="" />
             {conhecida ? (
               <div>
                 <h3>{atual.nome}</h3>
                 <p className="bestiario-tipo">{TIPOS[atual.tipo]}</p>
                 <p>{atual.lenda}</p>
                 <p className="bestiario-mecanica">{atual.mecanica}</p>
+                {atual.tradicao ? (
+                  <section>
+                    <h4>O que o povo conta</h4>
+                    <p>{atual.tradicao.texto}</p>
+                    <p className="bestiario-fonte">
+                      Fonte: <a href={atual.tradicao.fonte.url} target="_blank" rel="noreferrer">{atual.tradicao.fonte.nome}</a>
+                    </p>
+                  </section>
+                ) : (
+                  <p className="bestiario-fonte">Criação do jogo. Não vem de uma lenda registrada.</p>
+                )}
               </div>
             ) : (
               <div>

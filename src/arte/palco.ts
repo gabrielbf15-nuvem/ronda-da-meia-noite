@@ -201,6 +201,7 @@ export class Palco {
   private lento = 0
   private qualidade = 1
   private flash = 0
+  private susto = { ate: 0, some: false }
   private vivo = true
   reduzir = false
   /** Liga ou desliga o véu preto entre uma cena e outra. */
@@ -249,6 +250,11 @@ export class Palco {
     if (e.pointerType !== 'mouse') return
     this.alvo.x = (e.clientX / window.innerWidth - 0.5) * 2
     this.alvo.y = (e.clientY / window.innerHeight - 0.5) * 2
+  }
+
+  /** Os olhos no escuro percebem que alguém os viu. Na última vez, vão embora. */
+  encarar(ultima: boolean) {
+    this.susto = { ate: this.tempo + (ultima ? 2.4 : 0.9), some: this.susto.some || ultima }
   }
 
   textura(nome: string): Promise<THREE.Texture> {
@@ -302,6 +308,9 @@ export class Palco {
           for (const lado of [-1, 1]) {
             const m = materialBrilho('#ffb040', 1)
             this.animados.push((t) => {
+              const s = this.susto
+              if (t < s.ate) return void (m.uniforms.op!.value = Math.min(1, (s.ate - t) * 3) * 3.2)
+              if (s.some) return void (m.uniforms.op!.value = 0)
               const f = (t * 0.11 + o.fase) % 1
               m.uniforms.op!.value = f < 0.55 && Math.sin(t * 2.3 + o.fase * 9) > -0.96 ? Math.sin((f / 0.55) * Math.PI) * 1.6 : 0
             })

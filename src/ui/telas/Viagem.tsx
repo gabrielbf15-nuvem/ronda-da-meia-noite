@@ -16,7 +16,7 @@ export function Viagem({ destino, aoChegar }: { destino: LocalId; aoChegar: () =
     <main className="tela viagem">
       <div>
         <h1>{r.nome}</h1>
-        <p>{noite(c.hora) ? 'A Ronda cruza o pampa no escuro.' : 'A Ronda cruza o pampa antes que a noite feche.'} {r.horasDeViagem} horas de estrada.</p>
+        <p>{noite(c) ? 'A Ronda cruza o pampa no escuro.' : 'A Ronda cruza o pampa antes que a noite feche.'} {r.horasDeViagem} horas de estrada.</p>
       </div>
       <Botao onClick={aoChegar}>Pular</Botao>
     </main>

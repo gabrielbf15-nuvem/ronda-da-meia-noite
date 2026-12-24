@@ -20,6 +20,8 @@ F.ocultista=c=>{blob(c,[[-14,-152],[12,-152],[26,-124],[24,-60],[38,-4],[8,0],[-
 F.payador=F.payadorJ;F.rastreador=F.rastreadorJ;F.domador=c=>{laco(c);c.strokeStyle='#d6a662';c.lineWidth=2.8;c.beginPath();c.ellipse(50,-190,46,13,-.12,0,7);c.stroke();line(c,[[31,-162],[30,-176],[22,-186]],2.8,'#d6a662');line(c,[[31,-160],[10,-132],[6,-116]],2.4,'#d6a662')};
 for (const k of ["payadorJ","rastreadorJ"]) delete F[k];const laco=F.domadorJ;delete F.domadorJ;
 F['lanceiro-montado']=c=>{horse(c,{pose:'gallop',col:'#6b4630',far:'#3a2419'});rider(c,{fwd:1})};
+// lanceiros negros de 1844: poncho de campanha, bracadeira vermelha e lanca comprida, sem bandeira nem nada de assombracao
+CAMADAS['lanceiro-negro']=figura(c=>{horse(c,{pose:'gallop',col:'#5a4334',far:'#33241b'});rider(c,{fwd:1,poc:'#6d5a43',st:'#c9b48a',pele:'#74452b',banda:'#c42a1c'})},2.8);
 const luzClasse={missioneiro:c=>glow(c,52,-178,34,'255,215,120',.45),ocultista:c=>{glow(c,56,-166,46,'255,60,40',.9);glow(c,11,-164,8,'255,80,50',.9)}};
 for(const k in F)CAMADAS['classe-'+k]=figura(F[k],k=='lanceiro-montado'?2.8:3.1,{depois:luzClasse[k]});
 

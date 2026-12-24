@@ -47,8 +47,10 @@
 .menu-lema { margin: 0; color: var(--pergaminho-suave); font: italic 400 var(--t-corpo)/1.2 var(--corpo); }
 
 /* ---------- bestiário */
-.bestiario { display: grid; grid-template-columns: 34rem minmax(0, 1fr); gap: 5rem; align-items: start; }
+.bestiario { display: grid; grid-template-columns: 34rem minmax(0, 1fr); gap: 5rem; height: 100%; }
+.bestiario-lista, .bestiario-ficha { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--couro) transparent; }
 .bestiario-lista { display: flex; flex-direction: column; gap: .4rem; }
+.bestiario-item { flex: none; }
 .bestiario-lista p, .baralho-total { margin: 0 0 1.2rem; color: var(--pergaminho-suave); }
 .bestiario-item {
   min-height: var(--toque);
@@ -63,13 +65,41 @@
 }
 @media (hover: hover) { .bestiario-item:hover { background: rgba(74, 47, 28, .5); } }
 .bestiario-item[aria-pressed='true'] { background: var(--brasa); font-weight: 700; }
-.bestiario-ficha { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; align-items: center; }
+.bestiario-ficha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; align-items: start; }
 .bestiario-ficha img { width: 100%; height: min(70rem, 62vh); object-fit: contain; }
 .bestiario-vulto { filter: brightness(0) drop-shadow(0 0 1.6rem rgba(240, 138, 44, .55)); }
 .bestiario-ficha h3 { margin: 0; font: 700 5.4rem/1 var(--titulo); text-wrap: balance; }
 .bestiario-ficha p { margin: 1.6rem 0 0; text-wrap: pretty; }
 .bestiario-ficha .bestiario-tipo { margin-top: .6rem; color: var(--dourado); font-weight: 700; }
-.bestiario-mecanica { color: #ffb98a; }
+.bestiario-ficha .bestiario-mecanica { color: #ffb98a; }
+.bestiario-ficha h4 { margin: 3rem 0 0; color: var(--dourado); font: 600 3.4rem/1 var(--titulo); }
+.bestiario-ficha .bestiario-fonte { color: var(--pergaminho-suave); font-size: var(--t-pequeno); }
+.bestiario-fonte a { color: var(--dourado); }
+
+/* ---------- escolha da noite */
+.niveis { display: flex; flex-direction: column; gap: 2rem; min-height: 100%; }
+.niveis-lista { display: flex; flex-direction: column; gap: 1rem; }
+.nivel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36rem minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+  min-height: max(9rem, 48px);
+  box-sizing: border-box;
+  padding: 1rem 3rem;
+  border-radius: .6rem;
+  background: rgba(241, 227, 194, .08);
+  cursor: pointer;
+}
+.nivel input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.nivel-nome { font: 600 3.8rem/1 var(--titulo); }
+.nivel:has(:checked) { background: var(--brasa); }
+.nivel:has(:focus-visible) { outline: 3px solid var(--dourado-claro); outline-offset: 3px; }
+.nivel:has(:disabled) { background: none; color: #a2968e; cursor: default; }
+.niveis-pe { position: sticky; bottom: -3.2rem; display: flex; align-items: center; justify-content: space-between; gap: 3rem; margin-top: auto; padding: 1.6rem 0 3.2rem; background: #17121a; }
+.niveis-pe p { margin: 0; color: var(--pergaminho-suave); font-size: var(--t-pequeno); }
+.niveis-pe .botao { flex: none; }
 
 /* ---------- baralho e botões de filtro */
 .baralho-filtros, .ajuste-opcoes { display: flex; flex-wrap: wrap; gap: .8rem; }
@@ -120,3 +150,6 @@
 .compacto .bestiario { grid-template-columns: 26rem minmax(0, 1fr); gap: 3rem; }
 .compacto .bestiario-ficha { gap: 2rem; }
 .compacto .bestiario-ficha h3 { font-size: 3.8rem; }
+.compacto .nivel { grid-template-columns: 26rem minmax(0, 1fr); gap: 2rem; padding: .6rem 2rem; }
+.compacto .nivel-nome { font-size: 3.2rem; }
+.compacto .niveis-pe { padding: 1rem 0 1.4rem; bottom: -3.2rem; }

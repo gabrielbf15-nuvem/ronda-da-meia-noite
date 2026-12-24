@@ -30,12 +30,36 @@ export function impedimento(c: Campanha, a: Acao): string | null {
 
 export const ATRIBUTOS: AtributoId[] = ['vitalidade', 'energia', 'sanidade', 'coragem', 'corrupcao']
 
-export const noite = eNoite
+export const noite = (c: Campanha, hora = c.hora) => eNoite(hora, c.nivel)
+/** Laços e rixas de uma pessoa, em uma frase cada. */
+export function relacoes(c: Campanha, id: string): { texto: string; bom: boolean }[] {
+  const nome = (x: { a: string; b: string }) => c.integrantes.find((i) => i.id === (x.a === id ? x.b : x.a))?.nome ?? ''
+  const minhas = <T extends { a: string; b: string }>(l: T[]) => l.filter((x) => x.a === id || x.b === id)
+  return [
+    ...minhas(c.lacos).map((l) => ({ texto: `Laço com ${nome(l)}`, bom: true })),
+    ...minhas(c.rixas).map((r) => ({ texto: `Rixa${r.grave ? ' grave' : ''} com ${nome(r)}`, bom: false })),
+  ]
+}
+
+/** Campanhas salvas antes de existirem níveis, laços e duplas continuam abrindo. */
+export function completar(c: Campanha): Campanha {
+  const b = c.batalha
+  return {
+    ...{ nivel: 1, lacos: [], rixas: [], juntos: {}, batalhas: c.criaturasVistas.length },
+    ...c,
+    batalha: b && {
+      ...{ cadernoUsado: false, escolhasFeitas: 0, jogadas: [], tiroCerteiro: null, lacos: [], esqueceram: [] },
+      ...b,
+      escolha: b.escolha && { ...b.escolha, duplas: b.escolha.duplas ?? {} },
+    },
+  }
+}
+
 export const ativos = (c: Campanha): Integrante[] => c.integrantes.filter((i) => i.estado === 'ativo')
 
 /** A mesma hora do mesmo dia no mesmo lugar tem sempre o mesmo tempo. */
 export const chove = (c: Campanha) => {
   let h = c.semente
   for (const l of c.local + c.dia) h = (h * 31 + l.charCodeAt(0)) >>> 0
-  return noite(c.hora) && h % 5 < 2
+  return noite(c) && h % 5 < 2
 }

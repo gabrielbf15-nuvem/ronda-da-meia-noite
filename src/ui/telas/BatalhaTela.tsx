@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Flutuante } from '../../arte/luta'
 import { som } from '../../arte/som'
-import { avancarBatalha, CARTAS, CRIATURAS, jogarCarta, motivoParaNaoJogar } from '../../engine'
+import { avancarBatalha, CARTAS, CRIATURAS, DUPLAS, jogarCarta, motivoParaNaoJogar } from '../../engine'
 import type { Batalha, Combatente, EventoBatalha } from '../../engine/tipos'
 import { Botao, CartaVisual, Icone } from '../comum'
 import { ATRIBUTOS, usarJogo } from './jogo'
@@ -57,7 +57,8 @@ export function BatalhaTela() {
     if (!n.eventos.length) return
     tocarEventos(n.eventos)
     for (const e of n.eventos)
-      if (e.tipo === 'destino') setDito({ titulo: CARTAS.find((k) => k.id === e.cartaId)?.nome, texto: e.texto, n: conta.current++ })
+      if (e.tipo === 'dupla') setDito({ titulo: e.nome, texto: DUPLAS.find((d) => d.id === e.id)?.descricao ?? '', n: conta.current++ })
+      else if (e.tipo === 'destino') setDito({ titulo: CARTAS.find((k) => k.id === e.cartaId)?.nome, texto: e.texto, n: conta.current++ })
   }, [palco])
 
   useEffect(() => {
@@ -176,8 +177,10 @@ export function BatalhaTela() {
         <div className="mao" role="group" aria-label="Cartas da vez">
           {b.escolha?.cartas.map((carta) => {
             const motivo = motivoParaNaoJogar(b, carta)
+            const dupla = motivo ? undefined : b.escolha!.duplas[carta.id]
             return (
-              <div className="mao-carta" key={carta.id}>
+              <div className={`mao-carta ${dupla ? 'mao-dupla' : ''}`} key={carta.id}>
+                {dupla && <span className="selo-dupla"><Icone nome="linked-rings" tamanho={2.8} /> {dupla}</span>}
                 <CartaVisual carta={carta} tamanho="pequena" desativada={!!motivo || pausada} aviso={motivo ?? custo(carta)} onClick={() => jogar(carta.id)} />
               </div>
             )

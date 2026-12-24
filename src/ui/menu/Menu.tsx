@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { OLHOS_FOGUEIRA } from '../../arte/cenas'
-import type { Carta, Criatura, Perfil } from '../../engine/tipos'
+import type { Carta, Criatura, Nivel, NivelId, Perfil } from '../../engine/tipos'
 import { Confirmar, Icone } from '../comum'
 import { Baralho } from './Baralho'
 import { Bestiario } from './Bestiario'
 import { Configuracoes } from './Configuracoes'
+import { Niveis } from './Niveis'
 import './menu.css'
 
 interface Props {
@@ -14,7 +15,8 @@ interface Props {
   perfil: Perfil
   criaturas: Criatura[]
   cartas: Carta[]
-  aoIniciar: () => void
+  niveis: Nivel[]
+  aoIniciar: (nivel: NivelId) => void
   aoContinuar: () => void
   /** Um toque nos olhos que brilham no escuro da cena. */
   aoTocarOlhos?: () => void
@@ -26,12 +28,14 @@ function perto(x: number, y: number) {
   return OLHOS_FOGUEIRA.some((o) => Math.hypot(innerWidth / 2 + (o.x - 960) * k - x, innerHeight / 2 + (o.y - 540) * k - y) < Math.max(26, 40 * k))
 }
 
-type Aberto = 'apagar' | 'bestiario' | 'baralho' | 'configuracoes' | null
+type Aberto = 'apagar' | 'niveis' | 'bestiario' | 'baralho' | 'configuracoes' | null
 
-export function Menu({ temJornada, resumoJornada, perfil, criaturas, cartas, aoIniciar, aoContinuar, aoTocarOlhos }: Props) {
+export function Menu({ temJornada, resumoJornada, perfil, criaturas, cartas, niveis, aoIniciar, aoContinuar, aoTocarOlhos }: Props) {
   const [aberto, setAberto] = useState<Aberto>(null)
   const nav = useRef<HTMLElement>(null)
   const fechar = () => setAberto(null)
+  // Com uma noite só liberada não há o que escolher.
+  const comecar = () => (perfil.nivelLiberado > 1 ? setAberto('niveis') : aoIniciar(1))
 
   useEffect(() => {
     if (aberto || !aoTocarOlhos) return
@@ -61,7 +65,7 @@ export function Menu({ temJornada, resumoJornada, perfil, criaturas, cartas, aoI
 
   // Quem tem jornada guardada quase sempre quer continuar: essa opção vem destacada.
   const opcoes = [
-    { nome: 'Iniciar uma ronda', destaque: !temJornada, acao: () => (temJornada ? setAberto('apagar') : aoIniciar()) },
+    { nome: 'Iniciar uma ronda', destaque: !temJornada, acao: () => (temJornada ? setAberto('apagar') : comecar()) },
     { nome: 'Continuar jornada', destaque: temJornada, acao: aoContinuar, parado: !temJornada, detalhe: temJornada ? resumoJornada : undefined },
     { nome: 'Bestiário', acao: () => setAberto('bestiario') },
     { nome: 'Baralho', acao: () => setAberto('baralho') },
@@ -97,12 +101,13 @@ export function Menu({ temJornada, resumoJornada, perfil, criaturas, cartas, aoI
           texto="A jornada guardada será apagada. O Bestiário e o Baralho continuam contigo."
           sim="Começar outra"
           nao="Manter a jornada"
-          aoSim={aoIniciar}
+          aoSim={comecar}
           aoNao={fechar}
         />
       )}
+      {aberto === 'niveis' && <Niveis niveis={niveis} liberado={perfil.nivelLiberado} aoEscolher={aoIniciar} aoFechar={fechar} />}
       {aberto === 'bestiario' && <Bestiario criaturas={criaturas} vistas={perfil.criaturas} aoFechar={fechar} />}
-      {aberto === 'baralho' && <Baralho cartas={cartas} vistas={perfil.cartas} aoFechar={fechar} />}
+      {aberto === 'baralho' && <Baralho cartas={cartas} vistas={perfil.cartas} segredos={perfil.segredos} aoFechar={fechar} />}
       {aberto === 'configuracoes' && <Configuracoes aoFechar={fechar} />}
     </main>
   )

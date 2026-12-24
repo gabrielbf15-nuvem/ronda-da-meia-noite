@@ -56,6 +56,7 @@ export class Luta {
   private figuras = new Map<string, Figura>()
   private efeitos: { malha: THREE.Mesh; ate: number; vida: number }[] = []
   private chamas: THREE.Mesh[] = []
+  private carga: { malha: THREE.Mesh; mat: THREE.ShaderMaterial; y: number; sai: number }[] = []
   private t = 0
 
   constructor(private palco: Palco, private prof: number) {
@@ -187,9 +188,44 @@ export class Luta {
         sobe(e.alvo, 'Virou criatura', 'medo')
         break
       }
+      case 'laco': {
+        for (const a of [f(e.de), f(e.para)]) if (a) this.clarao(a, '#ffd27a', 360)
+        sobe(e.de, `Protegeu ${f(e.para)?.c.nome ?? 'o amigo'}`, 'aviso')
+        break
+      }
+      case 'destino': if (e.cartaId === 'cadernoDosNomes') this.carregar(); break
       case 'invocacao': this.palco.impacto(0.02); break
       case 'queda': this.palco.impacto(0.02); break
     }
+  }
+
+  /** Os lanceiros do Caderno dos Nomes atravessam o campo do lado da Ronda. */
+  private carregar() {
+    void this.palco.textura('lanceiro-negro').then((t) => {
+      for (let i = 0; i < 6; i++) {
+        const mat = materialFigura(t)
+        mat.uniforms.cor!.value.setRGB(1.35, 1.35, 1.35)
+        const malha = quadro(mat, -400, 0, 1, 1, this.prof)
+        malha.renderOrder = 8 + (i % 3) * 14
+        this.grupo.add(malha)
+        this.carga.push({ malha, mat, y: 690 + (i % 3) * 34, sai: this.t + i * 0.34 })
+      }
+    })
+    this.palco.impacto(0.03)
+  }
+
+  private galopar(t: number) {
+    const m = (FIGURAS as Record<string, Medida>)['lanceiro-negro']!, s = 1.6 / m.escala
+    this.carga = this.carga.filter((l) => {
+      const x = -350 + (t - l.sai) * 880, passo = t * 13 + l.sai * 9
+      por(l.malha, x, l.y - Math.abs(Math.sin(passo)) * 13, m.w * s, m.h * s, this.prof, m.pe, 1)
+      l.malha.rotation.z = Math.sin(passo) * 0.025
+      l.mat.uniforms.op!.value = t < l.sai ? 0 : 1
+      if (x < 2500) return true
+      this.grupo.remove(l.malha)
+      l.mat.dispose()
+      return false
+    })
   }
 
   private efeito(m: THREE.Mesh, vida: number) {
@@ -238,6 +274,7 @@ export class Luta {
   passo(t: number, dt: number) {
     this.t = t
     this.espalhar()
+    this.galopar(t)
     const some = (v: number, k: number) => Math.max(0, v - dt * k)
     for (const f of this.figuras.values()) {
       const c = f.c

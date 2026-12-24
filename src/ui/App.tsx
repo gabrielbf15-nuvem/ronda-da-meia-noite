@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Palco } from '../arte/palco'
 import type { NomeCena, OpcoesCena } from '../arte/cenas'
 import { som } from '../arte/som'
-import { agir, apagar, CARTAS, CLASSES, carregar, carregarPerfil, CRIATURAS, novaCampanha, PERFIL_VAZIO, REGIOES, salvar } from '../engine'
+import { agir, apagar, CARTAS, CLASSES, carregar, carregarPerfil, CRIATURAS, descobrirSegredo, NIVEIS, novaCampanha, PERFIL_VAZIO, REGIOES, salvar } from '../engine'
 import type { ClasseInicial } from '../engine/protagonista'
-import type { Acao, Campanha, LocalId, Perfil } from '../engine/tipos'
+import type { Acao, Campanha, LocalId, NivelId, Perfil } from '../engine/tipos'
 import { Botao, usarConfiguracoes } from './comum'
 import { CriarPersonagem, desenharPersonagem } from './criacao'
 import { Menu } from './menu'
@@ -12,7 +12,7 @@ import { Acampamento } from './telas/Acampamento'
 import { BatalhaTela } from './telas/BatalhaTela'
 import { ConsequenciaTela, EventoTela } from './telas/EventoTela'
 import { FinalTela } from './telas/FinalTela'
-import { ativos, chove, JogoContexto, noite, type Jogo } from './telas/jogo'
+import { ativos, chove, completar, JogoContexto, noite, type Jogo } from './telas/jogo'
 import { Mapa } from './telas/Mapa'
 import { Preparacao } from './telas/Preparacao'
 import { Recompensa } from './telas/Recompensa'
@@ -34,7 +34,7 @@ const campoDe = (c: Campanha) => Object.entries(c.melhorias).filter(([, v]) => v
 
 function cenaDe(c: Campanha | null, viajando: boolean, criando: boolean): [NomeCena, OpcoesCena] {
   if (!c) return [criando ? 'criacao' : 'menu', {}]
-  const n = noite(c.hora)
+  const n = noite(c)
   const cavaleiros = ativos(c).length
   // eventos do caminho acontecem em campo aberto; a missão, no próprio lugar
   const missao = c.fila.length === 0 && c.percurso.length > 0
@@ -47,6 +47,8 @@ function cenaDe(c: Campanha | null, viajando: boolean, criando: boolean): [NomeC
     case 'evento':
     case 'consequencia':
     case 'recompensa':
+      // quem chega à fogueira de Tomás ainda não tem acampamento: são ele e mais três em volta do fogo
+      if (c.evento?.id === 'fogueiraDeTomas') return ['acampamento', { noite: true, cavaleiros: 4, semPouso: true }]
       if (noFogo) return ['acampamento', { noite: n, cavaleiros, campo: campoDe(c) }]
       return [`lugar:${onde}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), quinto: c.quintoCavaleiro }]
     case 'mapa':
@@ -70,7 +72,8 @@ export function App() {
   const [c, setC] = useState<Campanha | null>(null)
   const [salva, setSalva] = useState<Campanha | null>(null)
   const [perfil, setPerfil] = useState<Perfil>(PERFIL_VAZIO)
-  const [criando, setCriando] = useState(false)
+  /** Nível escolhido no menu, enquanto o personagem é criado. */
+  const [criando, setCriando] = useState<NivelId | null>(null)
   const [destino, setDestino] = useState<LocalId | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; n: number } | null>(null)
   const { reduzirMovimento } = usarConfiguracoes()
@@ -104,11 +107,11 @@ export function App() {
   const noMenu = c === null
   useEffect(() => {
     if (!noMenu) return
-    void carregar().then(setSalva).catch(() => setSalva(null))
+    void carregar().then((s) => setSalva(s && completar(s))).catch(() => setSalva(null))
     void carregarPerfil().then(setPerfil).catch(() => setPerfil(PERFIL_VAZIO))
   }, [noMenu])
 
-  const [cena, opcoes] = cenaDe(c, destino !== null, criando)
+  const [cena, opcoes] = cenaDe(c, destino !== null, criando !== null)
   const chaveCena = JSON.stringify([cena, opcoes])
   useEffect(() => {
     const [nome, op] = JSON.parse(chaveCena) as [NomeCena, OpcoesCena]
@@ -142,6 +145,14 @@ export function App() {
     }
   }, [c, guardar])
 
+  const toques = useRef(0)
+  const tocarOlhos = useCallback(() => {
+    toques.current++
+    palco?.encarar(toques.current >= 3)
+    if (toques.current === 3) som.tocar('medo')
+    if (toques.current === 3) void descobrirSegredo('lugarVago').then(carregarPerfil).then(setPerfil).catch(() => undefined)
+  }, [palco])
+
   const sair = useCallback(() => {
     if (c?.fase === 'final') void apagar().catch(() => undefined)
     setDestino(null)
@@ -156,24 +167,26 @@ export function App() {
       <canvas ref={tela} className="palco" aria-hidden="true" />
       {palco && !palco.temWebGL && <div className={`fundo-parado fundo-${cena.split(':')[0]}`} />}
       <div className={`veu ${escuro ? 'veu-fechado' : ''}`} />
-      {!jogo && criando && (
+      {!jogo && criando !== null && (
         <CriarPersonagem
           classes={CLASSES}
-          aoVoltar={() => setCriando(false)}
+          aoVoltar={() => setCriando(null)}
           aoConfirmar={(personagem) => {
-            guardar(novaCampanha({ personagem, perfil }))
-            setCriando(false)
+            guardar(novaCampanha({ personagem, nivel: criando, perfil }))
+            setCriando(null)
           }}
         />
       )}
-      {!jogo && !criando && (
+      {!jogo && criando === null && (
         <Menu
           temJornada={salva !== null}
           resumoJornada={resumo}
           perfil={perfil}
           criaturas={CRIATURAS}
           cartas={CARTAS}
-          aoIniciar={() => setCriando(true)}
+          niveis={NIVEIS}
+          aoIniciar={setCriando}
+          aoTocarOlhos={tocarOlhos}
           aoContinuar={() => salva && setC(salva)}
         />
       )}

@@ -87,7 +87,7 @@ export function Mapa() {
             <Icone nome={r.icone} tamanho={13} />
             <p>{r.chamada}</p>
             <ul>
-              <li><Icone nome={noite(chegada) ? 'night-sky' : 'sunset'} tamanho={3.4} />{noite(chegada) ? 'Chega de noite' : 'Chega de dia'}, às {chegada}h</li>
+              <li><Icone nome={noite(c, chegada) ? 'night-sky' : 'sunset'} tamanho={3.4} />{noite(c, chegada) ? 'Chega de noite' : 'Chega de dia'}, às {chegada}h</li>
               <li><Icone nome="daemon-skull" tamanho={3.4} />{PERIGO[r.perigo]}</li>
             </ul>
             <Botao tipo="principal" disabled={!!motivo} onClick={() => fazer({ tipo: 'viajar', regiaoId: r.id })}>Viajar</Botao>
