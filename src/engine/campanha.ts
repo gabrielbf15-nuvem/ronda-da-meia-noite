@@ -1,9 +1,9 @@
 import type {
-  Acao, Batalha, Campanha, Carta, EventoAberto, FinalId, Integrante, LocalId, Perfil, Raridade, RecursoId,
+  Acao, Batalha, Campanha, Carta, EventoAberto, FinalId, Integrante, LocalId, NivelId, Perfil, Raridade, RecursoId,
 } from './tipos'
 import { APARENCIA_INICIAL, ID_PROTAGONISTA, type NovoPersonagem, problemaDoPersonagem } from './protagonista'
 import {
-  embaralhar, eNoite, ErroDeRegra, escolherPorPeso, limitar, sorte, vitalidadeTotal,
+  embaralhar, eNoite, ErroDeRegra, escolherPorPeso, escolherUm, limitar, sorte, vitalidadeTotal,
 } from './base'
 import { criarBatalha } from './batalha'
 import { CARTAS, CARTAS_INICIAIS } from './dados/cartas'
@@ -11,10 +11,11 @@ import { ENCONTROS } from './dados/criaturas'
 import { EVENTOS, EVENTOS_ALEATORIOS } from './dados/eventos'
 import { FINAIS, ITENS, MELHORIAS, RECURSOS, REGIOES } from './dados/mundo'
 import { CLASSES, PERSONAGENS, TRAUMAS } from './dados/personagens'
-import { anotar, aplicar, ganharCarta, type Mudancas, motivoDoBloqueio, passarHoras, valeCondicao } from './efeitos'
+import { anotar, aplicar, ganharCarta, type Mudancas, motivoDoBloqueio, partir, passarHoras, subirAmeaca, valeCondicao } from './efeitos'
 import {
-  acharAtivo, ativosDe, companheirosDe, criarProtagonista, mudarAtributo, mudarConfianca, traumatizar,
+  acharAtivo, ativosDe, companheirosDe, criarProtagonista, desequipar, mudarAtributo, mudarConfianca, traumatizar,
 } from './integrantes'
+import { chorarLaco, discutirEscolha, esquecerRelacoes, criarRixa, lutaramJuntos, matear, quemDiscorda, salvarNoEvento } from './relacoes'
 
 export const MAXIMO_DE_CARTAS_NA_BATALHA = 12
 export const MAXIMO_NA_BATALHA = 5
@@ -23,6 +24,8 @@ const EVENTOS_POR_VIAGEM = 2
 export interface OpcoesDeCampanha {
   semente?: number
   personagem?: NovoPersonagem
+  /** De 1 a 5; o perfil diz até onde já foi liberado. */
+  nivel?: NivelId
   perfil?: Perfil
 }
 
@@ -30,22 +33,23 @@ const FORASTEIRO: NovoPersonagem = { nome: 'Forasteiro', classe: 'lanceiro', apa
 
 /** O jogador começa sozinho na estrada, antes de encontrar Tomás e a Ronda. */
 export function novaCampanha(opcoes: OpcoesDeCampanha = {}): Campanha {
-  const { personagem = FORASTEIRO, perfil } = opcoes
+  const { personagem = FORASTEIRO, nivel = 1, perfil } = opcoes
+  if (nivel > (perfil?.nivelLiberado ?? 5)) throw new ErroDeRegra('Essa noite ainda não foi liberada')
   const problema = problemaDoPersonagem(personagem)
   if (problema) throw new ErroDeRegra(problema)
   const semente = (opcoes.semente ?? Math.floor(Math.random() * 2 ** 31)) | 0
   const c: Campanha = {
-    versao: 1, id: semente, semente,
+    versao: 1, id: semente, semente, nivel,
     fase: 'evento', dia: 1, hora: 20, ameaca: 0,
     local: 'estancia', percurso: [],
     integrantes: [criarProtagonista(personagem)],
-    recursos: { moedas: 45, comida: 16, erva: 4, municao: 26, prata: 2, ervasMedicinais: 2 },
+    recursos: { moedas: 45, comida: nivel >= 2 ? 8 : 16, erva: nivel >= 2 ? 2 : 4, municao: 26, prata: 2, ervasMedicinais: 2 },
     reputacao: { povo: 0, imperiais: 0, farroupilhas: 0 },
-    colecao: [...CARTAS_INICIAIS], destino: [], itens: ['matungo'],
+    colecao: [...CARTAS_INICIAIS, ...(perfil?.segredos ?? [])], destino: [], itens: ['matungo'],
     melhorias: { barraca: 0, curral: 0, altar: 0, paiol: 0, cozinha: 0 },
     marcas: [], pistas: { tomas: 0, general: 0 }, agendados: [], fila: ['sozinhoNaEstrada'], vistos: [], criaturasVistas: [],
     evento: null, consequencia: null, encontro: null, batalha: null, recompensa: null, final: null,
-    diario: [], quintoCavaleiro: false, usadasHoje: [], caidos: [],
+    diario: [], quintoCavaleiro: false, usadasHoje: [], caidos: [], lacos: [], rixas: [], juntos: {}, batalhas: 0,
     legado: {
       eventosVistos: [...(perfil?.eventos ?? [])], caidos: [...(perfil?.caidos ?? [])], ultimoFinal: perfil?.ultimoFinal ?? null,
     },
@@ -65,7 +69,7 @@ export function agir(anterior: Campanha, acao: Acao): Campanha {
 const FASES: Record<Acao['tipo'], Campanha['fase'][]> = {
   descansar: ['acampamento'], tomarMate: ['acampamento'], conversar: ['acampamento'], rezar: ['acampamento'],
   recrutar: ['acampamento'], comprarItem: ['acampamento'], comprarRecurso: ['acampamento'], equipar: ['acampamento', 'preparacao'],
-  desequipar: ['acampamento', 'preparacao'], melhorar: ['acampamento'], usarCarta: ['acampamento'], abrirMapa: ['acampamento'],
+  desequipar: ['acampamento', 'preparacao'], melhorar: ['acampamento'], usarCarta: ['acampamento'], prepararArmadilha: ['acampamento'], abrirMapa: ['acampamento'],
   fecharMapa: ['mapa'], viajar: ['mapa', 'acampamento'], escolherCarta: ['evento', 'recompensa'], iniciarBatalha: ['preparacao'],
   terminarBatalha: ['batalha'], continuar: ['consequencia', 'recompensa'],
 }
@@ -84,6 +88,7 @@ function executar(c: Campanha, acao: Acao) {
     case 'desequipar': return desequipar(c, acharAtivo(c, acao.personagemId), acao.encaixe)
     case 'melhorar': return melhorar(c, acao.melhoria)
     case 'usarCarta': return usarCarta(c, acao.cartaId, acao.personagemId)
+    case 'prepararArmadilha': return prepararArmadilha(c)
     case 'abrirMapa': c.fase = 'mapa'; return
     case 'fecharMapa': c.fase = 'acampamento'; return
     case 'viajar': return viajar(c, acao.regiaoId)
@@ -111,7 +116,7 @@ export const precoDoItem = (c: Campanha, itemId: string) => precoAtual(c, ITENS[
 export const precoDeRecrutar = (c: Campanha, personagemId: string) => precoAtual(c, PERSONAGENS[personagemId]?.custo || 30)
 
 function exigirDia(c: Campanha) {
-  if (eNoite(c.hora)) throw new ErroDeRegra('De noite ninguém abre a porta. Volta de dia.')
+  if (eNoite(c.hora, c.nivel)) throw new ErroDeRegra('De noite ninguém abre a porta. Volta de dia.')
 }
 
 function descansar(c: Campanha) {
@@ -120,7 +125,7 @@ function descansar(c: Campanha) {
   const comeu = c.recursos.comida >= fome
   c.recursos.comida = Math.max(0, c.recursos.comida - fome)
   passarHoras(c, 8)
-  c.ameaca = limitar(c.ameaca + 1)
+  subirAmeaca(c, 1)
   c.recursos.municao += c.melhorias.paiol * 4
   c.usadasHoje = []
   for (const i of gente) {
@@ -143,6 +148,16 @@ function tomarMate(c: Campanha) {
     mudarAtributo(i, 'sanidade', 3)
     mudarConfianca(c, i, 6)
   }
+  matear(c)
+}
+
+/** Vale para a próxima batalha: fere e atrasa os inimigos. */
+function prepararArmadilha(c: Campanha) {
+  if (c.marcas.includes('armadilha')) throw new ErroDeRegra('Já tem uma armadilha pronta')
+  cobrar(c, 'municao', 4)
+  passarHoras(c, 2)
+  c.marcas.push('armadilha')
+  anotar(c, 'Preparamos uma armadilha para a próxima batalha.')
 }
 
 /** Falas que contam algo sobre Tomás ou o General. */
@@ -211,14 +226,6 @@ function equipar(c: Campanha, pessoaId: string, itemId: string) {
   i.equipamento[item.encaixe] = itemId
 }
 
-function desequipar(c: Campanha, i: Integrante, encaixe: keyof Integrante['equipamento']) {
-  const atual = i.equipamento[encaixe]
-  if (!atual) return
-  c.itens.push(atual)
-  i.equipamento[encaixe] = null
-  i.atributos.vitalidade = Math.min(i.atributos.vitalidade, vitalidadeTotal(i))
-}
-
 function melhorar(c: Campanha, id: keyof Campanha['melhorias']) {
   const preco = MELHORIAS[id]?.precos[c.melhorias[id]]
   if (preco === undefined) throw new ErroDeRegra('Já está no melhor que dá')
@@ -262,7 +269,7 @@ function viajar(c: Campanha, destino: LocalId) {
   c.local = destino
   c.percurso.push(destino)
   c.usadasHoje = []
-  c.ameaca = limitar(c.ameaca + 4)
+  subirAmeaca(c, 4)
   passarHoras(c, Math.max(2, regiao.horasDeViagem - c.melhorias.curral))
 
   const fome = Math.ceil(ativosDe(c).length / 2)
@@ -302,6 +309,8 @@ function abrirProximo(c: Campanha) {
   c.batalha = null
   while (c.fila.length) {
     const evento = EVENTOS[c.fila.shift()!]!
+    const rixa = c.rixas.find((r) => r.grave)
+    if (evento.id === 'umDosDois' && !rixa) continue
     if (evento.id === 'umRostoConhecido' && !c.integrantes.some((i) => i.estado === 'transformado')) continue
     if (!(evento.se ?? []).every((x) => valeCondicao(c, x))) continue
     if (!c.vistos.includes(evento.id)) c.vistos.push(evento.id)
@@ -311,8 +320,10 @@ function abrirProximo(c: Campanha) {
     const especiais = validas.filter((e) => e.se)
     const sorteadas = [...especiais, ...embaralhar(c, validas.filter((e) => !e.se)), ...evento.escolhas.filter((e) => !validas.includes(e))].slice(0, 3)
     const aberto: EventoAberto = {
-      id: evento.id, titulo: evento.titulo, tipo: evento.tipo, texto: evento.texto, fala: evento.fala ?? null,
-      escolhas: evento.escolhas.filter((e) => sorteadas.includes(e)).map(({ desfechos, se, ...carta }) => {
+      id: evento.id, titulo: evento.titulo, tipo: evento.tipo, texto: comNomes(c, evento.texto), fala: evento.fala ?? null,
+      escolhas: evento.escolhas.filter((e) => sorteadas.includes(e)).map(({ desfechos, se, discorda, ...base }) => {
+        const contra = quemDiscorda(c, discorda).map((i) => i.nome)
+        const carta = contra.length ? { ...base, desagrada: `${contra.join(' e ')} ${contra.length > 1 ? 'são' : 'é'} contra` } : base
         if (se && !valeCondicao(c, se)) return { ...carta, bloqueada: motivoDoBloqueio(se) }
         const classe = desfechos.map((d) => d.bonusClasse?.classe).find((k) => k && ativosDe(c).some((i) => i.classe === k))
         return classe ? { ...carta, ajuda: `${CLASSES[classe].nome} melhora as chances` } : carta
@@ -323,6 +334,12 @@ function abrirProximo(c: Campanha) {
     return
   }
   chegarAoAcampamento(c)
+}
+
+/** Troca {a} e {b} pelos nomes de quem está na rixa grave. */
+function comNomes(c: Campanha, texto: string): string {
+  const rixa = c.rixas.find((r) => r.grave)
+  return rixa ? texto.replaceAll('{a}', PERSONAGENS[rixa.a]!.nome).replaceAll('{b}', PERSONAGENS[rixa.b]!.nome) : texto
 }
 
 function decidir(c: Campanha, escolhaId: string) {
@@ -336,10 +353,18 @@ function decidir(c: Campanha, escolhaId: string) {
   const desfecho = escolherPorPeso(c, possiveis, (d) => d.peso + (d.bonusClasse && temClasse(d.bonusClasse.classe) ? d.bonusClasse.peso : 0))
 
   const mudancas: Mudancas = []
+  // Antes dos efeitos, porque a rixa pode acabar neles.
+  const texto = comNomes(c, desfecho.texto)
   for (const e of desfecho.efeitos) aplicar(c, e, mudancas)
-  c.consequencia = { titulo: escolha.nome, texto: desfecho.texto, mudancas }
+  c.consequencia = { titulo: escolha.nome, texto, mudancas }
+  discutirEscolha(c, escolha.discorda, escolha.nome, mudancas)
   const ajudou = desfecho.bonusClasse && ativosDe(c).find((i) => i.classe === desfecho.bonusClasse!.classe)
-  if (ajudou) c.consequencia.motivo = `${ajudou.nome} fez diferença aqui.`
+  const temBatalha = (efeitos: typeof desfecho.efeitos) => efeitos.some((e) => e.tipo === 'batalha')
+  if (ajudou) {
+    c.consequencia.motivo = `${ajudou.nome} fez diferença aqui.`
+    // Evitar uma batalha que podia ter vindo é salvar alguém.
+    if (!temBatalha(desfecho.efeitos) && possiveis.some((d) => temBatalha(d.efeitos))) salvarNoEvento(c, ajudou, mudancas)
+  }
   else if (possiveis.some((d) => d.bonusClasse && temClasse(d.bonusClasse.classe))) c.consequencia.motivo = 'A sorte virou, mesmo com ajuda.'
   anotar(c, `${aberto.titulo}: ${escolha.nome.toLowerCase()}.`)
   c.fase = 'consequencia'
@@ -388,13 +413,23 @@ function iniciarBatalha(c: Campanha, a: PedidoDeInicio) {
   }
   const transformado = encontro.id === 'reencontro' ? c.integrantes.find((i) => i.estado === 'transformado') : undefined
   c.batalha = criarBatalha({
-    encontro, semente: Math.floor(sorte(c) * 2 ** 31), noite: eNoite(c.hora), formacao: a.formacao, estrategia: a.estrategia,
+    encontro, semente: Math.floor(sorte(c) * 2 ** 31), noite: eNoite(c.hora, c.nivel), formacao: a.formacao, estrategia: a.estrategia,
     grupo: a.integrantes.map((i) => ({ integrante: acharAtivo(c, i.id), fileira: i.fileira })),
     cartas: a.cartas, municao: c.recursos.municao, escala: escalaDosInimigos(c, a.integrantes.length), destino: c.destino,
-    verdadeDoGeneral: c.pistas.general >= 2, aceiro: c.marcas.includes('aceiro'),
+    verdadeDoGeneral: c.pistas.general >= 2, aceiro: c.marcas.includes('aceiro'), armadilha: c.marcas.includes('armadilha'),
+    lacos: c.lacos, rixas: c.rixas, nomesDosEsquecidos: nomesDosEsquecidos(c, encontro.id),
+    inimigoAMais: c.nivel >= 4 && c.dia >= 5,
+    voltam: c.nivel >= 5 && encontro.id === 'general' ? c.caidos.map((x) => x.nome).slice(0, 4) : [],
     ...(transformado ? { transformado } : {}),
   })
+  c.marcas = c.marcas.filter((m) => m !== 'armadilha')
   c.fase = 'batalha'
+}
+
+/** Quem morreu em outra campanha às vezes aparece entre os Esquecidos. */
+function nomesDosEsquecidos(c: Campanha, encontro: string): string[] {
+  if (encontro === 'sozinho' || c.legado.caidos.length === 0 || sorte(c) >= 0.5) return []
+  return [escolherUm(c, c.legado.caidos).nome]
 }
 
 /** Mais longe e mais tarde, mais difícil. Grupo menor enfrenta inimigos mais fracos, mas levar gente sempre compensa. */
@@ -407,6 +442,7 @@ function terminarBatalha(c: Campanha, b: Batalha) {
   const encontro = ENCONTROS[b.encontro]!
   const mudancas: Mudancas = []
   c.batalha = b
+  c.batalhas += 1
   c.recursos.municao = Math.max(0, b.municao)
   c.destino = c.destino.filter((d) => b.destino.includes(d))
   // A dívida se paga uma vez só.
@@ -418,14 +454,19 @@ function terminarBatalha(c: Campanha, b: Batalha) {
     if (pos >= 0) c.colecao.splice(pos, 1)
   }
 
-  for (const f of b.combatentes) {
+  const voltaram = b.combatentes.flatMap((f) => {
     const i = c.integrantes.find((x) => x.id === f.integranteId)
-    if (!i || i.estado !== 'ativo') continue
+    return i?.estado === 'ativo' ? [{ f, i }] : []
+  })
+  // Primeiro o estado de todos, depois as perdas: uma morte abala quem já voltou da batalha.
+  for (const { f, i } of voltaram) {
     i.atributos.energia = Math.round(f.energia)
     i.atributos.sanidade = Math.round(f.sanidade)
     i.atributos.coragem = Math.round(f.coragem)
     i.atributos.corrupcao = limitar(Math.round(f.corrupcao) + (c.destino.includes('marcaDoJarau') ? 3 : 0))
     i.atributos.vitalidade = Math.max(1, Math.round(f.vida))
+  }
+  for (const { f, i } of voltaram) {
     if (f.criatura === 'transformado') {
       if (f.estado === 'caido') morrer(c, i, 'Virou criatura e caiu pelas nossas mãos', mudancas)
       else virarCriatura(c, i, mudancas)
@@ -440,6 +481,17 @@ function terminarBatalha(c: Campanha, b: Batalha) {
     const quem = c.integrantes.find((i) => i.estado === 'transformado')
     if (quem) morrer(c, quem, 'Virou criatura e caiu pelas nossas mãos', mudancas)
   }
+
+  for (const id of b.esqueceram) {
+    const i = ativosDe(c).find((x) => x.id === id)
+    if (!i) continue
+    esquecerRelacoes(c, id)
+    i.confianca = 50
+    i.conversas = 0
+    mudancas.push({ texto: `${i.nome} voltou, mas te olha como quem acabou de chegar`, bom: false })
+  }
+  brigarPorAbandono(c, b, mudancas)
+  if (b.fim === 'vitoria') lutaramJuntos(c, b.combatentes.filter((f) => f.estado === 'lutando' && f.lado === 'ronda').map((f) => f.id), mudancas)
 
   verificarCompanheiros(c, mudancas)
   if (rondaAcabou(c, b)) return terminarCampanha(c, 'fogueiraApagada')
@@ -457,7 +509,7 @@ function terminarBatalha(c: Campanha, b: Batalha) {
     return
   }
   anotar(c, b.fim === 'fuga' ? `Fugimos: ${encontro.titulo}.` : `Perdemos: ${encontro.titulo}.`)
-  c.ameaca = limitar(c.ameaca + 6)
+  subirAmeaca(c, 6)
   c.evento = null
   if (!c.marcas.includes('encontrouTomas')) {
     c.consequencia = {
@@ -477,6 +529,14 @@ function terminarBatalha(c: Campanha, b: Batalha) {
   c.fase = 'consequencia'
 }
 
+/** Quem fugiu enquanto o outro caía fica com uma rixa grave. */
+function brigarPorAbandono(c: Campanha, b: Batalha, mudancas: Mudancas) {
+  const quem = (estado: string) => ativosDe(c).filter((i) => !i.protagonista && b.combatentes.some((f) => f.integranteId === i.id && f.estado === estado))
+  const [fugiu] = quem('fugiu')
+  const [caiu] = quem('caido')
+  if (fugiu && caiu) criarRixa(c, caiu, fugiu, true, `${fugiu.nome} fugiu e deixou ${caiu.nome} no chão`, mudancas)
+}
+
 /**
  * A jornada acaba quando a Ronda inteira cai: derrota sem companheiro vivo.
  * No começo, sozinho ou na primeira missão, Tomás ainda chega a tempo.
@@ -486,9 +546,11 @@ const rondaAcabou = (c: Campanha, b: Batalha) =>
 
 /** Quem cai pode morrer. O personagem do jogador sempre volta, ferido e marcado. */
 function cair(c: Campanha, i: Integrante, b: Batalha, mudancas: Mudancas) {
+  // Na Primeira Ronda ninguém morre nas primeiras batalhas: a da estrada e a primeira com o grupo.
+  const comecoLeve = c.nivel === 1 && c.batalhas <= 2
   const sobrouSo = b.encontro === 'general' && b.combatentes.every((f) => f.lado !== 'ronda' || f.estado !== 'lutando' || f.id === ID_PROTAGONISTA)
   // Dentro do Jarau, se só o jogador ficou de pé, ninguém mais sai de lá.
-  const chance = sobrouSo ? 1 : { vitoria: 0.28, fuga: 0.35, derrota: 0.5 }[b.fim!] * (b.formacao === 'retirada' ? 0.5 : 1)
+  const chance = comecoLeve ? 0 : sobrouSo ? 1 : { vitoria: 0.28, fuga: 0.35, derrota: 0.5 }[b.fim!] * (b.formacao === 'retirada' ? 0.5 : 1)
   if (!i.protagonista && sorte(c) < chance) {
     morrer(c, i, `Caiu em "${ENCONTROS[b.encontro]!.titulo}"`, mudancas)
     return
@@ -507,6 +569,7 @@ function morrer(c: Campanha, i: Integrante, causa: string, mudancas: Mudancas) {
   c.caidos.push({ nome: i.nome, classe: i.classe, causa })
   mudancas.push({ texto: `Perdemos ${i.nome}`, bom: false })
   anotar(c, `Perdemos ${i.nome}.`)
+  chorarLaco(c, i, mudancas)
   for (const o of ativosDe(c)) {
     mudarAtributo(o, 'sanidade', -7)
     mudarConfianca(c, o, -3)
@@ -522,6 +585,7 @@ function virarCriatura(c: Campanha, i: Integrante, mudancas: Mudancas) {
     return
   }
   i.estado = 'transformado'
+  esquecerRelacoes(c, i.id)
   for (const encaixe of ['arma', 'montaria', 'acessorio'] as const) desequipar(c, i, encaixe)
   if (!c.agendados.some((a) => a.evento === 'umRostoConhecido')) c.agendados.push({ evento: 'umRostoConhecido', viagens: 1 })
   mudancas.push({ texto: `${i.nome} já não é gente`, bom: false })
@@ -542,10 +606,7 @@ function verificarCompanheiros(c: Campanha, mudancas: Mudancas = c.consequencia?
   for (const i of ativosDe(c)) {
     if (i.atributos.corrupcao >= 100) virarCriatura(c, i, mudancas)
     else if (!i.protagonista && i.confianca < 15 && companheirosDe(c).length > 1 && sorte(c) < 0.35) {
-      i.estado = 'partiu'
-      for (const encaixe of ['arma', 'montaria', 'acessorio'] as const) desequipar(c, i, encaixe)
-      mudancas.push({ texto: `${i.nome} abandonou a Ronda`, bom: false })
-      anotar(c, `${i.nome} foi embora sem se despedir.`)
+      partir(c, i, mudancas)
     }
   }
 }
@@ -556,9 +617,9 @@ const PESO_DA_RARIDADE: Record<Raridade, number> = { comum: 40, incomum: 28, rar
 const ORDEM: Raridade[] = ['comum', 'incomum', 'rara', 'epica', 'lendaria']
 
 function oferecerRecompensa(c: Campanha, minima: Raridade, moedas: number, mudancas: Mudancas = []) {
-  const todas = Object.values(CARTAS).filter((k) => k.categoria !== 'destino')
+  const todas = Object.values(CARTAS).filter((k) => k.categoria !== 'destino' && !k.secreta)
   const sorteadas: Carta[] = []
-  const bonusDaNoite = eNoite(c.hora) ? 1.5 : 1
+  const bonusDaNoite = eNoite(c.hora, c.nivel) ? 1.5 : 1
   const garantidas = todas.filter((k) => ORDEM.indexOf(k.raridade) >= ORDEM.indexOf(minima))
   while (sorteadas.length < 3) {
     const fonte = (sorteadas.length === 0 ? garantidas : todas).filter((k) => !sorteadas.includes(k))
@@ -603,4 +664,26 @@ function epilogo(i: Integrante): string {
   }
   const e = PERSONAGENS[i.id]!.epilogos
   return i.estado === 'morto' ? e.morto : corrompido ? e.corrompido : e.vivo
+}
+
+/** O que se conta na fogueira por causa de outras campanhas: Tomás e os causos de quem caiu. */
+export function falasDaFogueira(c: Campanha): { quem: string; texto: string }[] {
+  const { ultimoFinal, caidos } = c.legado
+  const falas = ultimoFinal ? [{ quem: 'Tomás', texto: LEMBRANCAS_DE_TOMAS[ultimoFinal] }] : []
+  if (ultimoFinal && caidos.length >= 3) {
+    falas.push({ quem: 'Tomás', texto: `— Já perdi a conta dos bancos vazios. Tu, não. Tu contaste ${caidos.length}.` })
+  }
+  return [...falas, ...caidos.slice(0, 3).map((x) => ({
+    quem: 'Causo de fogueira',
+    texto: `Contam que numa outra Ronda andava ${x.nome}, ${CLASSES[x.classe].nome.toLowerCase()}. ${x.causa}. Tem quem jure que ainda escuta aquele passo no campo.`,
+  }))]
+}
+
+const LEMBRANCAS_DE_TOMAS: Record<FinalId, string> = {
+  guardiao: '— Engraçado. Sonhei que a gruta já tinha se fechado, e que tu estavas lá. Deve ser o mate.',
+  ultimoCacador: '— Tu olhas para esses bancos como quem já viu todos vazios.',
+  senhorDoJarau: '— Tem um lugar no Jarau com a tua marca na pedra. Eu ia perguntar, mas prefiro não saber.',
+  traidor: '— Conheço essa tua mão. Já me entregou um papel, ou ainda vai entregar.',
+  verdadeDeTomas: '— Eu tinha uma coisa no poncho. Não acho mais. Acho que alguém já leu por mim.',
+  fogueiraApagada: '— De novo por aqui? Da última vez a lenha acabou antes da noite.',
 }

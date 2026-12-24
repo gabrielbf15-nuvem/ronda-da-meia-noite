@@ -1,6 +1,6 @@
 import type { Carta, CategoriaCarta, Efeito, EfeitoBatalha, Raridade, UsoCarta } from '../tipos'
 
-type Extra = Partial<Pick<Carta, 'custo' | 'efeitos' | 'efeitosBatalha' | 'consumivel'>>
+type Extra = Partial<Pick<Carta, 'custo' | 'efeitos' | 'efeitosBatalha' | 'consumivel' | 'secreta'>>
 
 function carta(
   id: string, nome: string, categoria: CategoriaCarta, raridade: Raridade,
@@ -134,6 +134,9 @@ const lista: Carta[] = [
     ['Conta um segredo de Tomás', 'Todos perdem sanidade'],
     { consumivel: true, ...a({ tipo: 'pista', sobre: 'tomas', valor: 1 },
       { tipo: 'atributo', alvo: 'todos', atributo: 'sanidade', valor: -15 }) }),
+  carta('lugarVago', 'Lugar Vago', 'sobrenatural', 'amaldicoada', 'half-dead',
+    ['Levanta um companheiro caído', 'Ele volta sem laços e sem lembrar de ti'],
+    { consumivel: true, secreta: true, ...b({ tipo: 'lugarVago' }) }),
 
   // narrativa
   carta('palavraDeTomas', 'Palavra de Tomás', 'narrativa', 'comum', 'talk',

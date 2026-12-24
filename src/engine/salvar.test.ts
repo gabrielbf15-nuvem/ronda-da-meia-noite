@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { IDBFactory } from 'fake-indexeddb'
 import { agir, novaCampanha } from './campanha'
-import { apagar, carregar, carregarPerfil, PERFIL_VAZIO, salvar } from './salvar'
+import { apagar, carregar, carregarPerfil, descobrirSegredo, PERFIL_VAZIO, salvar } from './salvar'
 import { jogarCampanha } from './simulador'
 
 beforeEach(() => { globalThis.indexedDB = new IDBFactory() })
@@ -47,5 +47,21 @@ describe('salvamento', () => {
     expect(p.campanhas).toBe(1)
     expect(p.ultimoFinal).toBe(fim.final!.id)
     expect(novaCampanha({ semente: 2, perfil: p }).legado.eventosVistos).toEqual(p.eventos)
+  })
+  it('final sem derrota libera o próximo nível; derrota não', async () => {
+    const c = novaCampanha({ semente: 1 })
+    const final = (id: 'guardiao' | 'fogueiraApagada', n: number) => ({ ...c, id: n, final: { id, nome: '', texto: '', epilogos: [] } })
+    await salvar(final('fogueiraApagada', 1))
+    expect((await carregarPerfil()).nivelLiberado).toBe(1)
+    await salvar(final('guardiao', 2))
+    expect((await carregarPerfil()).nivelLiberado).toBe(2)
+    await salvar(final('guardiao', 3))
+    expect((await carregarPerfil()).nivelLiberado).toBe(2)
+  })
+  it('guarda a carta secreta descoberta', async () => {
+    await descobrirSegredo('lugarVago')
+    await descobrirSegredo('lugarVago')
+    expect((await carregarPerfil()).segredos).toEqual(['lugarVago'])
+    await expect(descobrirSegredo('golpeDeAdaga')).rejects.toThrow()
   })
 })

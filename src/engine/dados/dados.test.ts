@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Efeito } from '../tipos'
 import { CARTAS, CARTAS_DE_DESTINO, CARTAS_INICIAIS } from './cartas'
 import { CRIATURAS, ENCONTROS } from './criaturas'
+import { DUPLAS } from './duplas'
 import { EVENTOS, EVENTOS_ALEATORIOS } from './eventos'
 import { ITENS, REGIOES } from './mundo'
 import { CLASSES, PERSONAGENS } from './personagens'
@@ -14,7 +15,7 @@ const todosOsEfeitos: Efeito[] = [
 
 describe('quantidades da primeira versão (seção 14 do texto do jogo)', () => {
   it('tem o que foi pedido', () => {
-    expect(Object.keys(CARTAS)).toHaveLength(50)
+    expect(Object.values(CARTAS).filter((c) => !c.secreta)).toHaveLength(50)
     expect(Object.keys(PERSONAGENS)).toHaveLength(8)
     expect(EVENTOS_ALEATORIOS).toHaveLength(20)
     expect(new Set(Object.values(REGIOES).map((r) => r.area)).size).toBe(3)
@@ -57,8 +58,20 @@ describe('referências entre os dados', () => {
     const dadas = new Set(todosOsEfeitos.flatMap((e) => (e.tipo === 'carta' ? [e.carta] : [])))
     expect(CARTAS_DE_DESTINO).toHaveLength(8)
     for (const id of CARTAS_DE_DESTINO) expect(dadas, id).toContain(id)
-    const agendados = new Set([...todosOsEfeitos.flatMap((e) => (e.tipo === 'agendar' ? [e.evento] : [])), 'umRostoConhecido'])
+    const agendados = new Set([...todosOsEfeitos.flatMap((e) => (e.tipo === 'agendar' ? [e.evento] : [])), 'umRostoConhecido', 'umDosDois'])
     for (const e of Object.values(EVENTOS)) if (e.tipo === 'consequencia') expect(agendados, e.id).toContain(e.id)
+  })
+
+  it('todo encontro é usado, e as duplas apontam para cartas de batalha', () => {
+    const usados = new Set(todosOsEfeitos.flatMap((e) => (e.tipo === 'batalha' ? [e.encontro] : [])))
+    for (const id of Object.keys(ENCONTROS)) expect(usados, id).toContain(id)
+    expect(DUPLAS).toHaveLength(8)
+    for (const d of DUPLAS) for (const id of [d.primeira, d.segunda]) expect(CARTAS[id]?.efeitosBatalha, id).toBeDefined()
+  })
+
+  it('lenda do povo só entra com fonte; criação do jogo aparece como criação', () => {
+    for (const c of Object.values(CRIATURAS)) if (c.tradicao) expect(c.tradicao.fonte.url).toMatch(/^https:/)
+    for (const id of ['general', 'cavaleiroSemRosto', 'esquecido', 'transformado'] as const) expect(CRIATURAS[id].tradicao).toBeUndefined()
   })
 
   it('todo evento oferece três cartas mesmo sem nenhuma condição cumprida', () => {

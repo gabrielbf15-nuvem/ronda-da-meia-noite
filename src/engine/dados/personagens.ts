@@ -54,7 +54,7 @@ const classes: Classe[] = [
 export const CLASSES = Object.fromEntries(classes.map((c) => [c.id, c])) as Record<ClasseId, Classe>
 
 const personagens: Personagem[] = [
-  { id: 'bento', nome: 'Bento Ferraz', classe: 'lanceiro', custo: 30,
+  { id: 'bento', temperamento: 'valente', nome: 'Bento Ferraz', classe: 'lanceiro', custo: 30,
     bio: 'Lanceiro liberto. Largou a tropa quando viu o que andava entre os mortos.',
     falas: [
       '— Na guerra, o morto fica quieto. Foi isso que me ensinaram. Mentira das grandes.',
@@ -64,7 +64,7 @@ const personagens: Personagem[] = [
       vivo: 'Bento pendurou a lança em cima da porta. Toda meia-noite ele ainda acorda para conferir se ela está lá.',
       morto: 'Enterraram Bento virado para o nascente, como ele pediu. A lança ficou cravada na terra.',
       corrompido: 'Dizem que um lanceiro sem sombra guarda a estrada do Jarau, e que ele chora quando ouve o próprio nome.' } },
-  { id: 'cota', nome: 'Dona Cota', classe: 'benzedeira', custo: 30,
+  { id: 'cota', temperamento: 'devoto', nome: 'Dona Cota', classe: 'benzedeira', custo: 30,
     bio: 'Benze criança, gado e alma penada. Só cobra de quem mente.',
     falas: [
       '— Arruda seca antes da hora quando tem coisa ruim por perto. Olha a minha, já virou pó.',
@@ -74,7 +74,7 @@ const personagens: Personagem[] = [
       vivo: 'Dona Cota voltou para o rancho e plantou arruda nova. Essa não secou.',
       morto: 'No lugar onde Dona Cota caiu nasceu um pé de arruda. O povo faz promessa ali.',
       corrompido: 'As rezas de Dona Cota mudaram de língua. Quem ela benze agora não dorme mais.' } },
-  { id: 'ibere', nome: 'Iberê', classe: 'rastreador', custo: 30,
+  { id: 'ibere', temperamento: 'pratico', nome: 'Iberê', classe: 'rastreador', custo: 30,
     bio: 'Charrua criado entre dois mundos. Lê o chão como quem lê carta.',
     falas: [
       '— Tem um rastro que nos segue faz três noites. Cinco cavalos. Só que nós não somos cinco.',
@@ -84,7 +84,7 @@ const personagens: Personagem[] = [
       vivo: 'Iberê seguiu para o oeste, atrás de gente que ainda fala a língua da avó dele.',
       morto: 'Ninguém achou o corpo de Iberê. Só um rastro que começa na fogueira e termina no meio do campo.',
       corrompido: 'Iberê já não deixa pegadas. Mas o capim se deita quando ele passa.' } },
-  { id: 'jango', nome: 'Jango Trovador', classe: 'payador', custo: 35,
+  { id: 'jango', temperamento: 'compassivo', nome: 'Jango Trovador', classe: 'payador', custo: 35,
     bio: 'Canta para espantar o medo dos outros. O dele, ninguém pergunta.',
     falas: [
       '— Verso bom é o que faz o vivente esquecer o escuro. Verso ótimo faz o escuro esquecer o vivente.',
@@ -94,7 +94,7 @@ const personagens: Personagem[] = [
       vivo: 'Jango canta a Ronda em toda pulperia da fronteira. Ninguém acredita, e ele prefere assim.',
       morto: 'O violão de Jango toca sozinho em noite de vento norte. Sempre a mesma milonga.',
       corrompido: 'Quem ouve a milonga nova de Jango sai andando para o campo e não volta.' } },
-  { id: 'chico', nome: 'Chico Laço', classe: 'domador', custo: 40,
+  { id: 'chico', temperamento: 'compassivo', nome: 'Chico Laço', classe: 'domador', custo: 40,
     bio: 'Domou potro, touro e uma coisa que não tinha nome. Perdeu dois dedos nela.',
     falas: [
       '— Bicho tem medo de fogo, de cobra e de gente. O que anda por aí não tem medo de nada.',
@@ -104,7 +104,7 @@ const personagens: Personagem[] = [
       vivo: 'Chico abriu uma mangueira de doma perto do Ibicuí. Tem um potro lá que só ele consegue ver.',
       morto: 'O cavalo de Chico voltou sozinho e ficou três dias parado diante da cova.',
       corrompido: 'Nas noites de lua, algo grande corre com a tropilha. Leva um laço de couro no pescoço.' } },
-  { id: 'inacio', nome: 'Irmão Inácio', classe: 'missioneiro', custo: 45,
+  { id: 'inacio', temperamento: 'devoto', nome: 'Irmão Inácio', classe: 'missioneiro', custo: 45,
     bio: 'Último guardião de uma redução em ruínas. Reza em guarani e bate em latim.',
     falas: [
       '— O sino da minha igreja toca sem badalo. Eu fui ver. Não devia ter ido.',
@@ -114,7 +114,7 @@ const personagens: Personagem[] = [
       vivo: 'Inácio levantou de novo a parede da igreja. O sino agora tem badalo e só toca quando mandam.',
       morto: 'Os guaranis levaram o corpo de Inácio para a redução. Naquela noite o sino ficou em silêncio.',
       corrompido: 'Há missa todas as noites nas ruínas. O padre não tem rosto e os fiéis não têm pressa.' } },
-  { id: 'amaro', nome: 'Amaro Mascate', classe: 'mascate', custo: 40,
+  { id: 'amaro', temperamento: 'pratico', nome: 'Amaro Mascate', classe: 'mascate', custo: 40,
     bio: 'Vende para imperial, farrapo e assombração. Os três pagam em dia.',
     falas: [
       '— Tudo tem preço, vivente. O truque é descobrir quem está pagando.',
@@ -124,7 +124,7 @@ const personagens: Personagem[] = [
       vivo: 'Amaro abriu uma venda de verdade. Na prateleira do fundo tem coisas que ele não vende a ninguém.',
       morto: 'A carroça de Amaro ainda aparece nas estradas. O preço é bom, mas ninguém deve comprar.',
       corrompido: 'Amaro hoje compra sonhos. Paga bem. Quem vende acorda velho.' } },
-  { id: 'rosa', nome: 'Rosa Guará', classe: 'guerrilheiro', custo: 50,
+  { id: 'rosa', temperamento: 'valente', nome: 'Rosa Guará', classe: 'guerrilheiro', custo: 50,
     bio: 'Perdeu a casa para os dois lados da guerra. Escolheu um terceiro.',
     falas: [
       '— Imperial queima, farrapo queima. Pelo menos o Boitatá não faz discurso.',

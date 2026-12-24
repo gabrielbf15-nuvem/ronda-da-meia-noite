@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Batalha, Campanha, EventoAberto } from './tipos'
-import { agir, destinosPossiveis, novaCampanha } from './campanha'
+import { agir, destinosPossiveis, falasDaFogueira, novaCampanha } from './campanha'
 import { EVENTOS } from './dados/eventos'
 import { criarIntegrante } from './integrantes'
 import { APARENCIA_INICIAL, CLASSES_INICIAIS } from './protagonista'
+import { PERFIL_VAZIO } from './salvar'
 import { jogarBatalha, jogarCampanha } from './simulador'
 
 const abrir = (c: Campanha, id: string): Campanha => {
@@ -15,7 +16,7 @@ const abrir = (c: Campanha, id: string): Campanha => {
 const noAcampamento = (mudar: Partial<Campanha> = {}): Campanha => {
   const c = novaCampanha({ semente: 5 })
   return {
-    ...c, fase: 'acampamento', hora: 9, evento: null, fila: [], marcas: ['encontrouTomas'],
+    ...c, fase: 'acampamento', hora: 9, evento: null, fila: [], marcas: ['encontrouTomas'], batalhas: 5,
     integrantes: [...c.integrantes, criarIntegrante('bento'), criarIntegrante('cota')], ...mudar,
   }
 }
@@ -153,6 +154,117 @@ describe('perdas', () => {
     expect(c.evento!.id).toBe('umRostoConhecido')
     const b = batalhaCom(c, 'reencontro').batalha!
     expect(b.combatentes.find((f) => f.criatura === 'transformado')!.nome).toBe('Bento Ferraz')
+  })
+})
+
+describe('amizades e rixas', () => {
+  const vencer = (c: Campanha) => terminar(batalhaCom(c, 'lobisomem'), 'vitoria')
+  it('três batalhas lado a lado criam laço, com o motivo no diário', () => {
+    let c = noAcampamento()
+    for (let n = 0; n < 3; n++) c = vencer({ ...c, fase: 'acampamento' })
+    expect(c.lacos).toHaveLength(1)
+    expect(c.diario.some((d) => d.texto.includes('três batalhas lado a lado'))).toBe(true)
+  })
+  it('discordar de uma escolha pode criar rixa leve, e dois mates resolvem', () => {
+    let rixa: Campanha | undefined
+    for (let semente = 1; semente <= 30 && !rixa; semente++) {
+      // Dona Cota é devota; revirar os mortos ofende.
+      const c = agir(abrir(noAcampamento({ semente }), 'batalhaSemFim'), { tipo: 'escolherCarta', cartaId: 'revirarMortos' })
+      if (c.rixas.length) rixa = c
+    }
+    expect(rixa!.rixas[0]).toMatchObject({ a: 'cota', b: 'bento', grave: false })
+    const mate = (c: Campanha) => agir({ ...c, fase: 'acampamento' }, { tipo: 'tomarMate' })
+    expect(mate(rixa!).rixas).toHaveLength(1)
+    expect(mate(mate(rixa!)).rixas).toHaveLength(0)
+  })
+  const grave = () => terminar(batalhaCom(noAcampamento({ batalhas: 0, semente: 3 }), 'lobisomem'), 'vitoria', (b) => {
+    b.combatentes.find((f) => f.id === 'bento')!.estado = 'caido'
+    b.combatentes.find((f) => f.id === 'cota')!.estado = 'fugiu'
+  })
+  it('abandonar alguém no chão cria rixa grave, que o mate não resolve e o evento sim', () => {
+    let c = grave()
+    expect(c.rixas[0]).toMatchObject({ grave: true })
+    for (let n = 0; n < 3; n++) c = agir({ ...c, fase: 'acampamento' }, { tipo: 'tomarMate' })
+    expect(c.rixas).toHaveLength(1)
+    c = agir({ ...c, fase: 'acampamento' }, { tipo: 'viajar', regiaoId: 'estancia' })
+    expect(c.evento).toMatchObject({ id: 'umDosDois', texto: expect.stringContaining('Bento Ferraz') })
+    c = agir(c, { tipo: 'escolherCarta', cartaId: 'mandarEmbora' })
+    expect(c.rixas).toHaveLength(0)
+    expect(c.integrantes.filter((i) => i.estado === 'partiu')).toHaveLength(1)
+  })
+  it('perder quem tem laço custa 25 de coragem', () => {
+    for (let semente = 1; semente <= 40; semente++) {
+      const c = batalhaCom(noAcampamento({ semente, lacos: [{ a: 'bento', b: 'cota', motivo: '' }] }), 'lobisomem')
+      const depois = terminar(c, 'vitoria', (b) => Object.assign(b.combatentes[1]!, { estado: 'caido', vida: 0 }))
+      if (depois.integrantes[1]!.estado !== 'morto') continue
+      // Os 6 vêm da vitória.
+      expect(depois.integrantes[2]!.atributos.coragem).toBe(c.integrantes[2]!.atributos.coragem - 25 + 6)
+      expect(depois.lacos).toEqual([])
+      return
+    }
+    throw new Error('Bento não morreu em nenhuma das tentativas')
+  })
+})
+
+describe('noites mais longas', () => {
+  it('cada nível soma a sua regra', () => {
+    expect(novaCampanha({ nivel: 2 }).recursos).toMatchObject({ comida: 8, erva: 2 })
+    expect(() => agir(noAcampamento({ hora: 17, nivel: 3 }), { tipo: 'comprarItem', itemId: 'poncho' })).toThrow('De noite')
+    const inimigos = (mudar: Partial<Campanha>, encontro = 'lobisomem') =>
+      batalhaCom(noAcampamento({ dia: 5, ...mudar }), encontro).batalha!.combatentes.filter((f) => f.lado === 'inimigo')
+    expect(inimigos({ nivel: 4 })).toHaveLength(inimigos({ nivel: 3 }).length + 1)
+    expect(inimigos({ nivel: 4 }, 'mula')).toHaveLength(1)
+    const caidos = [{ nome: 'Iberê', classe: 'rastreador' as const, causa: '' }]
+    expect(inimigos({ nivel: 5, caidos }, 'general').map((f) => f.nome)).toContain('Iberê')
+  })
+  it('na Primeira Ronda ninguém morre nas primeiras batalhas', () => {
+    for (let semente = 1; semente <= 30; semente++) {
+      const c = terminar(batalhaCom(noAcampamento({ semente, batalhas: 1 }), 'lobisomem'), 'vitoria', (b) => Object.assign(b.combatentes[1]!, { estado: 'caido', vida: 0 }))
+      expect(c.integrantes[1]!.estado).toBe('ativo')
+    }
+  })
+  it('só abre o nível que o perfil liberou', () => {
+    expect(() => novaCampanha({ nivel: 2, perfil: PERFIL_VAZIO })).toThrow('ainda não foi liberada')
+  })
+})
+
+describe('lembranças de outras campanhas', () => {
+  const perfil = { ...PERFIL_VAZIO, ultimoFinal: 'guardiao' as const, segredos: ['lugarVago'], caidos: [{ nome: 'Jango Trovador', classe: 'payador' as const, causa: 'Caiu em "Dois Uivos"' }] }
+  it('Tomás comenta o final anterior e os caídos viram causo', () => {
+    expect(falasDaFogueira(novaCampanha())).toEqual([])
+    const falas = falasDaFogueira(novaCampanha({ perfil }))
+    expect(falas[0]!.quem).toBe('Tomás')
+    expect(falas[1]!.texto).toContain('Jango Trovador')
+  })
+  it('um caído pode voltar entre os Esquecidos com o mesmo nome', () => {
+    const nomes = new Set<string>()
+    for (let semente = 1; semente <= 20; semente++) {
+      const c = noAcampamento({ semente, legado: { eventosVistos: [], ultimoFinal: null, caidos: perfil.caidos } })
+      for (const f of batalhaCom(c, 'mortosDoCampo').batalha!.combatentes) nomes.add(f.nome)
+    }
+    expect(nomes).toContain('Jango Trovador')
+  })
+  it('Lugar Vago entra na coleção; quem volta por ela perde laços e lembranças', () => {
+    expect(novaCampanha({ perfil }).colecao).toContain('lugarVago')
+    let c = noAcampamento({ colecao: ['lugarVago'], lacos: [{ a: 'bento', b: 'cota', motivo: '' }] })
+    Object.assign(c.integrantes[1]!, { confianca: 90, conversas: 3 })
+    c = batalhaCom(c, 'lobisomem')
+    c = terminar(c, 'vitoria', (b) => { b.esqueceram.push('bento'); b.gastas.push('lugarVago') })
+    // Volta ao valor inicial, 50, e ganha os 2 da vitória.
+    expect(c.integrantes[1]).toMatchObject({ confianca: 52, conversas: 0 })
+    expect(c.lacos).toEqual([])
+    expect(c.colecao).toEqual([])
+  })
+})
+
+describe('armadilha', () => {
+  it('gasta munição e fere os inimigos só na próxima batalha', () => {
+    const c = noAcampamento()
+    const com = agir(c, { tipo: 'prepararArmadilha' })
+    expect(com.recursos.municao).toBe(c.recursos.municao - 4)
+    const lobo = (x: Campanha) => batalhaCom(x, 'lobisomem')
+    expect(lobo(com).batalha!.combatentes.at(-1)!.vida).toBeLessThan(lobo(c).batalha!.combatentes.at(-1)!.vida)
+    expect(lobo(com).marcas).not.toContain('armadilha')
   })
 })
 

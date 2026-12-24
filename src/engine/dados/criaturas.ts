@@ -1,3 +1,4 @@
+import { TRADICOES } from './tradicoes'
 import type { Criatura, CriaturaId, Encontro, Formacao, FormacaoId } from '../tipos'
 
 const criaturas: Criatura[] = [
@@ -55,7 +56,9 @@ const criaturas: Criatura[] = [
     vitalidade: 340, dano: 17, alcance: 0.12, intervaloMs: 1500, velocidade: 0.12, tipoDano: 'sombrio', medo: 7,
     resistencias: { sagrado: 1.4, sombrio: 0.5 } },
 ]
-export const CRIATURAS = Object.fromEntries(criaturas.map((c) => [c.id, c])) as Record<CriaturaId, Criatura>
+export const CRIATURAS = Object.fromEntries(
+  criaturas.map((c) => [c.id, { ...c, ...(TRADICOES[c.id] ? { tradicao: TRADICOES[c.id] } : {}) }]),
+) as Record<CriaturaId, Criatura>
 
 const encontros: Encontro[] = [
   { id: 'sozinho', titulo: 'O Morto na Vala', texto: 'Ele se levanta devagar, como quem acorda atrasado para o serviço.',
