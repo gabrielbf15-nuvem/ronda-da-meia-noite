@@ -7,6 +7,7 @@ import { ativosDe, companheirosDe, mudarAtributo, traumatizar } from './integran
 const BATALHAS_PARA_LACO = 3
 const MATES_PARA_PAZ = 2
 const CHANCE_DE_RIXA = 0.3
+const CHANCE_DE_PIORAR = 0.1
 
 type Par = { a: string; b: string }
 export const eDoPar = (p: Par, id: string) => p.a === id || p.b === id
@@ -32,17 +33,29 @@ export function criarRixa(c: Campanha, a: Integrante, b: Integrante, grave: bool
   c.rixas.push({ a: a.id, b: b.id, grave, mates: 0, motivo })
   c.lacos = c.lacos.filter((l) => !mesmoPar(l, a.id, b.id))
   contar(c, mudancas, `${a.nome} e ${b.nome} estão em rixa${grave ? ' grave' : ''}: ${motivo}`, false)
-  if (grave && !c.agendados.some((x) => x.evento === 'umDosDois')) c.agendados.push({ evento: 'umDosDois', viagens: 1 })
+  agendarAcerto(c)
+}
+
+/** Enquanto houver rixa grave, o evento que a resolve fica marcado. Ele cuida de uma por vez. */
+export function agendarAcerto(c: Campanha) {
+  if (c.rixas.some((r) => r.grave) && !c.agendados.some((x) => x.evento === 'umDosDois')) c.agendados.push({ evento: 'umDosDois', viagens: 1 })
 }
 
 export const quemDiscorda = (c: Campanha, t: Temperamento) =>
   companheirosDe(c).filter((i) => PERSONAGENS[i.id]?.temperamento === t)
 
-/** Uma escolha pode pôr quem discorda contra quem concorda. */
+/** Uma escolha pode pôr quem discorda contra quem concorda. Se os dois já estavam em rixa, ela pode ficar grave. */
 export function discutirEscolha(c: Campanha, t: Temperamento, escolha: string, mudancas: Mudancas) {
   const contra = quemDiscorda(c, t)
   const aFavor = companheirosDe(c).filter((i) => !contra.includes(i))
-  if (contra.length === 0 || aFavor.length === 0 || sorte(c) >= CHANCE_DE_RIXA) return
+  if (contra.length === 0 || aFavor.length === 0) return
+  const antiga = c.rixas.find((r) => !r.grave && contra.some((i) => eDoPar(r, i.id)) && aFavor.some((i) => eDoPar(r, i.id)))
+  if (antiga) {
+    const [a, b] = [contra, aFavor].map((lado) => lado.find((i) => eDoPar(antiga, i.id))!)
+    if (sorte(c) < CHANCE_DE_PIORAR) criarRixa(c, a!, b!, true, `brigaram de novo, agora por "${escolha.toLowerCase()}"`, mudancas)
+    return
+  }
+  if (sorte(c) >= CHANCE_DE_RIXA) return
   criarRixa(c, escolherUm(c, contra), escolherUm(c, aFavor), false, `discordaram sobre "${escolha.toLowerCase()}"`, mudancas)
 }
 

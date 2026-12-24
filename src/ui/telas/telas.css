@@ -92,6 +92,19 @@ ul, ol { list-style: none; }
 .bolso .icone { color: var(--dourado); }
 .colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
 .colunas p { margin-bottom: 1.8rem; text-wrap: pretty; }
+.retrato-pintado { object-fit: cover; object-position: 50% 14%; }
+.retrato-pintado.falante { height: auto; aspect-ratio: 5 / 7; }
+.laco, .rixa { display: block; margin: .4rem 0 0; font-size: var(--t-pequeno); font-style: normal; font-weight: 700; }
+.laco { color: #b9d987; }
+.rixa { color: #f0a08a; }
+.causo { margin-bottom: 1.4rem; }
+.causo strong { display: block; color: var(--dourado); }
+.lista + .nota-historica { margin-top: 2.4rem; }
+.nota-historica p { margin-bottom: 1.2rem; }
+.nota-historica a { color: var(--dourado); }
+.batalha .mao-carta { position: relative; }
+.mao-dupla .carta { box-shadow: 0 0 0 .4rem #ffd27a, 0 0 3.4rem .4rem #ffb84a99; }
+.selo-dupla { position: absolute; z-index: 1; left: 50%; bottom: 100%; margin-bottom: .8rem; transform: translateX(-50%); display: flex; align-items: center; gap: .6rem; white-space: nowrap; padding: .3rem 1.2rem .5rem; border-radius: .6rem; background: #ffd27a; color: #2a170c; font-size: var(--t-pequeno); font-weight: 700; }
 .confianca { margin: .6rem 0 -.6rem; font-size: var(--t-pequeno); font-weight: 700; }
 .nota { margin-bottom: 1.8rem; color: #f0b59a; }
 .fazer { display: inline-flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
@@ -252,9 +265,6 @@ ul, ol { list-style: none; }
 .compacto .lugares .lugar { position: static; transform: none; font-size: 2.6rem; padding: 0 1.4rem .2rem 1rem; }
 .compacto .acampamento-baixo { margin-top: 0; gap: .8rem; }
 .compacto .painel { width: 98vw; height: 97vh; }
-.compacto .painel-topo { padding: .8rem 1.2rem .6rem 2.4rem; }
-.compacto .painel-topo h2 { font-size: 3.8rem; }
-.compacto .painel-corpo { padding: .6rem 2.4rem 2rem; }
 .compacto .colunas { gap: 3rem; }
 .compacto .fichas { grid-template-columns: repeat(auto-fill, minmax(46rem, 1fr)); gap: 2rem 3rem; }
 .compacto .ficha .retrato { width: 10rem; height: 10rem; }
@@ -262,7 +272,7 @@ ul, ol { list-style: none; }
 .compacto .botao { padding: 0 1.8rem .2rem; font-size: 2.9rem; }
 .compacto .ponto i { width: 3.4rem; height: 3.4rem; border-width: .35rem; }
 .compacto .ponto span { font-size: 2.1rem; }
-.compacto .ponto:not(.ponto-perto, .ponto-aqui) span { display: none; }
+.compacto .ponto:not(.ponto-perto, .ponto-aqui) span { font-size: max(1.8rem, 11.5px); padding: 0 .6rem .2rem; background: rgba(238, 218, 170, .8); }
 .compacto .mapa-lado { width: 27rem; margin-top: .8rem; gap: .8rem; }
 .compacto .ficha-destino { padding: 1.2rem 1.4rem 1.4rem; gap: .5rem; line-height: 1.15; font-size: var(--t-pequeno); }
 .compacto .ficha-destino h1 { font-size: 3.2rem; }
@@ -274,21 +284,24 @@ ul, ol { list-style: none; }
 .compacto .preparacao h2 { font-size: 3rem; margin-bottom: .8rem; }
 .compacto .batalha-nome { width: 46rem; }
 .compacto .batalha-nome h1 { font-size: 3.4rem; margin-bottom: .3rem; }
-.compacto .batalha-nome p { font-size: 1.9rem; margin-top: .3rem; }
+.compacto .batalha-nome p { font-size: max(1.9rem, 11.5px); margin-top: .3rem; }
 .compacto .batalha-baixo { grid-template-columns: 31rem 1fr 18rem; gap: 1rem; }
-.compacto .batalha-ronda { font-size: 1.9rem; border-spacing: .45rem .3rem; margin-left: -.45rem; }
+.compacto .batalha-ronda { font-size: max(1.9rem, 11.5px); border-spacing: .45rem .3rem; margin-left: -.45rem; }
 .compacto .batalha-ronda tr > :first-child { width: 9.4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.compacto .batalha-ronda thead { display: none; }
-.compacto .batalha-ronda tbody th small { font-size: 1.5rem; }
+.batalha-ronda abbr { text-decoration: none; }
+.batalha-ronda abbr span + span, .compacto .batalha-ronda abbr span:first-child { display: none; }
+.compacto .batalha-ronda abbr span + span { display: inline; }
+.compacto .batalha-ronda thead th { font-size: max(1.9rem, 11.5px); font-weight: 500; }
+.compacto .batalha-ronda tbody th small { font-size: max(1.5rem, 11.5px); }
 .compacto .batalha .mao { min-height: 21rem; gap: .8rem; }
-.compacto .batalha .carta-pequena { width: 17.4rem; min-height: 21rem; padding: .5rem .6rem .7rem; gap: .2rem; border-width: .4rem; font-size: 1.8rem; line-height: 1.1; }
+.compacto .batalha .carta-pequena { width: 17.4rem; min-height: 21rem; padding: .5rem .6rem .7rem; gap: .2rem; border-width: .4rem; font-size: max(1.8rem, 11.5px); line-height: 1.1; }
 .compacto .batalha .carta-pequena .carta-nome { font-size: 2.3rem; }
 .compacto .batalha .carta-pequena .carta-categoria { display: none; }
 .compacto .batalha .carta-pequena .icone { width: 4.6rem !important; height: 4.6rem !important; }
 .compacto .batalha .carta-pequena .carta-aviso { padding-top: .2rem; }
-.compacto .batalha-vez { gap: .6rem; font-size: 1.9rem; }
+.compacto .batalha-vez { gap: .6rem; font-size: max(1.9rem, 11.5px); }
 .compacto .batalha-vez h2 { font-size: 2.4rem; }
-.compacto .batalha-vez .chip { font-size: 1.9rem; }
+.compacto .batalha-vez .chip { font-size: max(1.9rem, 11.5px); }
 .compacto .batalha-vez .botao { font-size: 2.3rem; padding: 0 1rem .2rem; }
 .compacto .numero { font-size: 3rem; }
 .compacto .numero-critico { font-size: 4.2rem; }

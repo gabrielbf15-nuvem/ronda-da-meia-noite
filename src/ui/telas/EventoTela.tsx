@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react'
 import { som } from '../../arte/som'
 import { PERSONAGENS } from '../../engine'
+import type { Integrante } from '../../engine/tipos'
 import { Botao, CartaVisual } from '../comum'
 import { ativos, usarJogo } from './jogo'
-import { imagemArte, Retrato } from './Retrato'
+import { imagemArte, Retrato, retratoPintado } from './Retrato'
 import { Topo } from './Topo'
+
+/** O sargento dos lanceiros não é da Ronda: o rosto dele é só daqui. */
+const DAMIAO: Pick<Integrante, 'classe' | 'aparencia'> = {
+  classe: 'lanceiro',
+  aparencia: { corpo: 'homem', cabelo: 'curto', barba: 'cheia', cobertura: 'chapeu', pele: 5, corCabelo: 0, roupa: 3 },
+}
 
 function Falante({ quem }: { quem: string }) {
   const { c } = usarJogo()
-  if (/tom[aá]s/i.test(quem)) return <img className="falante" src={imagemArte('tomas')} alt="" />
+  if (/tom[aá]s/i.test(quem)) return retratoPintado('tomas') ? <Retrato id="tomas" classe="lanceiro" className="falante" /> : <img className="falante" src={imagemArte('tomas')} alt="" />
+  if (/dami[aã]o/i.test(quem)) return <Retrato id="damiao" de={DAMIAO} classe="lanceiro" className="falante" />
   const i = ativos(c).find((x) => x.nome === quem || x.id === quem)
-  const classe = i?.classe ?? PERSONAGENS.find((p) => p.nome === quem || p.id === quem)?.classe
-  return classe ? <Retrato de={i} classe={classe} className="falante" /> : null
+  const p = PERSONAGENS.find((x) => x.nome === quem || x.id === quem)
+  const classe = i?.classe ?? p?.classe
+  return classe ? <Retrato id={i?.id ?? p?.id} de={i} classe={classe} className="falante" /> : null
 }
 
 export function EventoTela() {
@@ -56,7 +65,7 @@ export function EventoTela() {
         <div className="mao" role="group" aria-label="Escolhe uma carta">
           {e.escolhas.map((carta) => (
             <div key={carta.id} className={`mao-carta ${saindo ? (saindo === carta.id ? 'mao-escolhida' : 'mao-descartada') : ''}`}>
-              <CartaVisual carta={carta} desativada={!!carta.bloqueada} aviso={carta.bloqueada ?? carta.ajuda} onClick={() => escolher(carta.id)} />
+              <CartaVisual carta={carta} desativada={!!carta.bloqueada} aviso={carta.bloqueada ?? ([carta.ajuda, carta.desagrada].filter(Boolean).join('. ') || undefined)} onClick={() => escolher(carta.id)} />
             </div>
           ))}
         </div>

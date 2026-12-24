@@ -8,13 +8,13 @@ import type { ClasseInicial } from '../engine/protagonista'
 import type { Acao, Campanha, LocalId, NivelId, Perfil } from '../engine/tipos'
 import { Botao, usarConfiguracoes } from './comum'
 import { PainelConta } from './conta'
-import { CriarPersonagem, desenharPersonagem } from './criacao'
+import { CriarPersonagem, desenharMontado, desenharPersonagem } from './criacao'
 import { Menu } from './menu'
 import { Acampamento } from './telas/Acampamento'
 import { BatalhaTela } from './telas/BatalhaTela'
 import { ConsequenciaTela, EventoTela } from './telas/EventoTela'
 import { FinalTela } from './telas/FinalTela'
-import { ativos, chove, JogoContexto, noite, type Jogo } from './telas/jogo'
+import { ativos, chove, completar, JogoContexto, noite, type Jogo } from './telas/jogo'
 import { Mapa } from './telas/Mapa'
 import { Preparacao } from './telas/Preparacao'
 import { Recompensa } from './telas/Recompensa'
@@ -36,7 +36,7 @@ const campoDe = (c: Campanha) => Object.entries(c.melhorias).filter(([, v]) => v
 
 function cenaDe(c: Campanha | null, viajando: boolean, criando: boolean): [NomeCena, OpcoesCena] {
   if (!c) return [criando ? 'criacao' : 'menu', {}]
-  const n = noite(c.hora)
+  const n = noite(c)
   const cavaleiros = ativos(c).length
   // eventos do caminho acontecem em campo aberto; a missão, no próprio lugar
   const missao = c.fila.length === 0 && c.percurso.length > 0
@@ -49,6 +49,8 @@ function cenaDe(c: Campanha | null, viajando: boolean, criando: boolean): [NomeC
     case 'evento':
     case 'consequencia':
     case 'recompensa':
+      // quem chega à fogueira de Tomás ainda não tem acampamento: são ele e mais três em volta do fogo
+      if (c.evento?.id === 'fogueiraDeTomas') return ['acampamento', { noite: true, cavaleiros: 4, semPouso: true }]
       if (noFogo) return ['acampamento', { noite: n, cavaleiros, campo: campoDe(c) }]
       return [`lugar:${onde}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), quinto: c.quintoCavaleiro }]
     case 'mapa':
@@ -72,7 +74,7 @@ export function App() {
   const [c, setC] = useState<Campanha | null>(null)
   const [salva, setSalva] = useState<Campanha | null>(null)
   const [perfil, setPerfil] = useState<Perfil>(PERFIL_VAZIO)
-  /** A noite escolhida no menu, enquanto o personagem é montado. */
+  /** Nível escolhido no menu, enquanto o personagem é criado. */
   const [criando, setCriando] = useState<NivelId | null>(null)
   const [destino, setDestino] = useState<LocalId | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; n: number } | null>(null)
@@ -103,12 +105,13 @@ export function App() {
   useEffect(() => {
     if (!palco || !eu?.aparencia) return
     palco.vestir(eu.id, desenharPersonagem(eu.classe as ClasseInicial, eu.aparencia))
+    palco.montar(desenharMontado(eu.classe as ClasseInicial, eu.aparencia))
     // só refaz quando a figura muda, não a cada ação da campanha
   }, [palco, chaveEu])
 
   const noMenu = c === null
   const lerProgresso = useCallback(() => {
-    void carregar().then(setSalva).catch(() => setSalva(null))
+    void carregar().then((s) => setSalva(s && completar(s))).catch(() => setSalva(null))
     void carregarPerfil().then(setPerfil).catch(() => setPerfil(PERFIL_VAZIO))
   }, [])
   useEffect(() => {
@@ -161,6 +164,7 @@ export function App() {
   const toques = useRef(0)
   const tocarOlhos = useCallback(() => {
     toques.current++
+    palco?.encarar(toques.current >= 3)
     if (toques.current !== 3 || perfil.segredos.includes('lugarVago')) return
     void descobrirSegredo('lugarVago').then(carregarPerfil).then((p) => {
       conta?.mudou()
@@ -168,7 +172,7 @@ export function App() {
       som.tocar('carta')
       setAviso({ texto: 'Os olhos piscaram de volta. A carta Lugar Vago agora está no teu Baralho.', n: Date.now() })
     }).catch(() => undefined)
-  }, [perfil.segredos])
+  }, [palco, perfil.segredos])
 
   const sair = useCallback(() => {
     if (c?.fase === 'final') void apagar().then(() => conta?.mudou()).catch(() => undefined)

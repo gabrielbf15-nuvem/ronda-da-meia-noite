@@ -35,6 +35,8 @@ export interface Cena {
 export interface OpcoesCena {
   noite?: boolean
   quinto?: boolean
+  /** Só o fogo e quem está em volta, sem barraca nem mesa. */
+  semPouso?: boolean
   cavaleiros?: number
   fogo?: boolean
   chuva?: boolean
@@ -79,7 +81,7 @@ const fogueira = (tipo: 'menu' | 'criacao' | 'acampamento') => (o: OpcoesCena): 
       { img: fundo, prof: 14, cor },
       ...peca('curral', 13),
       ...peca('barraca', 12),
-      ...(tipo === 'acampamento' ? [{ img: 'campo-inicio', prof: 11, cor }] : []),
+      ...(tipo === 'acampamento' && !o.semPouso ? [{ img: 'campo-inicio', prof: 11, cor }] : []),
       ...peca('altar', 11),
       ...peca('paiol', 10.6),
       ...senta(3, 10.6),

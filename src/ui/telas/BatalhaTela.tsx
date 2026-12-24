@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Flutuante } from '../../arte/luta'
 import { som } from '../../arte/som'
-import { avancarBatalha, CARTAS, CRIATURAS, jogarCarta, motivoParaNaoJogar } from '../../engine'
+import { avancarBatalha, CARTAS, CRIATURAS, DUPLAS, jogarCarta, motivoParaNaoJogar } from '../../engine'
 import type { Batalha, Combatente, EventoBatalha } from '../../engine/tipos'
 import { Botao, CartaVisual, Icone } from '../comum'
 import { ATRIBUTOS, usarJogo } from './jogo'
@@ -9,6 +9,7 @@ import { ATRIBUTOS, usarJogo } from './jogo'
 const VELOCIDADES = [1, 2, 4] as const
 const CORES = { vitalidade: '#c83a26', energia: '#6fa34e', sanidade: '#5b93c9', coragem: '#e2a63c', corrupcao: '#9a5cc4' }
 const NOMES = { vitalidade: 'Vitalidade', energia: 'Energia', sanidade: 'Sanidade', coragem: 'Coragem', corrupcao: 'Corrupção' }
+const CURTOS = { vitalidade: 'Vida', energia: 'Ener.', sanidade: 'San.', coragem: 'Cor.', corrupcao: 'Corr.' }
 const guardada = () => {
   const v = Number(localStorage.getItem('ronda.velocidade'))
   return VELOCIDADES.find((x) => x === v) ?? 1
@@ -57,7 +58,8 @@ export function BatalhaTela() {
     if (!n.eventos.length) return
     tocarEventos(n.eventos)
     for (const e of n.eventos)
-      if (e.tipo === 'destino') setDito({ titulo: CARTAS.find((k) => k.id === e.cartaId)?.nome, texto: e.texto, n: conta.current++ })
+      if (e.tipo === 'dupla') setDito({ titulo: e.nome, texto: DUPLAS.find((d) => d.id === e.id)?.descricao ?? '', n: conta.current++ })
+      else if (e.tipo === 'destino') setDito({ titulo: CARTAS.find((k) => k.id === e.cartaId)?.nome, texto: e.texto, n: conta.current++ })
   }, [palco])
 
   useEffect(() => {
@@ -169,15 +171,17 @@ export function BatalhaTela() {
       <section className="batalha-baixo">
         <table className="batalha-ronda">
           <thead>
-            <tr><td />{ATRIBUTOS.map((a) => <th scope="col" key={a}>{NOMES[a]}</th>)}</tr>
+            <tr><td />{ATRIBUTOS.map((a) => <th scope="col" key={a}><abbr title={NOMES[a]}><span>{NOMES[a]}</span><span>{CURTOS[a]}</span></abbr></th>)}</tr>
           </thead>
           <tbody>{ronda.map((m) => <Linha key={m.id} m={m} />)}</tbody>
         </table>
         <div className="mao" role="group" aria-label="Cartas da vez">
           {b.escolha?.cartas.map((carta) => {
             const motivo = motivoParaNaoJogar(b, carta)
+            const dupla = motivo ? undefined : b.escolha!.duplas[carta.id]
             return (
-              <div className="mao-carta" key={carta.id}>
+              <div className={`mao-carta ${dupla ? 'mao-dupla' : ''}`} key={carta.id}>
+                {dupla && <span className="selo-dupla"><Icone nome="linked-rings" tamanho={2.8} /> {dupla}</span>}
                 <CartaVisual carta={carta} tamanho="pequena" desativada={!!motivo || pausada} aviso={motivo ?? custo(carta)} onClick={() => jogar(carta.id)} />
               </div>
             )

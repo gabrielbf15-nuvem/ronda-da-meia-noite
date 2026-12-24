@@ -201,6 +201,7 @@ export class Palco {
   private lento = 0
   private qualidade = 1
   private flash = 0
+  private susto = { ate: 0, some: false }
   private vivo = true
   reduzir = false
   /** Liga ou desliga o véu preto entre uma cena e outra. */
@@ -249,6 +250,11 @@ export class Palco {
     if (e.pointerType !== 'mouse') return
     this.alvo.x = (e.clientX / window.innerWidth - 0.5) * 2
     this.alvo.y = (e.clientY / window.innerHeight - 0.5) * 2
+  }
+
+  /** Os olhos no escuro percebem que alguém os viu. Na última vez, vão embora. */
+  encarar(ultima: boolean) {
+    this.susto = { ate: this.tempo + (ultima ? 2.4 : 0.9), some: this.susto.some || ultima }
   }
 
   textura(nome: string): Promise<THREE.Texture> {
@@ -302,6 +308,9 @@ export class Palco {
           for (const lado of [-1, 1]) {
             const m = materialBrilho('#ffb040', 1)
             this.animados.push((t) => {
+              const s = this.susto
+              if (t < s.ate) return void (m.uniforms.op!.value = Math.min(1, (s.ate - t) * 3) * 3.2)
+              if (s.some) return void (m.uniforms.op!.value = 0)
               const f = (t * 0.11 + o.fase) % 1
               m.uniforms.op!.value = f < 0.55 && Math.sin(t * 2.3 + o.fase * 9) > -0.96 ? Math.sin((f / 0.55) * Math.PI) * 1.6 : 0
             })
@@ -313,7 +322,7 @@ export class Palco {
         const n = Math.min(5, Math.max(1, op.cavaleiros ?? 3))
         if (op.quinto) por1(this.cavaleiro('tropa-verde', x - n * espaco * 0.86 - 60, y - 16, escala * 0.72, c.prof, passo, 0.6, true))
         for (let k = n - 1; k >= 0; k--)
-          por1(this.cavaleiro(quem[k]!, x - k * espaco, y + (k % 2) * 10, escala * (k % 2 ? 1.03 : 1), c.prof, passo, k * 0.37))
+          por1(this.cavaleiro(k === 0 && this.texturas.has('tropa-eu') ? 'tropa-eu' : quem[k]!, x - k * espaco, y + (k % 2) * 10, escala * (k % 2 ? 1.03 : 1), c.prof, passo, k * 0.37))
       }
       if (conf.quinto?.depois === c.img)
         por1(this.cavaleiro('tropa-verde', conf.quinto.x, conf.quinto.y, conf.quinto.escala, c.prof, false, 0, true))
@@ -359,6 +368,13 @@ export class Palco {
     const t = new THREE.CanvasTexture(f.canvas)
     t.premultiplyAlpha = true
     this.roupas.set(integranteId, { textura: t, medida: { w: f.canvas.width, h: f.canvas.height, pe: f.pe, escala: f.escala } })
+  }
+
+  /** O protagonista a cavalo, na mesma folha de 8 quadros das outras tropas. */
+  montar(folha: HTMLCanvasElement) {
+    const t = new THREE.CanvasTexture(folha)
+    t.premultiplyAlpha = true
+    this.texturas.set('tropa-eu', t)
   }
 
   private camada(c: Camada, t: THREE.Texture) {

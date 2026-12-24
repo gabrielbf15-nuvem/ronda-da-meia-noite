@@ -46,6 +46,8 @@ interface Figura {
   tremor: number
   queda: number
   entrada: number
+  /** Textos que subiram há pouco, para o próximo não cair em cima. */
+  textos: { n: number; em: number }
 }
 
 const REACAO = { recusou: 'Recusou a ordem', fugiu: 'Fugiu', alucinou: 'Viu o que não existe', atacouCompanheiro: 'Atacou um companheiro' }
@@ -56,6 +58,7 @@ export class Luta {
   private figuras = new Map<string, Figura>()
   private efeitos: { malha: THREE.Mesh; ate: number; vida: number }[] = []
   private chamas: THREE.Mesh[] = []
+  private carga: { malha: THREE.Mesh; mat: THREE.ShaderMaterial; y: number; sai: number }[] = []
   private t = 0
 
   constructor(private palco: Palco, private prof: number) {
@@ -107,6 +110,7 @@ export class Luta {
       tremor: 0,
       queda: 0,
       entrada: 1,
+      textos: { n: 0, em: 0 },
     }
     this.grupo.add(f.sombra, f.malha, ...f.barra)
     if (f.chama) this.grupo.add(f.chama)
@@ -134,7 +138,8 @@ export class Luta {
       const f = this.figuras.get(id)
       if (!f) return
       const p = Luta.pes({ x: f.x, faixa: f.c.faixa })
-      saida.push({ texto, cor, x: p.x + (Math.random() - 0.5) * 50, y: p.y - this.altura(f) * 0.85 })
+      f.textos = { n: this.t - f.textos.em < 0.7 ? (f.textos.n + 1) % 5 : 0, em: this.t }
+      saida.push({ texto, cor, x: p.x, y: p.y - this.altura(f) * 0.85 - f.textos.n * 58 })
     }
     for (const e of b.eventos) this.evento(e, sobe)
     return saida
@@ -187,9 +192,44 @@ export class Luta {
         sobe(e.alvo, 'Virou criatura', 'medo')
         break
       }
+      case 'laco': {
+        for (const a of [f(e.de), f(e.para)]) if (a) this.clarao(a, '#ffd27a', 360)
+        sobe(e.de, `Protegeu ${f(e.para)?.c.nome ?? 'o amigo'}`, 'aviso')
+        break
+      }
+      case 'destino': if (e.cartaId === 'cadernoDosNomes') this.carregar(); break
       case 'invocacao': this.palco.impacto(0.02); break
       case 'queda': this.palco.impacto(0.02); break
     }
+  }
+
+  /** Os lanceiros do Caderno dos Nomes atravessam o campo do lado da Ronda. */
+  private carregar() {
+    void this.palco.textura('lanceiro-negro').then((t) => {
+      for (let i = 0; i < 6; i++) {
+        const mat = materialFigura(t)
+        mat.uniforms.cor!.value.setRGB(1.35, 1.35, 1.35)
+        const malha = quadro(mat, -400, 0, 1, 1, this.prof)
+        malha.renderOrder = 8 + (i % 3) * 14
+        this.grupo.add(malha)
+        this.carga.push({ malha, mat, y: 690 + (i % 3) * 34, sai: this.t + i * 0.34 })
+      }
+    })
+    this.palco.impacto(0.03)
+  }
+
+  private galopar(t: number) {
+    const m = (FIGURAS as Record<string, Medida>)['lanceiro-negro']!, s = 1.6 / m.escala
+    this.carga = this.carga.filter((l) => {
+      const x = -350 + (t - l.sai) * 880, passo = t * 13 + l.sai * 9
+      por(l.malha, x, l.y - Math.abs(Math.sin(passo)) * 13, m.w * s, m.h * s, this.prof, m.pe, 1)
+      l.malha.rotation.z = Math.sin(passo) * 0.025
+      l.mat.uniforms.op!.value = t < l.sai ? 0 : 1
+      if (x < 2500) return true
+      this.grupo.remove(l.malha)
+      l.mat.dispose()
+      return false
+    })
   }
 
   private efeito(m: THREE.Mesh, vida: number) {
@@ -224,7 +264,7 @@ export class Luta {
         for (const b of lutando) {
           if (a.c.id >= b.c.id) continue
           const mesmo = a.c.lado === b.c.lado
-          const minimo = (largura(a) + largura(b)) * (mesmo ? 0.72 : 1.15)
+          const minimo = (largura(a) + largura(b)) * (mesmo ? 0.88 : 1.15)
           // aliados ficam sempre à esquerda dos inimigos quando se encostam
           const [e, d] = mesmo ? (a.lugar < b.lugar || (a.lugar === b.lugar && a.c.id < b.c.id) ? [a, b] : [b, a]) : a.c.lado === 'ronda' ? [a, b] : [b, a]
           const falta = minimo - (d.lugar - e.lugar)
@@ -238,6 +278,7 @@ export class Luta {
   passo(t: number, dt: number) {
     this.t = t
     this.espalhar()
+    this.galopar(t)
     const some = (v: number, k: number) => Math.max(0, v - dt * k)
     for (const f of this.figuras.values()) {
       const c = f.c

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { CARTAS, CLASSES, ENCONTROS, ESTRATEGIAS, FORMACOES, MAXIMO_DE_CARTAS_NA_BATALHA, MAXIMO_NA_BATALHA as MAXIMO } from '../../engine'
 import type { EstrategiaId, Fileira, FormacaoId } from '../../engine/tipos'
 import { Botao, CartaVisual, Icone } from '../comum'
-import { ativos, impedimento, usarJogo } from './jogo'
+import { ativos, impedimento, relacoes, usarJogo } from './jogo'
 import { Retrato } from './Retrato'
 
 const FILEIRAS: { id: Fileira; nome: string }[] = [
@@ -57,10 +57,11 @@ export function Preparacao() {
               return (
                 <li key={i.id} className={vai ? 'vai' : ''}>
                   <button type="button" className="escalar" aria-pressed={vai} onClick={() => alternar(i.id)}>
-                    <Retrato de={i} classe={i.classe} />
+                    <Retrato id={i.id} de={i} classe={i.classe} />
                     <span>
                       <strong>{i.nome}</strong>
                       {CLASSES.find((k) => k.id === i.classe)?.nome}, vida {Math.round(i.atributos.vitalidade)}, coragem {Math.round(i.atributos.coragem)}
+                      {relacoes(c, i.id).map((r) => <em key={r.texto} className={r.bom ? 'laco' : 'rixa'}>{r.texto}</em>)}
                     </span>
                   </button>
                   <div className="fileiras" role="group" aria-label={`Fileira de ${i.nome}`}>

@@ -15,7 +15,7 @@ export function objetivo(c: Campanha): string {
 export function Topo({ mostrar = ['moedas', 'comida', 'erva', 'municao', 'prata', 'ervasMedicinais'] }: { mostrar?: RecursoId[] }) {
   const { c, sair } = usarJogo()
   const [saindo, setSaindo] = useState(false)
-  const n = noite(c.hora)
+  const n = noite(c)
   return (
     <div className="topo">
       <div className="topo-faixa">

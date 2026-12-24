@@ -20,7 +20,7 @@ export const TRADICOES: Partial<Record<CriaturaId, Tradicao>> = {
     fonte: { nome: 'Toda Matéria, Corpo-Seco, com base em Câmara Cascudo', url: 'https://www.todamateria.com.br/corpo-seco/' },
   },
   mula: {
-    texto: 'Uma mulher castigada por amar um padre corre os campos na noite de quinta para sexta, com fogo no lugar da cabeça, e às vezes soluça como gente. O encanto acaba no terceiro canto do galo, ou se alguém tiver coragem de lhe arrancar o freio.',
+    texto: 'Uma mulher castigada por amar um padre corre os campos nas noites de quinta-feira, com fogo no lugar da cabeça, e às vezes soluça como gente. O encanto acaba no terceiro canto do galo, ou se alguém tiver coragem de lhe arrancar o freio.',
     fonte: { nome: 'Toda Matéria, Mula sem Cabeça', url: 'https://www.todamateria.com.br/mula-sem-cabeca/' },
   },
   bruxa: {

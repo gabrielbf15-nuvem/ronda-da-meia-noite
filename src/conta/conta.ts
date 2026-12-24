@@ -120,9 +120,11 @@ export class Conta {
     }
     return this.enfileirar(async () => {
       await this.pedir((s) => s.sair())
-      this.esquecer()
+      // Primeiro o vínculo: se a página fechar no meio, este navegador não se passa por atualizado.
+      this.soltarVinculo()
       await trocarGuardado({ campanha: null, perfil: PERFIL_VAZIO })
       this.aoTrocar()
+      this.mudar(FORA)
       return true
     })
   }
@@ -233,10 +235,14 @@ export class Conta {
     this.cofre.setItem(CHAVE, JSON.stringify(v))
   }
 
-  private esquecer() {
+  private soltarVinculo() {
     clearTimeout(this.relogio)
     this.relogio = undefined
     this.cofre.removeItem(CHAVE)
+  }
+
+  private esquecer() {
+    this.soltarVinculo()
     this.mudar(FORA)
   }
 }
