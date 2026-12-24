@@ -160,5 +160,29 @@
   "h": 638,
   "pe": 0.443,
   "escala": 2.8
+ },
+ "sentado-tomas": {
+  "w": 854,
+  "h": 1040,
+  "pe": 0.735,
+  "escala": 6.933
+ },
+ "sentado-sinha": {
+  "w": 874,
+  "h": 1040,
+  "pe": 0.877,
+  "escala": 6.933
+ },
+ "sentado-firmina": {
+  "w": 908,
+  "h": 1040,
+  "pe": 0.916,
+  "escala": 6.933
+ },
+ "sentado-sete": {
+  "w": 822,
+  "h": 1040,
+  "pe": 0.793,
+  "escala": 6.933
  }
 }
