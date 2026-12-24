@@ -1,0 +1,99 @@
+import type { Campanha, Perfil } from './tipos'
+
+/*
+ * Tudo fica no navegador, em IndexedDB: a campanha atual, a cópia anterior
+ * (caso a última gravação se estrague) e o perfil, que atravessa campanhas.
+ */
+const BANCO = 'ronda-da-meia-noite'
+const LOJA = 'dados'
+const ATUAL = 'campanha'
+const ANTERIOR = 'campanha-anterior'
+const PERFIL = 'perfil'
+
+export const PERFIL_VAZIO: Perfil = {
+  versao: 1, criaturas: [], cartas: [], finais: [], campanhas: 0, eventos: [], caidos: [], ultimoFinal: null, ultimaCampanha: null,
+}
+
+function abrir(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const pedido = indexedDB.open(BANCO, 1)
+    pedido.onupgradeneeded = () => pedido.result.createObjectStore(LOJA)
+    pedido.onsuccess = () => resolve(pedido.result)
+    pedido.onerror = () => reject(pedido.error)
+  })
+}
+
+/** Uma transação só: ou grava tudo, ou não grava nada. */
+async function transacao<T>(modo: IDBTransactionMode, fazer: (loja: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> {
+  const banco = await abrir()
+  try {
+    return await new Promise((resolve, reject) => {
+      const t = banco.transaction(LOJA, modo)
+      const pedido = fazer(t.objectStore(LOJA))
+      t.oncomplete = () => resolve(pedido ? pedido.result : undefined)
+      t.onerror = () => reject(t.error)
+      t.onabort = () => reject(t.error)
+    })
+  } finally {
+    banco.close()
+  }
+}
+
+const unir = <T>(a: readonly T[], b: readonly T[]): T[] => [...new Set([...a, ...b])]
+
+function atualizarPerfil(p: Perfil, c: Campanha): Perfil {
+  const novo: Perfil = {
+    ...p,
+    criaturas: unir(p.criaturas, c.criaturasVistas),
+    cartas: unir(p.cartas, [...c.colecao, ...c.destino]),
+    eventos: unir(p.eventos, c.vistos),
+  }
+  if (c.final && p.ultimaCampanha !== c.id) {
+    novo.finais = unir(p.finais, [c.final.id])
+    novo.campanhas = p.campanhas + 1
+    novo.caidos = [...c.caidos, ...p.caidos].slice(0, 12)
+    novo.ultimoFinal = c.final.id
+    novo.ultimaCampanha = c.id
+  }
+  return novo
+}
+
+/** Grava a campanha, guarda a anterior como cópia e atualiza o perfil. */
+export async function salvar(campanha: Campanha): Promise<void> {
+  await transacao('readwrite', (loja) => {
+    const atual = loja.get(ATUAL)
+    atual.onsuccess = () => {
+      if (campanhaValida(atual.result)) loja.put(atual.result, ANTERIOR)
+      loja.put(campanha, ATUAL)
+    }
+    const perfil = loja.get(PERFIL)
+    perfil.onsuccess = () => loja.put(atualizarPerfil({ ...PERFIL_VAZIO, ...perfil.result }, campanha), PERFIL)
+  })
+}
+
+function campanhaValida(valor: unknown): valor is Campanha {
+  const c = valor as Partial<Campanha> | null | undefined
+  return !!c && c.versao === 1 && typeof c.fase === 'string' && Array.isArray(c.integrantes) && !!c.recursos
+}
+
+/** A campanha salva, ou a cópia anterior se a última estiver estragada, ou null. */
+export async function carregar(): Promise<Campanha | null> {
+  for (const chave of [ATUAL, ANTERIOR]) {
+    const valor = await transacao<unknown>('readonly', (loja) => loja.get(chave))
+    if (campanhaValida(valor)) return valor
+  }
+  return null
+}
+
+/** Apaga a campanha. O perfil continua. */
+export async function apagar(): Promise<void> {
+  await transacao('readwrite', (loja) => {
+    loja.delete(ATUAL)
+    loja.delete(ANTERIOR)
+  })
+}
+
+export async function carregarPerfil(): Promise<Perfil> {
+  const valor = await transacao<Partial<Perfil>>('readonly', (loja) => loja.get(PERFIL))
+  return { ...PERFIL_VAZIO, ...valor }
+}
