@@ -1,9 +1,9 @@
 import ARTE from 'virtual:arte'
 import { useState } from 'react'
-import { CARTAS, CLASSES, CRIATURAS, faixaDeCorrupcao, falasDaFogueira, ITENS, MELHORIAS, NIVEIS, NOTA_HISTORICA, PERSONAGENS, precoDeRecrutar, precoDoItem, precoDoRecurso, RECURSOS, TRAUMAS, vitalidadeTotal } from '../../engine'
+import { CARTAS, CRIATURAS, faixaDeCorrupcao, falasDaFogueira, ITENS, MELHORIAS, NIVEIS, NOTA_HISTORICA, PERSONAGENS, precoDeRecrutar, precoDoItem, precoDoRecurso, RECURSOS, TRAUMAS, vitalidadeTotal } from '../../engine'
 import type { Acao, Encaixe, FaixaCorrupcao, Integrante, RecursoId } from '../../engine/tipos'
 import { BarraAtributo, Botao, CartaVisual, Icone, Painel } from '../comum'
-import { ativos, ATRIBUTOS, impedimento, noite, relacoes, usarJogo } from './jogo'
+import { ativos, ATRIBUTOS, impedimento, noite, oficio, relacoes, usarJogo } from './jogo'
 import { Retrato } from './Retrato'
 import { objetivo, Topo } from './Topo'
 
@@ -53,13 +53,12 @@ const Fechado = () => <p className="nota">De noite ninguém abre a porta. Volta 
 
 function Ficha({ i, children }: { i: Integrante; children?: React.ReactNode }) {
   const { c } = usarJogo()
-  const classe = CLASSES.find((k) => k.id === i.classe)!
   const corr = CORRUPCAO[faixaDeCorrupcao(i.atributos.corrupcao)]
   return (
     <li className="ficha">
       <Retrato id={i.id} de={i} classe={i.classe} />
       <div className="ficha-corpo">
-        <h3>{i.nome} <small>{classe.nome}</small></h3>
+        <h3>{i.nome} <small>{oficio(i)}</small></h3>
         <div className="ficha-barras">
           {ATRIBUTOS.map((a) => <BarraAtributo key={a} atributo={a} valor={i.atributos[a]} max={a === 'vitalidade' ? vitalidadeTotal(i) : 100} />)}
         </div>
@@ -145,7 +144,7 @@ function Mate() {
         {PERSONAGENS.filter((p) => !conhecidos.has(p.id)).map((p) => (
           <li key={p.id}>
             <Retrato id={p.id} classe={p.classe} />
-            <span><strong>{p.nome}, {CLASSES.find((k) => k.id === p.classe)?.nome}</strong>{p.bio}</span>
+            <span><strong>{p.nome}, {oficio(p)}</strong>{p.bio}</span>
             <Fazer calado={noite(c)} acao={{ tipo: 'recrutar', personagemId: p.id }}>{precoDeRecrutar(c, p.id)} moedas</Fazer>
           </li>
         ))}
