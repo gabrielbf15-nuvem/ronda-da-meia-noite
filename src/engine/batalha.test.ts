@@ -3,6 +3,7 @@ import type { Batalha, ClasseId, Combatente } from './tipos'
 import { avancarBatalha, criarBatalha, jogarCarta, motivoParaNaoJogar, type PedidoDeBatalha } from './batalha'
 import { criarIntegrante } from './integrantes'
 import { ENCONTROS } from './dados/criaturas'
+import { DUPLAS } from './dados/duplas'
 import { CARTAS } from './dados/cartas'
 import { jogarBatalha } from './simulador'
 
@@ -21,7 +22,7 @@ const ate = (b: Batalha, parar: (b: Batalha) => boolean, cada?: (b: Batalha) => 
   return b
 }
 /** Batalha com a mão montada para o teste. */
-const comMao = (b: Batalha, id: string): Batalha => ({ ...b, escolha: { cartas: [CARTAS[id]!], restanteMs: 9000, totalMs: 9000 } })
+const comMao = (b: Batalha, id: string): Batalha => ({ ...b, escolha: { cartas: [CARTAS[id]!], restanteMs: 9000, totalMs: 9000, duplas: {} } })
 
 describe('tempo e escolha de cartas', () => {
   it('abre três cartas diferentes e desacelera o tempo', () => {
@@ -87,6 +88,69 @@ describe('cartas', () => {
   it('cobra munição', () => {
     const b = comMao(criarBatalha(pedido({ municao: 3 })), 'fogoCerrado')
     expect(() => jogarCarta(b, 'fogoCerrado')).toThrow('Falta munição')
+  })
+})
+
+describe('cartas que combinam', () => {
+  /** Joga a primeira, deixa passar `espera` escolhas e joga a segunda. */
+  const jogarDupla = (primeira: string, segunda: string, espera = 0) => {
+    let b = jogarCarta(comMao(criarBatalha(pedido({ cartas: [] })), primeira), primeira)
+    for (let n = 0; n < espera; n++) b = jogarCarta(comMao(b, 'golpeDeAdaga'), null)
+    return jogarCarta(comMao(b, segunda), segunda)
+  }
+  const nomes = (b: Batalha) => b.eventos.flatMap((e) => (e.tipo === 'dupla' ? [e.nome] : []))
+
+  it('as oito duplas ativam, cada uma com o próprio nome', () => {
+    for (const d of DUPLAS) expect(nomes(jogarDupla(d.primeira, d.segunda))).toContain(d.nome)
+  })
+  it('valem até três escolhas depois, nem uma a mais, e só nessa ordem', () => {
+    expect(nomes(jogarDupla('lacoDeCouro', 'cargaFarroupilha', 2))).toEqual(['Boleada Certeira'])
+    expect(nomes(jogarDupla('lacoDeCouro', 'cargaFarroupilha', 3))).toEqual([])
+    expect(nomes(jogarDupla('cargaFarroupilha', 'lacoDeCouro'))).toEqual([])
+  })
+  it('Boleada Certeira pega o alvo laçado mesmo que ele já tenha se soltado', () => {
+    let b = jogarCarta(comMao(criarBatalha(pedido({ encontro: ENCONTROS.alcateia! })), 'lacoDeCouro'), 'lacoDeCouro', 'inimigo-1')
+    de(b, 'inimigo-1').i.imobilizadoAte = 0
+    b = jogarCarta(comMao(b, 'cargaFarroupilha'), 'cargaFarroupilha', 'inimigo-0')
+    expect(de(b, 'inimigo-1').i.mods).toContainEqual(expect.objectContaining({ tipo: 'vulneravel', vezes: 1.6 }))
+    expect(de(b, 'inimigo-0').i.mods).toEqual([])
+  })
+  it('a segunda carta aparece já na escolha seguinte, com a dupla anunciada', () => {
+    const cartas = ['golpeDeAdaga', 'tochaAcesa', 'fecharOCirculo', 'aceiro', 'olhoNoAlvo', 'mateCompartilhado', 'cargaFarroupilha']
+    for (let semente = 1; semente <= 15; semente++) {
+      let b = jogarCarta(comMao(criarBatalha(pedido({ semente, cartas })), 'lacoDeCouro'), 'lacoDeCouro')
+      while (!b.escolha) b = avancarBatalha(b, 100)
+      expect(b.escolha.duplas).toEqual({ cargaFarroupilha: 'Boleada Certeira' })
+    }
+  })
+})
+
+describe('laços, rixas e Lugar Vago', () => {
+  it('o laço protege uma vez por batalha quem cai abaixo de 30%', () => {
+    let lacos = 0
+    for (let semente = 1; semente <= 10; semente++) {
+      let daVez = 0
+      const b = criarBatalha(pedido({ semente, lacos: [{ a: 'bento', b: 'cota' }] }))
+      de(b, 'cota').vida = 30
+      de(b, 'inimigo-0').x = 0.1
+      ate(b, () => false, (x) => { daVez += x.eventos.filter((e) => e.tipo === 'laco').length })
+      expect(daVez).toBeLessThanOrEqual(1)
+      lacos += daVez
+    }
+    expect(lacos).toBeGreaterThan(0)
+  })
+  it('a rixa tira 10 de coragem só se os dois forem', () => {
+    const inicial = pedido({ rixas: [{ a: 'bento', b: 'cota' }] })
+    expect(de(criarBatalha(inicial), 'bento').coragem).toBe(65)
+    expect(de(criarBatalha({ ...inicial, grupo: inicial.grupo.slice(0, 1) }), 'bento').coragem).toBe(75)
+  })
+  it('Lugar Vago levanta com metade da vida e 15 de corrupção', () => {
+    let b = comMao(criarBatalha(pedido()), 'lugarVago')
+    expect(motivoParaNaoJogar(b, CARTAS.lugarVago!)).toBe('Nenhum companheiro caiu')
+    Object.assign(de(b, 'bento'), { estado: 'caido', vida: 0 })
+    b = jogarCarta(b, 'lugarVago')
+    expect(de(b, 'bento')).toMatchObject({ estado: 'lutando', vida: 63, corrupcao: 15 })
+    expect(b.esqueceram).toEqual(['bento'])
   })
 })
 

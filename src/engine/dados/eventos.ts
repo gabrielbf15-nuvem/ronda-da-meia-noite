@@ -1,7 +1,8 @@
 import type {
   AlvoEfeito, AtributoId, CategoriaCarta, ClasseId, Condicao, Desfecho, Efeito, Escolha, Evento,
-  FaccaoId, Raridade, RecursoId,
+  FaccaoId, Raridade, RecursoId, Temperamento,
 } from '../tipos'
+import { EVENTOS_DOS_LANCEIROS } from './lanceiros'
 
 // Atalhos para os textos ficarem legíveis.
 const rec = (recurso: RecursoId, valor: number): Efeito => ({ tipo: 'recurso', recurso, valor })
@@ -24,10 +25,30 @@ const d = (peso: number, texto: string, efeitos: Efeito[], extra: { com?: [Class
   ...(extra.com ? { bonusClasse: { classe: extra.com[0], peso: extra.com[1] } } : {}),
   ...(extra.se ? { se: extra.se } : {}),
 })
+/** Quem costuma torcer o nariz para cada tipo de escolha. As exceções estão em DISCORDA. */
+const DISCORDA_POR_CATEGORIA: Record<CategoriaCarta, Temperamento> = {
+  narrativa: 'pratico', combate: 'compassivo', estrategia: 'valente', sobrevivencia: 'valente',
+  recrutamento: 'pratico', sobrenatural: 'devoto', destino: 'compassivo', equipamento: 'devoto',
+}
+const DISCORDA: Record<string, Temperamento> = {
+  // Quem quer agir não gosta de rezar nem de esperar.
+  acenderVela: 'valente', fecharCovas: 'valente', benzerCaixao: 'pratico', tirarChapeu: 'valente', fecharOlhos: 'valente',
+  // Tirar proveito dos outros pesa para quem se importa.
+  revirarMortos: 'devoto', pegarArmas: 'devoto', saquearSoldado: 'compassivo', interrogar: 'compassivo', deixarBrigar: 'compassivo',
+  // Dar o que é da Ronda incomoda quem faz as contas.
+  dividirComida: 'pratico', repartirTudo: 'pratico', pagarOuro: 'valente', salvarSoldado: 'pratico', desobedecer: 'pratico',
+  // Gastar força onde não precisa.
+  enfrentarMortos: 'pratico', cavar: 'devoto', atravessar: 'pratico', atirarCavaleiro: 'pratico', forcarPonte: 'pratico',
+  apagarLampiao: 'pratico', acabarSofrimento: 'devoto', entrarJuntos: 'pratico', lembrarMorto: 'pratico',
+  confessarOutro: 'compassivo', desafiarRaio: 'pratico', agradecer: 'pratico', taparPoco: 'compassivo',
+}
+
 const op = (
   id: string, nome: string, categoria: CategoriaCarta, raridade: Raridade, icone: string,
   linhas: string[], desfechos: Desfecho[], se?: Condicao,
-): Escolha => ({ id, nome, categoria, raridade, icone, linhas, desfechos, ...(se ? { se } : {}) })
+): Escolha => ({
+  id, nome, categoria, raridade, icone, linhas, desfechos, discorda: DISCORDA[id] ?? DISCORDA_POR_CATEGORIA[categoria], ...(se ? { se } : {}),
+})
 
 const tomas = (texto: string) => ({ quem: 'Tomás', texto })
 
@@ -147,7 +168,7 @@ const missoes: Evento[] = [
         ['Uma criatura está presa', 'Pode ser armadilha'], [
           d(3, 'É um lobisomem novo, preso numa armadilha de ferro, chorando como guri. Ao soltar a pata, ele olha para vocês por muito tempo e vai embora mancando.',
             [carta('misericordia'), agendar('olhosAmigos', 1)], { com: ['domador', 3] }),
-          d(2, 'O choro era isca. O pai estava em cima da árvore.', [batalha('lobisomem')]),
+          d(2, 'O choro era isca. O pai estava em cima da árvore. A mãe, atrás de vocês.', [batalha('alcateia')]),
         ]),
     ] },
 
@@ -422,6 +443,27 @@ const consequencias: Evento[] = [
         ]),
       op('oferecerSacrificio', 'Deixar comida e fugir', 'sobrevivencia', 'comum', 'meat',
         ['Perde comida', 'Todos sentem vergonha'], [d(1, 'Atrás de vocês, por muito tempo, alguém mastiga e chora.', [rec('comida', -5), conf(-10), atr('todos', 'coragem', -10)])]),
+    ] },
+
+  { id: 'umDosDois', titulo: 'Um dos Dois', tipo: 'consequencia',
+    texto: '{a} e {b} não se olham faz dias. Hoje um deles amolou a faca olhando para o outro. A fogueira inteira ficou quieta.',
+    fala: tomas('— Isso não se cura com mate. Resolve agora, ou a noite resolve por ti.'),
+    escolhas: [
+      op('ouvirOsDois', 'Ouvir os dois até o fim', 'narrativa', 'rara', 'conversation',
+        ['Pode encerrar a rixa', 'Um dos dois pode ir embora'], [
+          d(3, 'Leva a noite inteira. Eles gritam, depois falam, depois ficam sem nada para dizer. De manhã, {a} estende a cuia. {b} aceita.',
+            [tempo(6), { tipo: 'rixaResolvida' }], { com: ['payador', 3] }),
+          d(2, 'No meio da conversa sai uma palavra que não tem volta. Um deles junta as coisas em silêncio.', [tempo(4), { tipo: 'rixaSeparada' }]),
+        ]),
+      op('mandarEmbora', 'Mandar um embora', 'destino', 'incomum', 'footprint',
+        ['Acaba com a rixa', 'A Ronda perde alguém'], [
+          d(1, 'Tu dizes o que ninguém queria dizer. O que vai não discute. O que fica também não agradece.', [{ tipo: 'rixaSeparada' }, conf(-4)]),
+        ]),
+      op('dueloDeFaca', 'Deixar que briguem', 'combate', 'comum', 'bowie-knife',
+        ['Acaba com a rixa', 'Alguém vai sangrar'], [
+          d(1, 'Dura menos do que se esperava. Quando os dois param, mal se aguentam em pé, e um segura o outro.',
+            [{ tipo: 'rixaResolvida' }, atr('aleatorio', 'vitalidade', -30), atr('todos', 'coragem', -5)]),
+        ]),
     ] },
 
   { id: 'cartaNoPoncho', titulo: 'A Carta no Poncho', tipo: 'consequencia',
@@ -742,6 +784,6 @@ const aleatorios: Evento[] = [
 ]
 
 export const EVENTOS: Record<string, Evento> = Object.fromEntries(
-  [...missoes, ...consequencias, ...aleatorios].map((e) => [e.id, e]),
+  [...missoes, ...consequencias, ...aleatorios, ...EVENTOS_DOS_LANCEIROS].map((e) => [e.id, e]),
 )
-export const EVENTOS_ALEATORIOS = aleatorios.map((e) => e.id)
+export const EVENTOS_ALEATORIOS = [...aleatorios, ...EVENTOS_DOS_LANCEIROS.filter((e) => e.tipo === 'aleatorio')].map((e) => e.id)

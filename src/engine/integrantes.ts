@@ -1,4 +1,4 @@
-import type { AlvoEfeito, Campanha, ClasseId, Integrante, TraumaId } from './tipos'
+import type { AlvoEfeito, Campanha, ClasseId, Encaixe, Integrante, TraumaId } from './tipos'
 import { ID_PROTAGONISTA, type NovoPersonagem } from './protagonista'
 import { ErroDeRegra, escolherUm, limitar, vitalidadeTotal } from './base'
 import { CLASSES, PERSONAGENS } from './dados/personagens'
@@ -64,4 +64,13 @@ export function traumatizar(c: Campanha, i: Integrante): TraumaId | null {
 export function mudarAtributo(i: Integrante, atributo: keyof Integrante['atributos'], valor: number) {
   const [minimo, maximo] = atributo === 'vitalidade' ? [1, vitalidadeTotal(i)] : [0, 100]
   i.atributos[atributo] = limitar(i.atributos[atributo] + valor, minimo, maximo)
+}
+
+/** Guarda na barraca o que a pessoa usava nesse encaixe. */
+export function desequipar(c: Campanha, i: Integrante, encaixe: Encaixe) {
+  const atual = i.equipamento[encaixe]
+  if (!atual) return
+  c.itens.push(atual)
+  i.equipamento[encaixe] = null
+  i.atributos.vitalidade = Math.min(i.atributos.vitalidade, vitalidadeTotal(i))
 }

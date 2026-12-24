@@ -43,7 +43,8 @@ export function embaralhar<T>(estado: { semente: number }, lista: readonly T[]):
 
 export const limitar = (valor: number, minimo = 0, maximo = 100) => Math.max(minimo, Math.min(maximo, valor))
 
-export const eNoite = (hora: number) => hora >= 19 || hora < 6
+/** No nível 3 em diante a noite começa às 17h. */
+export const eNoite = (hora: number, nivel = 1) => hora >= (nivel >= 3 ? 17 : 19) || hora < 6
 
 export function faixaDeCorrupcao(valor: number): FaixaCorrupcao {
   if (valor >= 100) return 'criatura'
