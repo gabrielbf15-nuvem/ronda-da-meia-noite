@@ -1,6 +1,6 @@
 import type {
   AlvoEfeito, AtributoId, CategoriaCarta, ClasseId, Condicao, Desfecho, Efeito, Escolha, Evento,
-  FaccaoId, Raridade, RecursoId,
+  FaccaoId, Raridade, RecursoId, Temperamento,
 } from '../tipos'
 
 // Atalhos para os textos ficarem legíveis.
@@ -24,16 +24,59 @@ const d = (peso: number, texto: string, efeitos: Efeito[], extra: { com?: [Class
   ...(extra.com ? { bonusClasse: { classe: extra.com[0], peso: extra.com[1] } } : {}),
   ...(extra.se ? { se: extra.se } : {}),
 })
+/** Quem costuma torcer o nariz para cada tipo de escolha. As exceções estão em DISCORDA. */
+const DISCORDA_POR_CATEGORIA: Record<CategoriaCarta, Temperamento> = {
+  narrativa: 'pratico', combate: 'compassivo', estrategia: 'valente', sobrevivencia: 'valente',
+  recrutamento: 'pratico', sobrenatural: 'devoto', destino: 'compassivo', equipamento: 'devoto',
+}
+const DISCORDA: Record<string, Temperamento> = {
+  // Quem quer agir não gosta de rezar nem de esperar.
+  acenderVela: 'valente', fecharCovas: 'valente', benzerCaixao: 'pratico', tirarChapeu: 'valente', fecharOlhos: 'valente',
+  // Tirar proveito dos outros pesa para quem se importa.
+  revirarMortos: 'devoto', pegarArmas: 'devoto', saquearSoldado: 'compassivo', interrogar: 'compassivo', deixarBrigar: 'compassivo',
+  // Dar o que é da Ronda incomoda quem faz as contas.
+  dividirComida: 'pratico', repartirTudo: 'pratico', pagarOuro: 'valente', salvarSoldado: 'pratico', desobedecer: 'pratico',
+  // Gastar força onde não precisa.
+  enfrentarMortos: 'pratico', cavar: 'devoto', atravessar: 'pratico', atirarCavaleiro: 'pratico', forcarPonte: 'pratico',
+  apagarLampiao: 'pratico', acabarSofrimento: 'devoto', entrarJuntos: 'pratico', lembrarMorto: 'pratico',
+  confessarOutro: 'compassivo', desafiarRaio: 'pratico', agradecer: 'pratico', taparPoco: 'compassivo',
+}
+
 const op = (
   id: string, nome: string, categoria: CategoriaCarta, raridade: Raridade, icone: string,
   linhas: string[], desfechos: Desfecho[], se?: Condicao,
-): Escolha => ({ id, nome, categoria, raridade, icone, linhas, desfechos, ...(se ? { se } : {}) })
+): Escolha => ({
+  id, nome, categoria, raridade, icone, linhas, desfechos, discorda: DISCORDA[id] ?? DISCORDA_POR_CATEGORIA[categoria], ...(se ? { se } : {}),
+})
 
 const tomas = (texto: string) => ({ quem: 'Tomás', texto })
 
 // ================================================================ missões
 
+const encontroComTomas = agendar('fogueiraDeTomas', 0)
+const sentar = (id: string) => [marca('encontrouTomas'), recrutar(id), atr('todos', 'coragem', 15), atr('todos', 'vitalidade', 25)]
+
 const missoes: Evento[] = [
+  { id: 'sozinhoNaEstrada', titulo: 'Sozinho na Estrada', tipo: 'missao',
+    texto: 'Ano de 1835. A guerra passou pela tua casa e não deixou casa. Faz três dias que tu andas sozinho pelo pampa. Hoje, na beira da estrada, há um soldado morto dentro de uma vala. A farda dele é de outra guerra.',
+    escolhas: [
+      op('enterrarSoldado', 'Enterrar o morto', 'narrativa', 'comum', 'spade',
+        ['É o que se faz com gente', 'A terra dele está inquieta'], [
+          d(1, 'Na primeira pá de terra, ele abre os olhos. Não parece zangado. Parece de serviço.',
+            [atr('todos', 'coragem', 5), encontroComTomas, batalha('sozinho')]),
+        ]),
+      op('pegarArmas', 'Pegar as armas dele', 'sobrevivencia', 'comum', 'musket',
+        ['Ganha munição e moedas', 'Ele pode querer de volta'], [
+          d(1, 'A cartucheira está cheia e a pólvora, seca. Quando tu puxas a correia, ele puxa também.',
+            [rec('municao', 8), rec('moedas', 10), encontroComTomas, batalha('sozinho')]),
+        ]),
+      op('esconderCapim', 'Deitar no capim e olhar', 'estrategia', 'incomum', 'high-grass',
+        ['Evita a batalha', 'Custa coragem', 'Revela uma pista'], [
+          d(1, 'À meia-noite ele se levanta, bate o pó da farda e marcha para o norte, junto com outros vinte. Na frente vai um oficial a cavalo, só osso. Tu só voltas a respirar quando a última bota some.',
+            [atr('todos', 'coragem', -12), pista('general'), tempo(3), encontroComTomas]),
+        ]),
+    ] },
+
   { id: 'estanciaSilenciosa', titulo: 'A Estância Silenciosa', tipo: 'missao',
     texto: 'A chuva começa a apertar. No horizonte, uma estância permanece iluminada. Nenhum cachorro late. Nenhum cavalo se movimenta.',
     fala: tomas('— Tem coisa errada aí, vivente...'),
@@ -124,7 +167,7 @@ const missoes: Evento[] = [
         ['Uma criatura está presa', 'Pode ser armadilha'], [
           d(3, 'É um lobisomem novo, preso numa armadilha de ferro, chorando como guri. Ao soltar a pata, ele olha para vocês por muito tempo e vai embora mancando.',
             [carta('misericordia'), agendar('olhosAmigos', 1)], { com: ['domador', 3] }),
-          d(2, 'O choro era isca. O pai estava em cima da árvore.', [batalha('lobisomem')]),
+          d(2, 'O choro era isca. O pai estava em cima da árvore. A mãe, atrás de vocês.', [batalha('alcateia')]),
         ]),
     ] },
 
@@ -247,6 +290,24 @@ const missoes: Evento[] = [
 // ================================================================ consequências
 
 const consequencias: Evento[] = [
+  { id: 'fogueiraDeTomas', titulo: 'A Fogueira no Meio do Nada', tipo: 'consequencia',
+    texto: 'Uma fogueira acesa onde não devia haver ninguém. Quatro silhuetas, cavalos ao fundo. O homem de poncho escuro não se vira. Ele já sabia que tu vinhas.',
+    fala: tomas('— Puxa um banco, vivente. A noite é comprida... E hoje tem coisa andando pelo campo que já devia estar enterrada.'),
+    escolhas: [
+      op('sentarBento', 'Sentar ao lado do lanceiro', 'recrutamento', 'rara', 'spears',
+        ['Bento Ferraz fica contigo', 'Protege e bate forte'], [
+          d(1, 'O lanceiro abre espaço no tronco sem dizer nada. Tomás aponta com o queixo: "O Bento não vai com a cara de ninguém. Contigo, ele foi." Agora tu fazes parte da Ronda da Meia-Noite.', sentar('bento')),
+        ]),
+      op('sentarCota', 'Aceitar o mate da velha', 'recrutamento', 'rara', 'prayer',
+        ['Dona Cota fica contigo', 'Cura e benze'], [
+          d(1, 'Dona Cota te passa a cuia e olha a tua mão antes de soltar. "Esse aqui serve, Tomás." Agora tu fazes parte da Ronda da Meia-Noite.', sentar('cota')),
+        ]),
+      op('sentarIbere', 'Olhar o escuro com o rastreador', 'recrutamento', 'rara', 'deer-track',
+        ['Iberê fica contigo', 'Atira longe e lê rastros'], [
+          d(1, 'Iberê aponta o chão atrás de ti. Ao lado das tuas pegadas há outras, que tu não tinhas visto. "Vieram contigo até aqui", ele diz. Agora tu fazes parte da Ronda da Meia-Noite.', sentar('ibere')),
+        ]),
+    ] },
+
   { id: 'coracaoDoJarau', titulo: 'O Coração do Jarau', tipo: 'consequencia',
     texto: 'No fundo da gruta, um general de osso ditando ordens. Ao lado dele, sentada numa pedra, a Salamanca penteia o cabelo e olha para ti como quem já sabe.',
     fala: { quem: 'A Salamanca', texto: '— Ele não morre porque não sabe que acabou. E tu, o que tu queres que não acabe?' },
@@ -255,7 +316,7 @@ const consequencias: Evento[] = [
         ['Tu sabes o que ele esconde', 'Pode acabar com a guerra dos mortos'], [
           d(1, 'Tu não precisas dizer nada além do ano. Tomás fecha os olhos. — Mil oitocentos e vinte e oito — ele repete, e põe a mão dentro do poncho.',
             [{ tipo: 'final', final: 'verdadeDeTomas' }]),
-        ], { tipo: 'pistas', sobre: 'tomas', minimo: 3 }),
+        ], { tipo: 'pistas', sobre: 'tomas', minimo: 4 }),
       op('enfrentar', 'Enfrentar o General', 'combate', 'epica', 'skull-crossed-bones',
         ['A última batalha', 'Se tu sabes por que ele luta, ele cai de vez'], [
           d(1, 'Vocês formam fileira. Do outro lado, os mortos também.', [batalha('general')]),
@@ -381,6 +442,27 @@ const consequencias: Evento[] = [
         ]),
       op('oferecerSacrificio', 'Deixar comida e fugir', 'sobrevivencia', 'comum', 'meat',
         ['Perde comida', 'Todos sentem vergonha'], [d(1, 'Atrás de vocês, por muito tempo, alguém mastiga e chora.', [rec('comida', -5), conf(-10), atr('todos', 'coragem', -10)])]),
+    ] },
+
+  { id: 'umDosDois', titulo: 'Um dos Dois', tipo: 'consequencia',
+    texto: '{a} e {b} não se olham faz dias. Hoje um deles amolou a faca olhando para o outro. A fogueira inteira ficou quieta.',
+    fala: tomas('— Isso não se cura com mate. Resolve agora, ou a noite resolve por ti.'),
+    escolhas: [
+      op('ouvirOsDois', 'Ouvir os dois até o fim', 'narrativa', 'rara', 'conversation',
+        ['Pode encerrar a rixa', 'Um dos dois pode ir embora'], [
+          d(3, 'Leva a noite inteira. Eles gritam, depois falam, depois ficam sem nada para dizer. De manhã, {a} estende a cuia. {b} aceita.',
+            [tempo(6), { tipo: 'rixaResolvida' }], { com: ['payador', 3] }),
+          d(2, 'No meio da conversa sai uma palavra que não tem volta. Um deles junta as coisas em silêncio.', [tempo(4), { tipo: 'rixaSeparada' }]),
+        ]),
+      op('mandarEmbora', 'Mandar um embora', 'destino', 'incomum', 'footprint',
+        ['Acaba com a rixa', 'A Ronda perde alguém'], [
+          d(1, 'Tu dizes o que ninguém queria dizer. O que vai não discute. O que fica também não agradece.', [{ tipo: 'rixaSeparada' }, conf(-4)]),
+        ]),
+      op('dueloDeFaca', 'Deixar que briguem', 'combate', 'comum', 'bowie-knife',
+        ['Acaba com a rixa', 'Alguém vai sangrar'], [
+          d(1, 'Dura menos do que se esperava. Quando os dois param, mal se aguentam em pé, e um segura o outro.',
+            [{ tipo: 'rixaResolvida' }, atr('aleatorio', 'vitalidade', -30), atr('todos', 'coragem', -5)]),
+        ]),
     ] },
 
   { id: 'cartaNoPoncho', titulo: 'A Carta no Poncho', tipo: 'consequencia',
@@ -699,8 +781,6 @@ const aleatorios: Evento[] = [
         ['Lembrar por quem lutam'], [d(1, 'Alguém diz o nome de quem falta. A briga acaba na mesma hora.', [conf(8), carta('promessaDeVinganca')])], { tipo: 'morto' }),
     ] },
 ]
-
-
 
 export const EVENTOS: Record<string, Evento> = Object.fromEntries(
   [...missoes, ...consequencias, ...aleatorios].map((e) => [e.id, e]),

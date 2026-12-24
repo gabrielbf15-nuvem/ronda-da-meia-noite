@@ -23,7 +23,15 @@ export const ESTRATEGIAS: { id: EstrategiaId; nome: string; descricao: string }[
   { id: 'equilibrio', nome: 'Equilíbrio', descricao: 'Sem bônus e sem risco extra' },
   { id: 'furia', nome: 'Fúria', descricao: 'Causa 18% mais dano e recebe 15% mais' },
 ]
-export { FALA_DE_ABERTURA, RECURSOS } from './dados/mundo'
+export { DUPLAS } from './dados/duplas'
+export { NIVEIS } from './dados/niveis'
+export { RECURSOS } from './dados/mundo'
 
 export { eNoite, ErroDeRegra, faixaDeCorrupcao, vitalidadeTotal } from './base'
 export { avancarBatalha, jogarCarta, motivoParaNaoJogar } from './batalha'
+export {
+  agir, destinosPossiveis, falasDaFogueira, MAXIMO_DE_CARTAS_NA_BATALHA, MAXIMO_NA_BATALHA, novaCampanha,
+  precoDeRecrutar, precoDoItem, precoDoRecurso,
+} from './campanha'
+export { apagar, carregar, carregarPerfil, descobrirSegredo, PERFIL_VAZIO, salvar } from './salvar'
+export * from './protagonista'

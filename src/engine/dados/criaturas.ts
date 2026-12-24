@@ -1,3 +1,4 @@
+import { TRADICOES } from './tradicoes'
 import type { Criatura, CriaturaId, Encontro, Formacao, FormacaoId } from '../tipos'
 
 const criaturas: Criatura[] = [
@@ -42,12 +43,12 @@ const criaturas: Criatura[] = [
   { id: 'mula', nome: 'Mula sem Cabeça', tipo: 'chefe', icone: 'horse-head', sobrenatural: true,
     mecanica: 'Incendeia o cenário durante as investidas',
     lenda: 'Onde devia ter cabeça, tem fogo. Onde devia ter relincho, tem choro de mulher.',
-    vitalidade: 520, dano: 19, alcance: 0.09, intervaloMs: 1800, velocidade: 0.22, tipoDano: 'fogo', medo: 6,
+    vitalidade: 560, dano: 21, alcance: 0.09, intervaloMs: 1800, velocidade: 0.22, tipoDano: 'fogo', medo: 6,
     resistencias: { fogo: 0.2, sagrado: 1.25, prata: 1.3 } },
   { id: 'general', nome: 'O General Morto', tipo: 'chefe', icone: 'skull-crossed-bones', sobrenatural: true,
     mecanica: 'Convoca os mortos e se levanta enquanto a guerra dele não acabar',
     lenda: 'Morreu em 1828 esperando uma ordem que nunca chegou. Ainda espera.',
-    vitalidade: 560, dano: 20, alcance: 0.11, intervaloMs: 1900, velocidade: 0.08, tipoDano: 'sombrio', medo: 6,
+    vitalidade: 260, dano: 13, alcance: 0.11, intervaloMs: 1900, velocidade: 0.08, tipoDano: 'sombrio', medo: 6,
     resistencias: { sagrado: 1.25, sombrio: 0.4 } },
   { id: 'transformado', nome: 'Companheiro Transformado', tipo: 'chefe', icone: 'half-dead', sobrenatural: true,
     mecanica: 'Luta como lutava ao teu lado, só que mais forte',
@@ -55,9 +56,13 @@ const criaturas: Criatura[] = [
     vitalidade: 340, dano: 17, alcance: 0.12, intervaloMs: 1500, velocidade: 0.12, tipoDano: 'sombrio', medo: 7,
     resistencias: { sagrado: 1.4, sombrio: 0.5 } },
 ]
-export const CRIATURAS = Object.fromEntries(criaturas.map((c) => [c.id, c])) as Record<CriaturaId, Criatura>
+export const CRIATURAS = Object.fromEntries(
+  criaturas.map((c) => [c.id, { ...c, ...(TRADICOES[c.id] ? { tradicao: TRADICOES[c.id] } : {}) }]),
+) as Record<CriaturaId, Criatura>
 
 const encontros: Encontro[] = [
+  { id: 'sozinho', titulo: 'O Morto na Vala', texto: 'Ele se levanta devagar, como quem acorda atrasado para o serviço.',
+    inimigos: ['esquecido'], moedas: 10, premio: 'comum' },
   { id: 'poraoDaEstancia', titulo: 'O que Ficou na Casa', texto: 'O assoalho estala. Tem gente em pé no escuro, e nenhum deles respira.',
     inimigos: ['corpoSeco', 'esquecido', 'esquecido'], moedas: 25, premio: 'comum' },
   { id: 'lobisomem', titulo: 'O Sétimo Filho', texto: 'O uivo começa longe. Termina atrás de vocês.',

@@ -3,6 +3,8 @@
  * Tudo aqui é JSON puro: dá para salvar, copiar e comparar sem conversão.
  */
 
+import type { Aparencia } from './protagonista'
+
 // ---------------------------------------------------------------- cartas
 
 export type CategoriaCarta =
@@ -30,6 +32,19 @@ export interface Carta {
   efeitos?: Efeito[]
   /** Some da coleção depois de usada. */
   consumivel?: boolean
+  /** Só aparece depois de descoberta; o Baralho não deve mostrá-la antes. */
+  secreta?: boolean
+}
+
+/** Duas cartas que combinam se a segunda sair em até três escolhas depois da primeira. */
+export interface Dupla {
+  id: string
+  nome: string
+  primeira: string
+  segunda: string
+  descricao: string
+  efeitos: EfeitoBatalha[]
+  noAlvoDaPrimeira?: boolean
 }
 
 // ---------------------------------------------------------------- personagens
@@ -58,7 +73,11 @@ export interface Classe {
   tipoDano: TipoDano
 }
 
+/** De que jeito a pessoa vê o mundo. Decide do que ela discorda. */
+export type Temperamento = 'compassivo' | 'pratico' | 'valente' | 'devoto'
+
 export interface Personagem {
+  temperamento: Temperamento
   id: string
   nome: string
   classe: ClasseId
@@ -86,6 +105,9 @@ export interface Integrante {
   esquecimentos: number
   equipamento: Record<Encaixe, string | null>
   conversas: number
+  /** Personagem criado pelo jogador: não morre nem abandona a Ronda. */
+  protagonista?: boolean
+  aparencia?: Aparencia
 }
 
 export type TraumaId = 'tremor' | 'pesadelos' | 'medoDoFogo' | 'desconfianca'
@@ -165,6 +187,9 @@ export type Efeito =
   | { tipo: 'esquecer' }
   | { tipo: 'ressuscitar' }
   | { tipo: 'final'; final: FinalId }
+  | { tipo: 'rixaResolvida' }
+  /** Um dos dois da rixa grave vai embora. */
+  | { tipo: 'rixaSeparada' }
 
 export type Condicao =
   | { tipo: 'marca'; marca: string; ausente?: boolean }
@@ -196,6 +221,8 @@ export interface Escolha {
   raridade: Raridade
   linhas: string[]
   icone: string
+  /** Quem não gosta desta escolha. Pode nascer uma rixa daí. */
+  discorda: Temperamento
   se?: Condicao
   desfechos: Desfecho[]
 }
@@ -219,8 +246,12 @@ export interface EventoAberto {
   tipo: Evento['tipo']
   texto: string
   fala: { quem: string; texto: string } | null
-  /** `ajuda` diz qual classe presente melhora as chances. */
-  escolhas: (Omit<Escolha, 'desfechos' | 'se'> & { ajuda?: string })[]
+  /**
+   * Sempre três. `ajuda` diz qual classe presente melhora as chances;
+   * `bloqueada` diz por que a carta aparece apagada e não pode ser escolhida;
+   * `desagrada` diz quem da Ronda é contra.
+   */
+  escolhas: (Omit<Escolha, 'desfechos' | 'se' | 'discorda'> & { ajuda?: string; bloqueada?: string; desagrada?: string })[]
 }
 
 /** O que aconteceu depois da escolha. Mostrar na fase 'consequencia'. */
@@ -246,12 +277,17 @@ export type CriaturaId =
   | 'lobisomem' | 'corpoSeco' | 'bruxa' | 'esquecido' | 'boitata' | 'cavaleiroSemRosto'
   | 'soldado' | 'cacador' | 'mula' | 'general' | 'transformado'
 
+export interface Tradicao { texto: string; fonte: { nome: string; url: string } }
+
 export interface Criatura {
   id: CriaturaId
   nome: string
   tipo: 'criatura' | 'humano' | 'chefe'
   mecanica: string
+  /** Como o jogo apresenta a criatura. Texto de ficção. */
   lenda: string
+  /** O que o povo conta, com a fonte. Sem isso, é criação do jogo. */
+  tradicao?: Tradicao
   icone: string
   sobrenatural: boolean
   vitalidade: number
@@ -277,7 +313,7 @@ export type EfeitoBatalha =
   | { tipo: 'corrupcao'; alvo: AlvoBatalha; valor: number }
   | { tipo: 'escudo'; alvo: AlvoBatalha; valor: number }
   | { tipo: 'imobilizar'; alvo: AlvoBatalha; ms: number }
-  | { tipo: 'forca'; alvo: AlvoBatalha; vezes: number; ms: number; so?: 'montados' | 'contraSobrenatural' | 'porMorte' }
+  | { tipo: 'forca'; alvo: AlvoBatalha; vezes: number; ms: number; so?: 'montados' | 'contraSobrenatural' | 'porMorte'; maximo?: number }
   | { tipo: 'converter'; alvo: AlvoBatalha; tipoDano: TipoDano; ms: number }
   | { tipo: 'vulneravel'; alvo: AlvoBatalha; vezes: number; ms: number }
   | { tipo: 'proteger'; ms: number }
@@ -285,6 +321,9 @@ export type EfeitoBatalha =
   | { tipo: 'apagarFogo' }
   | { tipo: 'municao'; valor: number }
   | { tipo: 'levantar' }
+  /** Levanta um companheiro com metade da vida e o corrompe; ele esquece a campanha. */
+  | { tipo: 'lugarVago' }
+  | { tipo: 'tiroCerteiro'; vezes: number }
   | { tipo: 'fugir' }
 
 export interface Combatente {
@@ -316,7 +355,7 @@ export interface Combatente {
   i: {
     dano: number; alcance: number; intervaloMs: number; velocidade: number; tipoDano: TipoDano
     medo: number; firmeza: number; investida: number; usaMunicao: boolean; sobrenatural: boolean
-    proximoAtaque: number; proximaHabilidade: number; imobilizadoAte: number
+    proximoAtaque: number; proximaHabilidade: number; proximoPoder: number; imobilizadoAte: number
     protetorAte: number; focoAte: number; levantou: boolean; golpes: number
     traumas: TraumaId[]
     fileira: Fileira; recuando: boolean; ultimoFogo: number
@@ -332,6 +371,8 @@ export type EventoBatalha =
   | { tipo: 'medo'; alvo: string; reacao: 'recusou' | 'fugiu' | 'alucinou' | 'atacouCompanheiro' }
   | { tipo: 'habilidade'; de: string; nome: string }
   | { tipo: 'carta'; cartaId: string }
+  | { tipo: 'dupla'; id: string; nome: string }
+  | { tipo: 'laco'; de: string; para: string }
   | { tipo: 'destino'; cartaId: string; texto: string }
   | { tipo: 'imobilizado'; alvo: string; ms: number }
   | { tipo: 'fogo'; x: number }
@@ -361,7 +402,13 @@ export interface Batalha {
   /** Cartas consumíveis jogadas, para sair da coleção. */
   gastas: string[]
   /** Aberta a cada ~5 s. Enquanto existir, o tempo corre a 10%. */
-  escolha: { cartas: Carta[]; restanteMs: number; totalMs: number } | null
+  escolha: {
+    cartas: Carta[]
+    restanteMs: number
+    totalMs: number
+    /** Por id de carta: a dupla que ela fecha se for jogada agora. */
+    duplas: Record<string, string>
+  } | null
   proximaEscolha: number
   fim: ResultadoBatalha | null
   /** O que aconteceu na última chamada de avancarBatalha ou jogarCarta. */
@@ -373,6 +420,13 @@ export interface Batalha {
   destino: string[]
   aceiro: boolean
   invocacoes: number
+  escolhasFeitas: number
+  jogadas: { carta: string; escolha: number; alvo: string | null }[]
+  tiroCerteiro: number | null
+  /** Pares de ids com laço; cada um protege o outro uma vez. */
+  lacos: { a: string; b: string; usado: boolean }[]
+  /** Quem voltou pelo Lugar Vago e não lembra da campanha. */
+  esqueceram: string[]
 }
 
 export interface Encontro {
@@ -385,6 +439,13 @@ export interface Encontro {
   premio: Raridade
 }
 
+export interface Nivel { id: NivelId; nome: string; regra: string }
+export type NivelId = 1 | 2 | 3 | 4 | 5
+
+/** `mates` conta as rodas de mate desde a briga; duas resolvem a rixa leve. */
+export interface Rixa { a: string; b: string; grave: boolean; mates: number; motivo: string }
+export interface Laco { a: string; b: string; motivo: string }
+
 // ---------------------------------------------------------------- finais e campanha
 
 export type FinalId =
@@ -396,7 +457,10 @@ export type Fase =
 
 export interface Campanha {
   versao: 1
+  /** Fixo durante a campanha inteira. */
+  id: number
   semente: number
+  nivel: NivelId
   fase: Fase
   dia: number
   /** 0 a 23. É noite das 19h às 5h. */
@@ -426,7 +490,8 @@ export interface Campanha {
   /** Encontro que espera na preparação ou está em curso. */
   encontro: string | null
   batalha: Batalha | null
-  recompensa: { cartas: Carta[]; moedas: number } | null
+  /** `mudancas` traz o saldo da batalha: quem caiu, quem fugiu. */
+  recompensa: { cartas: Carta[]; moedas: number; mudancas: Consequencia['mudancas'] } | null
   final: { id: FinalId; nome: string; texto: string; epilogos: { nome: string; texto: string }[] } | null
   diario: { dia: number; hora: number; texto: string }[]
   /** O Quinto Cavaleiro está ao fundo. Mostrar sem nenhum aviso. */
@@ -434,6 +499,11 @@ export interface Campanha {
   /** Cartas do acampamento já usadas desde o último descanso. */
   usadasHoje: string[]
   caidos: Caido[]
+  lacos: Laco[]
+  rixas: Rixa[]
+  /** Batalhas que cada par venceu lado a lado. Chave: ids em ordem, com "+". */
+  juntos: Record<string, number>
+  batalhas: number
   /** O que veio de campanhas anteriores. */
   legado: { eventosVistos: string[]; caidos: Caido[]; ultimoFinal: FinalId | null }
 }
@@ -453,6 +523,7 @@ export type Acao =
   | { tipo: 'desequipar'; personagemId: string; encaixe: Encaixe }
   | { tipo: 'melhorar'; melhoria: MelhoriaId }
   | { tipo: 'usarCarta'; cartaId: string; personagemId?: string }
+  | { tipo: 'prepararArmadilha' }
   | { tipo: 'abrirMapa' }
   | { tipo: 'fecharMapa' }
   // mapa, evento e batalha
@@ -479,6 +550,9 @@ export interface Perfil {
   eventos: string[]
   caidos: Caido[]
   ultimoFinal: FinalId | null
-  /** Semente da última campanha contada, para não contar duas vezes. */
+  /** Id da última campanha contada, para não contar duas vezes. */
   ultimaCampanha: number | null
+  nivelLiberado: NivelId
+  /** Cartas secretas já descobertas. */
+  segredos: string[]
 }
