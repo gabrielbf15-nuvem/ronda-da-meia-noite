@@ -15,7 +15,7 @@ const PROJETO: ConfigFirebase = {
  * Liga as contas no jogo publicado. Enquanto for false, o botão Conta não aparece.
  * Só ligar depois de publicar firestore.rules no console do Firebase: sem as regras, o banco recusa tudo.
  */
-const LIGADA = false
+const LIGADA = true
 
 /** Só em desenvolvimento: `VITE_CONTA_EMULADOR=1 npx vite` usa o Firebase simulado na própria máquina. */
 export const EMULADOR = import.meta.env.VITE_CONTA_EMULADOR === '1'
