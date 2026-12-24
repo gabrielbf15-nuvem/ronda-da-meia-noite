@@ -175,12 +175,18 @@ const batalhaPintada = (id: Lugar) => (o: OpcoesCena): Cena => {
 /** A pintura já traz barraca, carroça e cavalos: cada melhoria comprada acende um lampião no seu canto. */
 const LAMPIOES: [string, number, number][] = [['barraca', 300, 800], ['curral', 1640, 520], ['altar', 690, 610], ['paiol', 1390, 745], ['cozinha', 1120, 985]]
 
-/** Lugares no chão claro em volta do fogo do acampamento pintado, na ordem em que se ocupam. */
+/** Base da chama em cada pintura, em pontos do desenho. Faísca, luz e assentos seguem daqui. */
+const FOGO = {
+  menu: { x: 1062, y: 850, /** Na pintura: centro, base, meia largura e altura da chama, de 0 a 1. */ chama: [0.553, 0.19, 0.045, 0.24] as [number, number, number, number] },
+  acampamento: { x: 966, y: 812 },
+}
+
+/** Lugares no chão claro, medidos a partir do fogo, na ordem em que se ocupam. */
 const BANCOS = [
-  { x: 850, y: 945, s: 1.5, vira: false, prof: 11.6 },
-  { x: 1180, y: 945, s: 1.5, vira: true, prof: 11.6 },
-  { x: 835, y: 785, s: 1.25, vira: false, prof: 12.2 },
-  { x: 1175, y: 785, s: 1.25, vira: true, prof: 12.2 },
+  { x: -116, y: 133, s: 1.5, vira: false, prof: 11.6 },
+  { x: 214, y: 133, s: 1.5, vira: true, prof: 11.6 },
+  { x: -131, y: -27, s: 1.25, vira: false, prof: 12.2 },
+  { x: 209, y: -27, s: 1.25, vira: true, prof: 12.2 },
 ]
 /** Pinturas que ainda não batem com o retrato ou com a época: a pessoa só senta quando a pintura nova chegar. */
 const A_REPINTAR = ['tomas', 'sete']
@@ -189,9 +195,10 @@ export const temAssento = (id: string) => ARTE.includes(`sentado-${id}`) && !A_R
 const acampamentoPintado = (o: OpcoesCena): Cena => {
   const noite = o.noite ?? true
   const img = 'pintura-acampamento'
+  const fogo = FOGO.acampamento
   const lampioes = LAMPIOES.filter(([nome]) => o.campo?.includes(nome))
   const sentados = (o.sentados ?? []).filter(temAssento).slice(0, BANCOS.length).map((id, i) => ({
-    depois: img, ...BANCOS[i]!, img: `sentado-${id}`,
+    depois: img, ...BANCOS[i]!, x: fogo.x + BANCOS[i]!.x, y: fogo.y + BANCOS[i]!.y, img: `sentado-${id}`,
     cor: (noite ? [0.86, 0.82, 0.82] : [1.05, 0.95, 0.88]) as [number, number, number],
   }))
   return {
@@ -201,11 +208,11 @@ const acampamentoPintado = (o: OpcoesCena): Cena => {
     quinto: o.quinto ? { depois: img, x: 560, y: 470, escala: 0.26 } : undefined,
     // de dia, a lua da pintura vira sol atrás das nuvens
     sol: noite ? undefined : { depois: img, x: 468, y: 100 },
-    fogos: [{ depois: img, x: 966, y: 812, w: 150, h: 230, prof: 13 }, ...lampioes.map(([, x, y]) => ({ depois: img, x, y, w: 26, h: 50, prof: 12.8, brilho: 7 }))],
+    fogos: [{ depois: img, ...fogo, w: 150, h: 230, prof: 13 }, ...lampioes.map(([, x, y]) => ({ depois: img, x, y, w: 26, h: 50, prof: 12.8, brilho: 7 }))],
     nevoas: [{ depois: img, y: 470, h: 190, prof: 12.6, cor: noite ? '#8fa3b6' : '#d9b48a', forca: 0.24 }],
     olhos: noite ? OLHOS_ACAMPAMENTO.map((e) => ({ ...e, depois: img })) : [],
     pontos: [
-      { depois: img, tipo: 'faiscas', n: 40, x: 966, y: 640, w: 240, h: 520 },
+      { depois: img, tipo: 'faiscas', n: 40, x: fogo.x, y: fogo.y - 172, w: 240, h: 520 },
       ...(noite ? [{ depois: img, tipo: 'vagalumes' as const, n: 30, x: 960, y: 830, w: 1850, h: 330 }] : []),
     ],
   }
@@ -214,13 +221,14 @@ const acampamentoPintado = (o: OpcoesCena): Cena => {
 /** A tela de início: gente e chama já vêm na pintura; o jogo faz a chama ondular e põe luz, faísca e névoa. */
 const menuPintado = (): Cena => {
   const img = 'pintura-menu'
+  const { chama, x, y } = FOGO.menu
   return {
-    camadas: [{ ...pintura('menu', true), chama: [0.553, 0.19, 0.045, 0.24] }],
-    fogos: [{ depois: img, x: 1062, y: 850, w: 150, h: 230, prof: 13, soLuz: true }],
+    camadas: [{ ...pintura('menu', true), chama }],
+    fogos: [{ depois: img, x, y, w: 150, h: 230, prof: 13, soLuz: true }],
     nevoas: [{ depois: img, y: 480, h: 150, prof: 13, cor: '#7f97b4', forca: 0.2 }],
     olhos: OLHOS_FOGUEIRA.map((e) => ({ ...e, depois: img })),
     pontos: [
-      { depois: img, tipo: 'faiscas', n: 46, x: 1062, y: 640, w: 230, h: 560 },
+      { depois: img, tipo: 'faiscas', n: 46, x, y: y - 210, w: 230, h: 560 },
       { depois: img, tipo: 'vagalumes', n: 26, x: 960, y: 850, w: 1850, h: 300 },
     ],
   }
