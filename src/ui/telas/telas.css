@@ -44,6 +44,7 @@ ul, ol { list-style: none; }
 /* ---------- evento */
 .evento-texto { max-width: 78rem; margin-top: -6rem; padding-right: 2rem; }
 .evento-texto h1 { margin-bottom: 1.6rem; }
+.evento-rotulo { display: block; margin-bottom: .4rem; font-size: 2.2rem; line-height: 1; color: var(--dourado); text-shadow: 0 .2rem 1rem #000; }
 .evento-texto p { font-size: calc(2.8rem * var(--escala-texto)); text-shadow: 0 .2rem 1rem #000, 0 0 2rem #000; text-wrap: pretty; }
 .evento-baixo { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 3rem; }
 .conversa { flex: 1; display: flex; align-items: flex-end; gap: 2rem; min-width: 0; margin: 0 0 -3rem -4.5rem; }
@@ -102,6 +103,7 @@ ul, ol { list-style: none; }
 .causo { margin-bottom: 1.4rem; }
 .causo strong { display: block; color: var(--dourado); }
 .lista + .nota-historica { margin-top: 2.4rem; }
+.bichos { margin-bottom: 2.4rem; }
 .nota-historica p { margin-bottom: 1.2rem; }
 .nota-historica a { color: var(--dourado); }
 .batalha .mao-carta { position: relative; }

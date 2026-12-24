@@ -34,6 +34,8 @@ export interface Carta {
   consumivel?: boolean
   /** Só aparece depois de descoberta; o Baralho não deve mostrá-la antes. */
   secreta?: boolean
+  /** Só se ganha na história; não sai nas recompensas de batalha. */
+  premio?: boolean
 }
 
 /** Duas cartas que combinam se a segunda sair em até três escolhas depois da primeira. */
@@ -135,6 +137,8 @@ export interface Item {
   firmeza?: number
   /** Multiplica o dano do primeiro ataque. */
   investida?: number
+  /** Só se acha na história; a barraca e o curral não vendem. */
+  raro?: boolean
 }
 
 export type RecursoId = 'moedas' | 'comida' | 'erva' | 'municao' | 'prata' | 'ervasMedicinais'
@@ -195,6 +199,9 @@ export type Efeito =
   | { tipo: 'rixaResolvida' }
   /** Um dos dois da rixa grave vai embora. */
   | { tipo: 'rixaSeparada' }
+  /** Um animal passa a andar com a Ronda. */
+  | { tipo: 'bicho'; bicho: BichoId; nome: string }
+  | { tipo: 'confiancaDe'; personagem: string; valor: number }
 
 export type Condicao =
   | { tipo: 'marca'; marca: string; ausente?: boolean }
@@ -208,6 +215,9 @@ export type Condicao =
   | { tipo: 'morto' }
   /** A pessoa nunca fez parte desta Ronda. */
   | { tipo: 'desconhecido'; personagem: string }
+  /** A pessoa está na Ronda agora. */
+  | { tipo: 'presente'; personagem: string }
+  | { tipo: 'bicho'; bicho: BichoId }
 
 // ---------------------------------------------------------------- eventos
 
@@ -228,18 +238,25 @@ export interface Escolha {
   raridade: Raridade
   linhas: string[]
   icone: string
-  /** Quem não gosta desta escolha. Pode nascer uma rixa daí. */
-  discorda: Temperamento
+  /** Quem não gosta desta escolha. Pode nascer uma rixa daí. Sem isso, ninguém reclama. */
+  discorda?: Temperamento
   se?: Condicao
   desfechos: Desfecho[]
 }
 
+export type BichoId = 'ovelheiro'
+/** Um animal que anda com a Ronda. O nome é o jogador que escolhe. */
+export interface Bicho { id: BichoId; nome: string }
+
 export interface Evento {
   id: string
   titulo: string
-  tipo: 'missao' | 'aleatorio' | 'consequencia'
+  /** `secundaria`: missão opcional de um lugar. `historia`: de um companheiro. `sonho`: os sonhos de 1828. */
+  tipo: 'missao' | 'aleatorio' | 'consequencia' | 'secundaria' | 'historia' | 'sonho'
   texto: string
   fala?: Fala
+  /** Hora em que a cena acontece (0 a 23), quando o texto diz a hora. O relógio anda até ela. */
+  hora?: number
   se?: Condicao[]
   areas?: AreaId[]
   peso?: number
@@ -479,6 +496,7 @@ export interface Campanha {
   local: LocalId
   percurso: LocalId[]
   integrantes: Integrante[]
+  bichos: Bicho[]
   recursos: Recursos
   reputacao: Record<FaccaoId, number>
   /** Ids das cartas que a Ronda possui; pode repetir. */

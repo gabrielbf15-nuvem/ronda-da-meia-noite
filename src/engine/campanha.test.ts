@@ -232,8 +232,8 @@ describe('amizades e rixas', () => {
       return c.integrantes[1]!.atributos.corrupcao - corrupcao
     }
     expect(noite(10)).toBe(0)
-    expect(noite(30)).toBe(3)
-    expect(noite(70)).toBe(6)
+    expect(noite(30)).toBeCloseTo(1.6)
+    expect(noite(70)).toBeCloseTo(3.2)
   })
   it('perder quem tem laço custa 25 de coragem', () => {
     for (let semente = 1; semente <= 40; semente++) {

@@ -49,6 +49,8 @@ export interface PedidoDeBatalha {
   inimigoAMais?: boolean
   /** Nível Hora Morta: mortos desta campanha que voltam como Esquecidos. */
   voltam?: string[]
+  /** Nome do cachorro da Ronda: avisa antes e segura o primeiro inimigo. */
+  cachorro?: string
   /** Quem volta como criatura no encontro "reencontro". */
   transformado?: Integrante
 }
@@ -95,6 +97,13 @@ export function criarBatalha(p: PedidoDeBatalha): Batalha {
     }
     b.combatentes.push(c)
   })
+
+  const primeiro = b.combatentes.find((c) => c.lado === 'inimigo')
+  if (p.cachorro && primeiro) {
+    primeiro.i.imobilizadoAte = Math.max(primeiro.i.imobilizadoAte, 3000)
+    for (const c of b.combatentes) if (c.lado === 'ronda') c.coragem = limitar(c.coragem + 5)
+    b.eventos.push({ tipo: 'destino', cartaId: 'latidoNoEscuro', texto: `${p.cachorro} avisou antes e segura o primeiro que aparece.` })
+  }
 
   if (p.encontro.id === 'patrulha' && p.destino.includes('dividaDeSangue')) {
     b.fim = 'vitoria'

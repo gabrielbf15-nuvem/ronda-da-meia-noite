@@ -29,6 +29,8 @@ function cuidarDoAcampamento(c: Campanha): Campanha {
     const cansados = ativosDe(c).some((i) => i.atributos.vitalidade < vitalidadeTotal(i) * 0.7 || i.atributos.coragem < 50 || i.atributos.energia < 50)
     if (!cansados && !eNoite(c.hora)) break
     tentar({ tipo: 'descansar' })
+    // Dormir pode trazer um sonho; o resto do cuidado fica para depois dele.
+    if (c.fase !== 'acampamento') return c
   }
   for (const p of Object.values(PERSONAGENS)) {
     if (ativosDe(c).length < 5 && !c.integrantes.some((i) => i.id === p.id) && c.recursos.moedas >= precoDeRecrutar(c, p.id)) tentar({ tipo: 'recrutar', personagemId: p.id })
@@ -52,8 +54,9 @@ export function jogarCampanha(opcoes: OpcoesDeCampanha & { semente: number }, ao
     switch (c.fase) {
       case 'acampamento':
         c = cuidarDoAcampamento(c)
-        c = agir(agir(c, { tipo: 'abrirMapa' }), { tipo: 'viajar', regiaoId: escolherUm(acaso, destinosPossiveis(c)) })
+        if (c.fase === 'acampamento') c = agir(c, { tipo: 'abrirMapa' })
         break
+      case 'mapa': c = agir(c, { tipo: 'viajar', regiaoId: escolherUm(acaso, destinosPossiveis(c)) }); break
       case 'evento': c = agir(c, { tipo: 'escolherCarta', cartaId: escolherUm(acaso, c.evento!.escolhas.filter((e) => !e.bloqueada)).id }); break
       case 'recompensa': c = agir(c, { tipo: 'escolherCarta', cartaId: escolherUm(acaso, c.recompensa!.cartas).id }); break
       case 'preparacao': {

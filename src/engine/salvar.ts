@@ -82,13 +82,14 @@ export function campanhaValida(valor: unknown): valor is Campanha {
   return !!c && c.versao === 1 && typeof c.fase === 'string' && Array.isArray(c.integrantes) && !!c.recursos
 }
 
-/** Põe os personagens de hoje no lugar dos antigos. */
+/** Põe os personagens de hoje no lugar dos antigos e completa o que ainda não existia quando a campanha foi salva. */
 function atualizar(salva: Campanha): Campanha {
   const c = trocarNomesAntigos(salva, salva.integrantes.find((i) => i.protagonista)?.nome)
+  c.bichos ??= []
   // Os epílogos chamam cada um pelo primeiro nome, então são escritos de novo.
   for (const e of c.final?.epilogos ?? []) {
     const i = c.integrantes.find((x) => x.nome === e.nome)
-    if (i) e.texto = epilogo(i)
+    if (i) e.texto = epilogo(i, c.marcas)
   }
   return c
 }

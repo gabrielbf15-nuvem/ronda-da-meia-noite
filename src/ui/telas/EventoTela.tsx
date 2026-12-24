@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { som } from '../../arte/som'
 import { PERSONAGENS } from '../../engine'
-import type { Integrante } from '../../engine/tipos'
+import type { Evento, Integrante } from '../../engine/tipos'
 import { Botao, CartaVisual } from '../comum'
 import { ativos, usarJogo } from './jogo'
 import { imagemArte, Retrato, retratoPintado } from './Retrato'
@@ -23,6 +23,9 @@ function Falante({ quem, retrato }: { quem: string; retrato?: string }) {
   const classe = i?.classe ?? p?.classe
   return classe ? <Retrato id={i?.id ?? p?.id} de={i} classe={classe} className="falante" /> : null
 }
+
+/** Só o que foge do caminho principal leva rótulo. */
+const ROTULO: Partial<Record<Evento['tipo'], string>> = { secundaria: 'Missão secundária', historia: 'História de companheiro' }
 
 export function EventoTela() {
   const { c, fazer } = usarJogo()
@@ -49,6 +52,7 @@ export function EventoTela() {
     <main className="tela evento">
       <Topo mostrar={['comida', 'municao', 'erva']} />
       <section className="evento-texto">
+        {ROTULO[e.tipo] && <small className="evento-rotulo">{ROTULO[e.tipo]}</small>}
         <h1>{e.titulo}</h1>
         <p>{e.texto}</p>
       </section>
