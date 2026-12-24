@@ -54,7 +54,7 @@ const classes: Classe[] = [
 export const CLASSES = Object.fromEntries(classes.map((c) => [c.id, c])) as Record<ClasseId, Classe>
 
 const personagens: Personagem[] = [
-  { id: 'bento', temperamento: 'valente', nome: 'Bento Ferraz', classe: 'lanceiro', custo: 30,
+  { id: 'bento', temperamento: 'valente', nome: 'Bento Ferraz', papel: 'lanceiro', classe: 'lanceiro', custo: 30,
     bio: 'Lanceiro liberto. Largou a tropa quando viu o que andava entre os mortos.',
     falas: [
       '— Na guerra, o morto fica quieto. Foi isso que me ensinaram. Mentira das grandes.',
@@ -64,47 +64,47 @@ const personagens: Personagem[] = [
       vivo: 'Bento pendurou a lança em cima da porta. Toda meia-noite ele ainda acorda para conferir se ela está lá.',
       morto: 'Enterraram Bento virado para o nascente, como ele pediu. A lança ficou cravada na terra.',
       corrompido: 'Dizem que um lanceiro sem sombra guarda a estrada do Jarau, e que ele chora quando ouve o próprio nome.' } },
-  { id: 'cota', temperamento: 'devoto', nome: 'Dona Cota', classe: 'benzedeira', custo: 30,
+  { id: 'sinha', temperamento: 'devoto', nome: 'Dona Sinhá', papel: 'benzedeira', classe: 'benzedeira', custo: 30,
     bio: 'Benze criança, gado e alma penada. Só cobra de quem mente.',
     falas: [
       '— Arruda seca antes da hora quando tem coisa ruim por perto. Olha a minha, já virou pó.',
       '— Tomás nunca me deixou benzer ele. Homem que foge de reza sabe o que carrega.',
       '— Benzi um general, uma vez. Já estava morto. Foi ele que me agradeceu.'],
     epilogos: {
-      vivo: 'Dona Cota voltou para o rancho e plantou arruda nova. Essa não secou.',
-      morto: 'No lugar onde Dona Cota caiu nasceu um pé de arruda. O povo faz promessa ali.',
-      corrompido: 'As rezas de Dona Cota mudaram de língua. Quem ela benze agora não dorme mais.' } },
-  { id: 'ibere', temperamento: 'pratico', nome: 'Iberê', classe: 'rastreador', custo: 30,
-    bio: 'Charrua criado entre dois mundos. Lê o chão como quem lê carta.',
+      vivo: 'Dona Sinhá voltou para o rancho e plantou arruda nova. Essa não secou.',
+      morto: 'No lugar onde Dona Sinhá caiu nasceu um pé de arruda. O povo faz promessa ali.',
+      corrompido: 'As rezas de Dona Sinhá mudaram de língua. Quem ela benze agora não dorme mais.' } },
+  { id: 'sete', temperamento: 'pratico', nome: 'Sete', papel: 'rastreador', classe: 'rastreador', custo: 30,
+    bio: 'Sétimo filho homem de uma família de sete. Ri de tudo, menos de lua cheia.',
     falas: [
       '— Tem um rastro que nos segue faz três noites. Cinco cavalos. Só que nós não somos cinco.',
-      '— O pampa era nosso antes de ser guerra. Ele lembra. Por isso está bravo.',
+      '— Minha mãe teve sete guris. No último, chamou o padre às pressas e me deu um lampião. Nunca disse para quê.',
       '— Achei pegada de Tomás no Cerro do Jarau. Antiga. Ele disse que nunca esteve lá.'],
     epilogos: {
-      vivo: 'Iberê seguiu para o oeste, atrás de gente que ainda fala a língua da avó dele.',
-      morto: 'Ninguém achou o corpo de Iberê. Só um rastro que começa na fogueira e termina no meio do campo.',
-      corrompido: 'Iberê já não deixa pegadas. Mas o capim se deita quando ele passa.' } },
-  { id: 'jango', temperamento: 'compassivo', nome: 'Jango Trovador', classe: 'payador', custo: 35,
+      vivo: 'Sete foi embora para o oeste com o lampião aceso em pleno dia. Diz que é só costume.',
+      morto: 'Ninguém achou o corpo de Sete. Só um rastro que começa na fogueira e termina no meio do campo.',
+      corrompido: 'O rastro de Sete começa com botas e termina com patas. O lampião ainda aparece na estrada, nas noites de lua.' } },
+  { id: 'cirilo', temperamento: 'compassivo', nome: 'Cirilo', papel: 'payador', classe: 'payador', custo: 35,
     bio: 'Canta para espantar o medo dos outros. O dele, ninguém pergunta.',
     falas: [
       '— Verso bom é o que faz o vivente esquecer o escuro. Verso ótimo faz o escuro esquecer o vivente.',
       '— Tem uma milonga que eu não canto. Da última vez, alguém respondeu de dentro do poço.',
       '— Um dia eu conto a nossa história. Vou mentir só onde a verdade for feia demais.'],
     epilogos: {
-      vivo: 'Jango canta a Ronda em toda pulperia da fronteira. Ninguém acredita, e ele prefere assim.',
-      morto: 'O violão de Jango toca sozinho em noite de vento norte. Sempre a mesma milonga.',
-      corrompido: 'Quem ouve a milonga nova de Jango sai andando para o campo e não volta.' } },
-  { id: 'chico', temperamento: 'compassivo', nome: 'Chico Laço', classe: 'domador', custo: 40,
-    bio: 'Domou potro, touro e uma coisa que não tinha nome. Perdeu dois dedos nela.',
+      vivo: 'Cirilo canta a Ronda em toda pulperia da fronteira. Ninguém acredita, e ele prefere assim.',
+      morto: 'O violão de Cirilo toca sozinho em noite de vento norte. Sempre a mesma milonga.',
+      corrompido: 'Quem ouve a milonga nova de Cirilo sai andando para o campo e não volta.' } },
+  { id: 'firmina', temperamento: 'compassivo', nome: 'Firmina', papel: 'domadora', classe: 'domador', custo: 40,
+    bio: 'Domou potro, touro e uma coisa que não tinha nome. Esconde a marca dela debaixo do couro do braço.',
     falas: [
       '— Bicho tem medo de fogo, de cobra e de gente. O que anda por aí não tem medo de nada.',
       '— Já olhou no olho dum lobisomem? É olho de gente pedindo desculpa.',
       '— Cavalo sabe antes. Se o meu empacar, eu não vou. E tu também não devia ir.'],
     epilogos: {
-      vivo: 'Chico abriu uma mangueira de doma perto do Ibicuí. Tem um potro lá que só ele consegue ver.',
-      morto: 'O cavalo de Chico voltou sozinho e ficou três dias parado diante da cova.',
+      vivo: 'Firmina abriu uma mangueira de doma perto do Ibicuí. Tem um potro lá que só ela consegue ver.',
+      morto: 'O cavalo de Firmina voltou sozinho e ficou três dias parado diante da cova.',
       corrompido: 'Nas noites de lua, algo grande corre com a tropilha. Leva um laço de couro no pescoço.' } },
-  { id: 'inacio', temperamento: 'devoto', nome: 'Irmão Inácio', classe: 'missioneiro', custo: 45,
+  { id: 'inacio', temperamento: 'devoto', nome: 'Inácio', papel: 'missioneiro', classe: 'missioneiro', custo: 45,
     bio: 'Último guardião de uma redução em ruínas. Reza em guarani e bate em latim.',
     falas: [
       '— O sino da minha igreja toca sem badalo. Eu fui ver. Não devia ter ido.',
@@ -112,19 +112,19 @@ const personagens: Personagem[] = [
       '— Um homem se confessou comigo em 1828. Disse que guardou uma carta que valia mil vidas. Era o Tomás.'],
     epilogos: {
       vivo: 'Inácio levantou de novo a parede da igreja. O sino agora tem badalo e só toca quando mandam.',
-      morto: 'Os guaranis levaram o corpo de Inácio para a redução. Naquela noite o sino ficou em silêncio.',
-      corrompido: 'Há missa todas as noites nas ruínas. O padre não tem rosto e os fiéis não têm pressa.' } },
-  { id: 'amaro', temperamento: 'pratico', nome: 'Amaro Mascate', classe: 'mascate', custo: 40,
+      morto: 'A gente dele levou o corpo de Inácio para a redução. Naquela noite o sino ficou em silêncio.',
+      corrompido: 'Há missa todas as noites nas ruínas. Quem reza não tem rosto, e quem responde não tem pressa.' } },
+  { id: 'gumercindo', temperamento: 'pratico', nome: 'Gumercindo', papel: 'mascate', classe: 'mascate', custo: 40,
     bio: 'Vende para imperial, farrapo e assombração. Os três pagam em dia.',
     falas: [
       '— Tudo tem preço, vivente. O truque é descobrir quem está pagando.',
       '— Um homem de lampião me comprou uma lembrança da minha mãe. Agora não sei qual era.',
       '— Tem oficial imperial que daria uma fortuna pela lista de nomes da Ronda. Só estou comentando.'],
     epilogos: {
-      vivo: 'Amaro abriu uma venda de verdade. Na prateleira do fundo tem coisas que ele não vende a ninguém.',
-      morto: 'A carroça de Amaro ainda aparece nas estradas. O preço é bom, mas ninguém deve comprar.',
-      corrompido: 'Amaro hoje compra sonhos. Paga bem. Quem vende acorda velho.' } },
-  { id: 'rosa', temperamento: 'valente', nome: 'Rosa Guará', classe: 'guerrilheiro', custo: 50,
+      vivo: 'Gumercindo abriu uma venda de verdade. Na prateleira do fundo tem coisas que ele não vende a ninguém.',
+      morto: 'A carroça de Gumercindo ainda aparece nas estradas. O preço é bom, mas ninguém deve comprar.',
+      corrompido: 'Gumercindo hoje compra sonhos. Paga bem. Quem vende acorda velho.' } },
+  { id: 'rosa', temperamento: 'valente', nome: 'Rosa Guará', papel: 'guerrilheira', classe: 'guerrilheiro', custo: 50,
     bio: 'Perdeu a casa para os dois lados da guerra. Escolheu um terceiro.',
     falas: [
       '— Imperial queima, farrapo queima. Pelo menos o Boitatá não faz discurso.',
@@ -134,6 +134,16 @@ const personagens: Personagem[] = [
       vivo: 'Rosa reconstruiu a casa com as próprias mãos. A porta não tem tranca.',
       morto: 'O povo da vila chama aquele capão de mato de Descanso da Rosa. Soldado nenhum entra lá.',
       corrompido: 'As duas tropas contam a mesma história: uma mulher em brasa que atravessa o acampamento sem pressa.' } },
+  { id: 'francisco', temperamento: 'pratico', nome: 'Francisco', papel: 'tropeiro', classe: 'tropeiro', custo: 40,
+    bio: 'Levou gado do pampa até Sorocaba. Conhece toda estrada e desconfia de todas.',
+    falas: [
+      '— Já toquei mil cabeças de gado serra acima. Perdi menos bicho lá do que gente nesta estrada.',
+      '— Tropeiro não dorme na primeira noite. Escuta. O campo conta quem está andando nele.',
+      '— Uma vez entreguei uma tropa inteira no Jarau, para um general. Pagou com moeda de 1828. Só olhei a data depois de gastar.'],
+    epilogos: {
+      vivo: 'Francisco voltou para a estrada das tropas. Toda noite conta o gado duas vezes. Sempre sobra um.',
+      morto: 'Tropa nenhuma passa pelo lugar onde Francisco caiu sem parar. Os peões tiram o chapéu e esperam.',
+      corrompido: 'Uma tropa atravessa o pampa de madrugada, sem berro e sem casco. Francisco vai na frente e não olha para trás.' } },
 ]
 export const PERSONAGENS: Record<string, Personagem> = Object.fromEntries(personagens.map((p) => [p.id, p]))
 

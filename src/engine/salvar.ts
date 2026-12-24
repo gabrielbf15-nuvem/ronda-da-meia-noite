@@ -1,6 +1,7 @@
 import type { Campanha, NivelId, Perfil } from './tipos'
 import { CARTAS } from './dados/cartas'
 import { FINAIS } from './dados/mundo'
+import { trocarNomesAntigos } from './nomesAntigos'
 
 /*
  * Tudo fica no navegador, em IndexedDB: a campanha atual, a cópia anterior
@@ -84,7 +85,7 @@ function campanhaValida(valor: unknown): valor is Campanha {
 export async function carregar(): Promise<Campanha | null> {
   for (const chave of [ATUAL, ANTERIOR]) {
     const valor = await transacao<unknown>('readonly', (loja) => loja.get(chave))
-    if (campanhaValida(valor)) return valor
+    if (campanhaValida(valor)) return trocarNomesAntigos(valor, valor.integrantes.find((i) => i.protagonista)?.nome)
   }
   return null
 }
@@ -99,7 +100,7 @@ export async function apagar(): Promise<void> {
 
 export async function carregarPerfil(): Promise<Perfil> {
   const valor = await transacao<Partial<Perfil>>('readonly', (loja) => loja.get(PERFIL))
-  return { ...PERFIL_VAZIO, ...valor }
+  return trocarNomesAntigos({ ...PERFIL_VAZIO, ...valor })
 }
 
 /** Guarda uma carta secreta descoberta no menu. Ela entra na coleção da próxima campanha. */

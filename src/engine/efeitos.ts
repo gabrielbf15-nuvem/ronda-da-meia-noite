@@ -32,6 +32,7 @@ export function valeCondicao(c: Campanha, se: Condicao): boolean {
     }
     case 'corrupcao': return ativosDe(c).some((i) => i.atributos.corrupcao >= se.minimo)
     case 'morto': return c.integrantes.some((i) => i.estado === 'morto')
+    case 'desconhecido': return !c.integrantes.some((i) => i.id === se.personagem)
   }
 }
 
@@ -134,7 +135,7 @@ export function aplicar(c: Campanha, e: Efeito, mudancas: Mudancas, escolhido?: 
       }
       const novo = criarIntegrante(id)
       c.integrantes.push(novo)
-      dizer(`${novo.nome}, ${CLASSES[novo.classe].nome.toLowerCase()}, entrou na Ronda`, true)
+      dizer(`${novo.nome}, ${PERSONAGENS[id]!.papel}, entrou na Ronda`, true)
       anotar(c, `${novo.nome} entrou na Ronda.`)
       return
     }
