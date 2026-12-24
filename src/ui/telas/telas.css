@@ -47,6 +47,7 @@ ul, ol { list-style: none; }
 .evento-texto p { font-size: calc(2.8rem * var(--escala-texto)); text-shadow: 0 .2rem 1rem #000, 0 0 2rem #000; text-wrap: pretty; }
 .evento-baixo { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 3rem; }
 .conversa { flex: 1; display: flex; align-items: flex-end; gap: 2rem; min-width: 0; margin: 0 0 -3rem -4.5rem; }
+.conversa:not(:has(.falante)) { margin-left: 0; }
 .conversa > div { padding-bottom: 5rem; min-width: 0; }
 .conversa strong { display: block; margin-bottom: .8rem; font: 700 4.4rem/1 var(--titulo); color: var(--dourado); }
 .conversa p { font-size: var(--t-fala); line-height: 1.2; text-shadow: 0 .2rem 1rem #000; text-wrap: pretty; }
@@ -252,6 +253,7 @@ ul, ol { list-style: none; }
 .compacto .falante { width: 21rem; margin-left: -3rem; }
 .compacto .retrato.falante { width: 13rem; height: 13rem; margin: 0 0 1.6rem 2rem; }
 .compacto .conversa { gap: .8rem; margin: 0 0 -1.2rem -2rem; }
+.compacto .conversa:not(:has(.falante)) { margin-left: 0; }
 .compacto .conversa > div { padding-bottom: 1.6rem; }
 .compacto .conversa strong { font-size: 3rem; margin-bottom: .3rem; }
 .compacto .conversa p { font-size: calc(2.3rem * var(--escala-texto)); }

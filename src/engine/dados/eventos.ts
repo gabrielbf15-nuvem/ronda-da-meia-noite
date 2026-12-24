@@ -79,14 +79,14 @@ const missoes: Evento[] = [
     ] },
 
   { id: 'estanciaSilenciosa', titulo: 'A Estância Silenciosa', tipo: 'missao',
-    texto: 'A chuva começa a apertar. No horizonte, uma estância permanece iluminada. Nenhum cachorro late. Nenhum cavalo se movimenta.',
+    texto: 'A estância queimou faz dois dias, e os ranchos ainda soltam fumaça. Nenhum cachorro late. Nenhum cavalo se movimenta. Na pedra da entrada, as marcas de casco continuam em brasa.',
     fala: tomas('— Tem coisa errada aí, vivente...'),
     escolhas: [
       op('investigarCasa', 'Investigar a casa', 'narrativa', 'incomum', 'house',
         ['Grande recompensa possível', 'Alto risco de emboscada', 'Pode encontrar sobreviventes'], [
-          d(3, 'A mesa está posta para oito. A comida ainda solta vapor. Atrás de vocês, a porta se fecha devagar, e o assoalho começa a estalar.',
+          d(3, 'Debaixo dos caibros queimados, a mesa está posta para oito. A comida ainda solta vapor. Atrás de vocês, a porta se fecha devagar, e o assoalho começa a estalar.',
             [rec('moedas', 20), marca('viuACasa'), batalha('poraoDaEstancia')]),
-          d(2, 'Debaixo do tapete há um alçapão. Lá dentro, uma família inteira segura a respiração faz dois dias. A menina menor pergunta se vocês são de verdade.',
+          d(2, 'Debaixo das cinzas há um alçapão. Lá dentro, uma família inteira segura a respiração faz dois dias. A menina menor pergunta se vocês são de verdade.',
             [carta('gratidao'), rep('povo', 15), agendar('portaAberta', 2)], { com: ['rastreador', 2] }),
         ]),
       op('circular', 'Circular a propriedade', 'estrategia', 'comum', 'footprint',
@@ -97,9 +97,9 @@ const missoes: Evento[] = [
             [tempo(3), carta('gratidao'), rep('povo', 10), agendar('portaAberta', 2)]),
           d(2, 'Enquanto vocês contornam o potreiro, algo contorna vocês.', [tempo(2), batalha('lobisomem')]),
         ]),
-      op('incendiar', 'Incendiar a estância', 'destino', 'amaldicoada', 'burning-embers',
+      op('incendiar', 'Queimar o que sobrou', 'destino', 'amaldicoada', 'burning-embers',
         ['Evita uma batalha imediata', 'Perde reputação', 'Pode matar inocentes'], [
-          d(1, 'O fogo pega depressa, mesmo com a chuva. Alguma coisa grita lá dentro, e grita por muito tempo. Tomás tira o chapéu e não diz por quê.',
+          d(1, 'A palha que restou pega depressa. Alguma coisa grita lá dentro, e grita por muito tempo. Tomás tira o chapéu e não diz por quê.',
             [rep('povo', -15), marca('queimouEstancia'), atr('todos', 'sanidade', -6), agendar('filhoDoPorao', 2)]),
         ]),
     ] },
@@ -173,7 +173,7 @@ const missoes: Evento[] = [
     ] },
 
   { id: 'sinoDaMadrugada', titulo: 'O Sino da Madrugada', tipo: 'missao',
-    texto: 'A igreja não tem telhado, nem altar, nem sino. Ainda assim, ele toca. A cada badalada, um clarão corre por trás das paredes.',
+    texto: 'O reboco da capela cai aos pedaços, e faz dez anos que ninguém reza ali. O sino não tem badalo. Ainda assim, ele toca. A cada badalada, um clarão corre por trás das paredes.',
     fala: tomas('— Ela foi mulher, um dia. Lembra disso se tu conseguires.'),
     escolhas: [
       op('esperarNaNave', 'Esperar dentro da igreja', 'combate', 'epica', 'church',

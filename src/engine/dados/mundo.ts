@@ -2,7 +2,7 @@ import type { Final, FinalId, Item, LocalId, Melhoria, MelhoriaId, RecursoId, Re
 
 const regioes: Regiao[] = [
   { id: 'estancia', nome: 'Estância abandonada', area: 'campos', perigo: 1, horasDeViagem: 4, x: 0.1, y: 0.62,
-    chamada: 'As janelas estão acesas. Faz um mês que ninguém mora lá.', ligacoes: ['vila', 'acampamentoFarroupilha'],
+    chamada: 'O fogo passou faz dois dias. A fumaça ainda não parou de subir.', ligacoes: ['vila', 'acampamentoFarroupilha'],
     missao: 'estanciaSilenciosa', icone: 'house' },
   { id: 'vila', nome: 'Vila dos desaparecidos', area: 'campos', perigo: 2, horasDeViagem: 5, x: 0.29, y: 0.4,
     chamada: 'Some um por noite. Sempre alguém que ouviu a mãe chamar.', ligacoes: ['mata', 'igreja'],
@@ -14,7 +14,7 @@ const regioes: Regiao[] = [
     chamada: 'A coruja repete tudo o que se diz ali, com voz de gente.', ligacoes: ['cemiterio'],
     missao: 'coracaoDaMata', icone: 'forest' },
   { id: 'igreja', nome: 'Igreja em ruínas', area: 'ruinas', perigo: 4, horasDeViagem: 5, x: 0.51, y: 0.5,
-    chamada: 'O sino toca toda madrugada. Faz dez anos que não tem sino.', ligacoes: ['cemiterio'],
+    chamada: 'O sino toca toda madrugada. Faz dez anos que não tem badalo.', ligacoes: ['cemiterio'],
     missao: 'sinoDaMadrugada', icone: 'church' },
   { id: 'campoDeBatalha', nome: 'Campo de batalha', area: 'ruinas', perigo: 3, horasDeViagem: 6, x: 0.52, y: 0.86,
     chamada: 'A batalha acabou há uma semana. O barulho, não.', ligacoes: ['passoDoRio'],
