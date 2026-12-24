@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CARTAS, CLASSES, ENCONTROS, ESTRATEGIAS, FORMACOES } from '../../engine'
+import { CARTAS, CLASSES, ENCONTROS, ESTRATEGIAS, FORMACOES, MAXIMO_DE_CARTAS_NA_BATALHA, MAXIMO_NA_BATALHA as MAXIMO } from '../../engine'
 import type { EstrategiaId, Fileira, FormacaoId } from '../../engine/tipos'
 import { Botao, CartaVisual, Icone } from '../comum'
 import { ativos, impedimento, usarJogo } from './jogo'
@@ -11,7 +11,6 @@ const FILEIRAS: { id: Fileira; nome: string }[] = [
   { id: 'retaguarda', nome: 'Trás' },
 ]
 const NA_FRENTE = new Set(['lanceiro', 'domador', 'guerrilheiro', 'tropeiro', 'desertor'])
-const MAXIMO = 5
 
 export function Preparacao() {
   const { c, fazer } = usarJogo()
@@ -25,7 +24,7 @@ export function Preparacao() {
     () => c.colecao.map((id, n) => ({ n, carta: CARTAS.find((x) => x.id === id)! })).filter((x) => x.carta?.usos.includes('batalha')),
     [c.colecao],
   )
-  const [fora, setFora] = useState<Set<number>>(() => new Set())
+  const [fora, setFora] = useState<Set<number>>(() => new Set(deBatalha.slice(MAXIMO_DE_CARTAS_NA_BATALHA).map((x) => x.n)))
   const acao = {
     tipo: 'iniciarBatalha' as const,
     integrantes: Object.entries(vao).map(([id, fileira]) => ({ id, fileira })),
@@ -94,7 +93,7 @@ export function Preparacao() {
           </div>
         </section>
         <section>
-          <h2>Cartas <small>{acao.cartas.length} no baralho</small></h2>
+          <h2>Cartas <small>{acao.cartas.length} de {MAXIMO_DE_CARTAS_NA_BATALHA}</small></h2>
           <div className="maco">
             {deBatalha.map(({ carta, n }) => (
               <div key={n} className={fora.has(n) ? 'carta-fora' : ''}>

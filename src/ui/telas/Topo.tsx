@@ -5,6 +5,7 @@ import { Botao, Confirmar, Icone } from '../comum'
 import { noite, usarJogo } from './jogo'
 
 export function objetivo(c: Campanha): string {
+  if (c.percurso.length === 0) return 'Investiga a Estância abandonada'
   if (c.local === 'cerro') return 'Enfrenta o que desperta no Cerro do Jarau'
   const perto = REGIOES.find((r) => r.id === c.local)?.ligacoes ?? []
   return perto.includes('cerro') ? 'Sobe ao Cerro do Jarau' : 'Segue o rastro até o Cerro do Jarau'

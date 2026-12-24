@@ -54,7 +54,7 @@ const classes: Classe[] = [
 export const CLASSES = Object.fromEntries(classes.map((c) => [c.id, c])) as Record<ClasseId, Classe>
 
 const personagens: Personagem[] = [
-  { id: 'bento', nome: 'Bento Ferraz', classe: 'lanceiro', custo: 0,
+  { id: 'bento', nome: 'Bento Ferraz', classe: 'lanceiro', custo: 30,
     bio: 'Lanceiro liberto. Largou a tropa quando viu o que andava entre os mortos.',
     falas: [
       '— Na guerra, o morto fica quieto. Foi isso que me ensinaram. Mentira das grandes.',
@@ -64,7 +64,7 @@ const personagens: Personagem[] = [
       vivo: 'Bento pendurou a lança em cima da porta. Toda meia-noite ele ainda acorda para conferir se ela está lá.',
       morto: 'Enterraram Bento virado para o nascente, como ele pediu. A lança ficou cravada na terra.',
       corrompido: 'Dizem que um lanceiro sem sombra guarda a estrada do Jarau, e que ele chora quando ouve o próprio nome.' } },
-  { id: 'cota', nome: 'Dona Cota', classe: 'benzedeira', custo: 0,
+  { id: 'cota', nome: 'Dona Cota', classe: 'benzedeira', custo: 30,
     bio: 'Benze criança, gado e alma penada. Só cobra de quem mente.',
     falas: [
       '— Arruda seca antes da hora quando tem coisa ruim por perto. Olha a minha, já virou pó.',
@@ -74,10 +74,10 @@ const personagens: Personagem[] = [
       vivo: 'Dona Cota voltou para o rancho e plantou arruda nova. Essa não secou.',
       morto: 'No lugar onde Dona Cota caiu nasceu um pé de arruda. O povo faz promessa ali.',
       corrompido: 'As rezas de Dona Cota mudaram de língua. Quem ela benze agora não dorme mais.' } },
-  { id: 'ibere', nome: 'Iberê', classe: 'rastreador', custo: 0,
+  { id: 'ibere', nome: 'Iberê', classe: 'rastreador', custo: 30,
     bio: 'Charrua criado entre dois mundos. Lê o chão como quem lê carta.',
     falas: [
-      '— Tem um rastro que nos segue faz três noites. Cinco cavalos. Só que nós somos quatro.',
+      '— Tem um rastro que nos segue faz três noites. Cinco cavalos. Só que nós não somos cinco.',
       '— O pampa era nosso antes de ser guerra. Ele lembra. Por isso está bravo.',
       '— Achei pegada de Tomás no Cerro do Jarau. Antiga. Ele disse que nunca esteve lá.'],
     epilogos: {
@@ -136,7 +136,6 @@ const personagens: Personagem[] = [
       corrompido: 'As duas tropas contam a mesma história: uma mulher em brasa que atravessa o acampamento sem pressa.' } },
 ]
 export const PERSONAGENS: Record<string, Personagem> = Object.fromEntries(personagens.map((p) => [p.id, p]))
-export const GRUPO_INICIAL = ['bento', 'cota', 'ibere']
 
 export const TRAUMAS: Record<TraumaId, Trauma> = {
   tremor: { id: 'tremor', nome: 'Mão trêmula', descricao: 'Erra mais ataques' },

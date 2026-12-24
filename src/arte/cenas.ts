@@ -42,7 +42,10 @@ export interface OpcoesCena {
   campo?: string[]
 }
 
-const LUGAR: Record<LocalId, string> = {
+export type Lugar = LocalId | 'campo'
+
+const LUGAR: Record<Lugar, string> = {
+  campo: 'lugar-campo',
   estancia: 'lugar-estancia',
   vila: 'lugar-vila',
   acampamentoFarroupilha: 'lugar-farroupilha',
@@ -102,7 +105,7 @@ const fogueira = (tipo: 'menu' | 'criacao' | 'acampamento') => (o: OpcoesCena): 
   }
 }
 
-const lugar = (id: LocalId) => (o: OpcoesCena): Cena => {
+const lugar = (id: Lugar) => (o: OpcoesCena): Cena => {
   const img = LUGAR[id]
   const chuva = o.chuva ?? false
   const ceu = !o.noite ? 'ceu-dia' : chuva ? 'ceu-tempestade' : 'ceu-noite'
@@ -121,7 +124,7 @@ const lugar = (id: LocalId) => (o: OpcoesCena): Cena => {
   }
 }
 
-const batalha = (id: LocalId) => (o: OpcoesCena): Cena => {
+const batalha = (id: Lugar) => (o: OpcoesCena): Cena => {
   const ceu = o.fogo ? 'ceu-fogo' : o.chuva ? 'ceu-tempestade' : o.noite ? 'ceu-noite' : 'ceu-dia'
   const cor: Camada['cor'] = o.fogo ? [2.1, 0.62, 0.42] : o.noite ? undefined : [1.75, 1.1, 0.85]
   return {
@@ -149,12 +152,12 @@ const viagem = (o: OpcoesCena): Cena => ({
   tropa: { depois: 'viagem-chao', x: 1330, y: 872, passo: true, escala: 1, espaco: 235 },
 })
 
-export type NomeCena = 'menu' | 'criacao' | 'acampamento' | 'mapa' | 'viagem' | `lugar:${LocalId}` | `batalha:${LocalId}`
+export type NomeCena = 'menu' | 'criacao' | 'acampamento' | 'mapa' | 'viagem' | `lugar:${Lugar}` | `batalha:${Lugar}`
 
 export const CENAS = new Proxy({} as Record<NomeCena, (o: OpcoesCena) => Cena>, {
   get(_, nome: string) {
-    if (nome.startsWith('lugar:')) return lugar(nome.slice(6) as LocalId)
-    if (nome.startsWith('batalha:')) return batalha(nome.slice(8) as LocalId)
+    if (nome.startsWith('lugar:')) return lugar(nome.slice(6) as Lugar)
+    if (nome.startsWith('batalha:')) return batalha(nome.slice(8) as Lugar)
     if (nome === 'viagem') return viagem
     if (nome === 'mapa')
       return (): Cena => ({

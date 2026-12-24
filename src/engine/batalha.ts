@@ -35,7 +35,8 @@ export interface PedidoDeBatalha {
 }
 
 export function criarBatalha(p: PedidoDeBatalha): Batalha {
-  const inimigos = [...p.encontro.inimigos]
+  // Quem vai em pouca gente encontra no máximo um inimigo a mais que o grupo.
+  const inimigos = p.encontro.inimigos.slice(0, p.grupo.length + 1)
   const soHumanos = inimigos.every((id) => CRIATURAS[id].tipo === 'humano')
   if (soHumanos && p.destino.includes('procurado')) inimigos.push('cacador')
 

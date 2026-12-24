@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CARTAS, CLASSES, CRIATURAS, faixaDeCorrupcao, ITENS, MELHORIAS, PERSONAGENS, RECURSOS, TRAUMAS, vitalidadeTotal } from '../../engine'
+import { CARTAS, CLASSES, CRIATURAS, faixaDeCorrupcao, ITENS, MELHORIAS, PERSONAGENS, precoDeRecrutar, precoDoItem, precoDoRecurso, RECURSOS, TRAUMAS, vitalidadeTotal } from '../../engine'
 import type { Acao, Encaixe, FaixaCorrupcao, Integrante, RecursoId } from '../../engine/tipos'
 import { BarraAtributo, Botao, CartaVisual, Icone, Painel } from '../comum'
 import { ativos, ATRIBUTOS, impedimento, usarJogo } from './jogo'
@@ -94,37 +94,27 @@ function Melhorias() {
 }
 
 function Mate() {
-  const { c, fazer } = usarJogo()
-  const [fala, setFala] = useState<{ quem: string; texto: string } | null>(null)
+  const { c } = usarJogo()
   const grupo = ativos(c)
   const conhecidos = new Set(c.integrantes.map((i) => i.id))
-  const conversar = (i: Integrante) => {
-    const p = PERSONAGENS.find((x) => x.id === i.id)
-    if (fazer({ tipo: 'conversar', personagemId: i.id }) && p) setFala({ quem: i.nome, texto: p.falas[Math.min(i.conversas, p.falas.length - 1)] ?? '' })
-  }
   return (
     <>
       <div className="linha-acao">
         <p>Uma cuia passa de mão em mão e devolve a coragem.</p>
         <Fazer principal acao={{ tipo: 'tomarMate' }}>Tomar mate</Fazer>
       </div>
-      {fala && <blockquote className="dita"><strong>{fala.quem}</strong>{fala.texto}</blockquote>}
       <h3>Em volta do fogo</h3>
       <ul className="fichas">
-        {grupo.map((i) => {
-          const temFala = PERSONAGENS.some((x) => x.id === i.id)
-          const motivo = temFala ? impedimento(c, { tipo: 'conversar', personagemId: i.id }) : null
-          return (
-            <Ficha key={i.id} i={i}>
-              {temFala && (
-                <span className="fazer">
-                  <Botao disabled={!!motivo} onClick={() => conversar(i)}>Conversar</Botao>
-                  <small>Confiança {Math.round(i.confianca)}{motivo && `. ${motivo}`}</small>
-                </span>
-              )}
-            </Ficha>
-          )
-        })}
+        {grupo.map((i) => (
+          <Ficha key={i.id} i={i}>
+            {!i.protagonista && (
+              <>
+                <p className="confianca">Confiança {Math.round(i.confianca)}</p>
+                <Fazer acao={{ tipo: 'conversar', personagemId: i.id }}>Conversar</Fazer>
+              </>
+            )}
+          </Ficha>
+        ))}
       </ul>
       <h3>Gente que aceitaria vir</h3>
       <ul className="lista">
@@ -132,7 +122,7 @@ function Mate() {
           <li key={p.id}>
             <Retrato classe={p.classe} />
             <span><strong>{p.nome}, {CLASSES.find((k) => k.id === p.classe)?.nome}</strong>{p.bio}</span>
-            <Fazer acao={{ tipo: 'recrutar', personagemId: p.id }}>{p.custo > 0 ? `${p.custo} moedas` : 'Chamar'}</Fazer>
+            <Fazer acao={{ tipo: 'recrutar', personagemId: p.id }}>{precoDeRecrutar(c, p.id)} moedas</Fazer>
           </li>
         ))}
       </ul>
@@ -181,6 +171,7 @@ function Equipar({ encaixes }: { encaixes: Encaixe[] }) {
 }
 
 function Comercio({ encaixes, recursos }: { encaixes: Encaixe[]; recursos?: boolean }) {
+  const { c } = usarJogo()
   return (
     <section>
       <h3>Comprar</h3>
@@ -189,14 +180,14 @@ function Comercio({ encaixes, recursos }: { encaixes: Encaixe[]; recursos?: bool
           <li key={r}>
             <Icone nome={r === 'municao' ? 'chumbo' : RECURSOS[r].icone} tamanho={5} />
             <span><strong>{RECURSOS[r].nome}</strong>Mais {RECURSOS[r].lote}</span>
-            <Fazer acao={{ tipo: 'comprarRecurso', recurso: r as Exclude<RecursoId, 'moedas'> }}>{RECURSOS[r].preco} moedas</Fazer>
+            <Fazer acao={{ tipo: 'comprarRecurso', recurso: r as Exclude<RecursoId, 'moedas'> }}>{precoDoRecurso(c, r)} moedas</Fazer>
           </li>
         ))}
         {ITENS.filter((x) => encaixes.includes(x.encaixe)).map((x) => (
           <li key={x.id}>
             <Icone nome={x.icone} tamanho={5} />
             <span><strong>{x.nome}</strong>{x.descricao}</span>
-            <Fazer acao={{ tipo: 'comprarItem', itemId: x.id }}>{x.preco} moedas</Fazer>
+            <Fazer acao={{ tipo: 'comprarItem', itemId: x.id }}>{precoDoItem(c, x.id)} moedas</Fazer>
           </li>
         ))}
       </ul>

@@ -28,27 +28,36 @@ function ajustarEscala() {
 }
 ajustarEscala()
 
+const campoDe = (c: Campanha) => Object.entries(c.melhorias).filter(([, v]) => v > 0).map(([k]) => k)
+
 function cenaDe(c: Campanha | null, viajando: boolean): [NomeCena, OpcoesCena] {
   if (!c) return ['menu', {}]
   const n = noite(c.hora)
   const cavaleiros = ativos(c).length
+  // eventos do caminho acontecem em campo aberto; a missão, no próprio lugar
+  const missao = c.fila.length === 0 && c.percurso.length > 0
+  const onde = missao ? c.local : 'campo'
+  const noFogo = c.evento?.id === 'fogueiraDeTomas' || (c.fase === 'consequencia' && !c.evento && c.percurso.length > 0 && !c.encontro && c.fila.length === 0)
   if (viajando) return ['viagem', { noite: n, cavaleiros, quinto: c.quintoCavaleiro }]
   switch (c.fase) {
     case 'acampamento':
-      return ['acampamento', { noite: n, cavaleiros, quinto: c.quintoCavaleiro, campo: Object.entries(c.melhorias).filter(([, v]) => v > 0).map(([k]) => k) }]
+      return ['acampamento', { noite: n, cavaleiros, quinto: c.quintoCavaleiro, campo: campoDe(c) }]
+    case 'evento':
+    case 'consequencia':
+    case 'recompensa':
+      if (noFogo) return ['acampamento', { noite: n, cavaleiros, campo: campoDe(c) }]
+      return [`lugar:${onde}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), quinto: c.quintoCavaleiro }]
     case 'mapa':
       return ['mapa', {}]
     case 'preparacao':
     case 'batalha':
-      return [`batalha:${c.local}`, {
+      return [`batalha:${onde}`, {
         noite: n,
         chuva: chove(c),
         fogo: c.batalha?.combatentes.some((x) => x.criatura && FOGO.has(x.criatura)) ?? false,
       }]
     case 'final':
       return ['menu', { noite: true }]
-    default:
-      return [`lugar:${c.local}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), quinto: c.quintoCavaleiro }]
   }
 }
 
@@ -163,6 +172,11 @@ export function App() {
 function Tela({ fase }: { fase: Campanha['fase'] }) {
   switch (fase) {
     case 'acampamento': return <Acampamento />
+    case 'evento':
+    case 'consequencia':
+    case 'recompensa':
+      if (noFogo) return ['acampamento', { noite: n, cavaleiros, campo: campoDe(c) }]
+      return [`lugar:${onde}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), quinto: c.quintoCavaleiro }]
     case 'mapa': return <Mapa />
     case 'evento': return <EventoTela />
     case 'consequencia': return <ConsequenciaTela />

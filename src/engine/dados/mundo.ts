@@ -75,8 +75,3 @@ export const FINAIS: Record<FinalId, Final> = {
   fogueiraApagada: { id: 'fogueiraApagada', nome: 'A Fogueira Apagada', derrota: true,
     texto: 'Não sobrou ninguém para botar lenha. A brasa dura até de madrugada, depois o pampa fica escuro de vez. Em algum lugar, uma nova Ronda ouve um uivo e se levanta.' },
 }
-
-export const FALA_DE_ABERTURA = {
-  quem: 'Tomás',
-  texto: '— Puxa um banco, vivente. A noite é comprida... E hoje tem coisa andando pelo campo que já devia estar enterrada.',
-}

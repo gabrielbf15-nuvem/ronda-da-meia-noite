@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { REGIOES } from '../../engine'
+import { destinosPossiveis, REGIOES } from '../../engine'
 import type { LocalId, Regiao } from '../../engine/tipos'
 import { Botao, Icone } from '../comum'
 import { impedimento, noite, usarJogo } from './jogo'
@@ -39,25 +39,27 @@ const PERIGO = ['', 'Perigo baixo', 'Perigo moderado', 'Perigo alto', 'Perigo mu
 export function Mapa() {
   const { c, fazer } = usarJogo()
   const aqui = REGIOES.find((r) => r.id === c.local)!
-  const [alvo, setAlvo] = useState<LocalId | null>(aqui.ligacoes[0] ?? null)
+  const abertos = destinosPossiveis(c)
+  const inicio = c.percurso.length === 0
+  const [alvo, setAlvo] = useState<LocalId | null>(abertos[0] ?? null)
   const r = REGIOES.find((x) => x.id === alvo) as Regiao | undefined
   const passado = new Set(c.percurso)
-  const peca = no(c.local)
+  const peca = inicio ? { x: no('estancia').x - 70, y: no('estancia').y + 150 } : no(c.local)
   const motivo = r && impedimento(c, { tipo: 'viajar', regiaoId: r.id })
-  const chegada = r ? (c.hora + r.horasDeViagem) % 24 : 0
+  const chegada = r ? (c.hora + Math.max(2, r.horasDeViagem - c.melhorias.curral)) % 24 : 0
   return (
     <main className="tela mapa">
       <div className="mapa-folha">
         <svg viewBox="0 0 1920 1080" aria-hidden="true">
           {REGIOES.flatMap((a) => a.ligacoes.map((b) => {
-            const andou = c.percurso.some((x, i) => x === a.id && (c.percurso[i + 1] ?? (c.percurso.at(-1) === x ? c.local : null)) === b)
-            const livre = a.id === c.local
+            const andou = c.percurso.some((x, i) => x === a.id && c.percurso[i + 1] === b)
+            const livre = !inicio && a.id === c.local
             return <path key={a.id + b} d={caminho(a.id, b)} className={`trilha ${andou ? 'trilha-feita' : livre ? 'trilha-livre' : ''}`} />
           }))}
         </svg>
         {REGIOES.map((p) => {
           const { x, y } = no(p.id)
-          const perto = aqui.ligacoes.includes(p.id), eu = p.id === c.local
+          const perto = abertos.includes(p.id), eu = !inicio && p.id === c.local
           const [nx, ny] = PONTOS[p.id].nome
           return (
             <button
