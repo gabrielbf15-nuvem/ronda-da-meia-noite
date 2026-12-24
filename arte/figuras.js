@@ -48,7 +48,8 @@ const G={
 const olho=(c,x,y,s,col)=>{glow(c,x,y,s*6,col,.7);c.fillStyle='#ffe9b0';c.beginPath();c.ellipse(x,y,s,s*.6,.15,0,7);c.fill()};
 const D={transformado:c=>olho(c,60,-184,3,'255,40,30'),lobisomem:c=>olho(c,60,-184,3,'255,150,30'),boitata:c=>{olho(c,82,-198,4.5,'255,230,120');[[-84,-40],[-36,-24],[6,-46],[14,-96],[-12,-134],[10,-182]].forEach(([x,y])=>glow(c,x,y,46,'255,120,30',.4))},'corpo-seco':c=>olho(c,8,-172,1.8,'200,230,120'),bruxa:c=>{olho(c,11,-169,1.7,'170,255,120');glow(c,56,-150,38,'150,240,90',.8)},'cavaleiro-sem-rosto':c=>glow(c,2,-205,20,'120,150,255',.18),esquecidos:c=>olho(c,7,-164,1.8,'120,210,255'),'general-morto':c=>olho(c,7,-166,2.1,'255,70,40'),salamanca:c=>{olho(c,9,-176,1.7,'255,210,90');glow(c,58,-166,44,'255,190,70',.9)},'homem-do-lampiao':c=>glow(c,62,-118,80,'255,170,70',.9)};
 const FRIA={amb:'#5a5560'};
-for(const k in G)CAMADAS['criatura-'+k]=figura(G[k],k=='cavaleiro-sem-rosto'?3.0:3.2,{...(k=='boitata'?{}:FRIA),depois:D[k]});
+// o lobisomem e pintado a parte: ver arte/LEIA-ME.md
+for(const k in G)if(k!='lobisomem')CAMADAS['criatura-'+k]=figura(G[k],k=='cavaleiro-sem-rosto'?3.0:3.2,{...(k=='boitata'?{}:FRIA),depois:D[k]});
 CAMADAS['criatura-mula-sem-cabeca']=figura(c=>horse(c,{pose:'rear',mule:true,col:'#3b2420',far:'#231412'}),3.6,{amb:'#54302c'});
 
 // ---------- cavaleiros da viagem: 8 quadros de passo, lado a lado ----------

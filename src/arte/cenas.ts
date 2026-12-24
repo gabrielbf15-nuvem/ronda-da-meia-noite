@@ -1,3 +1,4 @@
+import ARTE from 'virtual:arte'
 import type { LocalId } from '../engine/tipos'
 
 export interface Camada {
@@ -11,6 +12,8 @@ export interface Camada {
   corre?: number
   /** Desloca a camada, em pontos do desenho. */
   dx?: number
+  /** Pintura inteira, com céu e chão: altura do horizonte (0 a 1, de baixo para cima), para dar profundidade. */
+  horizonte?: number
   /** Oscila como luz de fogueira. */
   treme?: boolean
 }
@@ -21,7 +24,7 @@ export interface Cena {
   nevoas?: (Depois & { y: number; h: number; prof: number; cor: string; forca: number })[]
   olhos?: (Depois & { x: number; y: number; s: number; fase: number })[]
   pontos?: (Depois & { tipo: 'faiscas' | 'vagalumes' | 'brasas'; n: number; x: number; y: number; w: number; h: number })[]
-  tropa?: Depois & { x: number; y: number; passo: boolean; escala?: number; espaco?: number }
+  tropa?: Depois & { x: number; y: number; passo: boolean; escala?: number; espaco?: number; cor?: [number, number, number] }
   /** Quinta silhueta ao fundo. Nenhum texto do jogo fala dela. */
   quinto?: Depois & { x: number; y: number; escala: number }
   luta?: Depois & { prof: number }
@@ -60,11 +63,17 @@ const LUGAR: Record<Lugar, string> = {
 }
 
 /** Olhos no escuro da cena da fogueira, em pontos do desenho. */
-export const OLHOS_FOGUEIRA = [
-  { x: 365, y: 742, s: 5, fase: 0 },
-  { x: 690, y: 764, s: 3.8, fase: 0.4 },
-  { x: 1010, y: 752, s: 3.4, fase: 0.7 },
-]
+export const OLHOS_FOGUEIRA = ARTE.includes('pintura-acampamento')
+  ? [
+      { x: 70, y: 470, s: 4, fase: 0 },
+      { x: 905, y: 452, s: 3.4, fase: 0.4 },
+      { x: 1865, y: 600, s: 4.6, fase: 0.7 },
+    ]
+  : [
+      { x: 365, y: 742, s: 5, fase: 0 },
+      { x: 690, y: 764, s: 3.8, fase: 0.4 },
+      { x: 1010, y: 752, s: 3.4, fase: 0.7 },
+    ]
 
 const fogueira = (tipo: 'menu' | 'criacao' | 'acampamento') => (o: OpcoesCena): Cena => {
   const noite = o.noite ?? true
@@ -104,6 +113,61 @@ const fogueira = (tipo: 'menu' | 'criacao' | 'acampamento') => (o: OpcoesCena): 
       ...(noite ? [{ depois: 'capim-frente', tipo: 'vagalumes' as const, n: 38, x: 960, y: 830, w: 1850, h: 330 }] : []),
     ],
     quinto: o.quinto && tipo === 'acampamento' ? { depois: fundo, x: 1130, y: 792, escala: 0.42 } : undefined,
+  }
+}
+
+/** Uma `pintura-<lugar>.webp` em public/arte, já com céu e chão, toma o lugar das camadas desenhadas. */
+const pintada = (id: string) => ARTE.includes(`pintura-${id}`)
+const DIA: Camada['cor'] = [1.7, 1.28, 1.02]
+const pintura = (id: string, noite: boolean, chuva = false): Camada => ({
+  img: `pintura-${id}`,
+  prof: 13,
+  horizonte: 0.62,
+  cor: chuva ? [0.72, 0.8, 0.9] : noite ? undefined : DIA,
+})
+
+const lugarPintado = (id: Lugar) => (o: OpcoesCena): Cena => {
+  const chuva = o.chuva ?? false
+  const img = `pintura-${id}`
+  return {
+    camadas: [pintura(id, !!o.noite, chuva)],
+    nevoas: [
+      { depois: img, y: 560, h: 200, prof: 12, cor: o.noite ? '#8fa3b6' : '#d9b48a', forca: 0.22 },
+      { depois: img, y: 1000, h: 260, prof: 8.6, cor: o.noite ? '#4a5866' : '#a07a58', forca: 0.2 },
+    ],
+    tropa: { depois: img, x: 850, y: 745, passo: false, escala: 0.72, espaco: 150, cor: o.noite ? [0.62, 0.66, 0.74] : [0.95, 0.85, 0.78] },
+    olhos: o.noite ? [{ depois: img, x: 1190, y: 500, s: 3.2, fase: 0.2 }, { depois: img, x: 1850, y: 560, s: 3.6, fase: 0.6 }] : [],
+    pontos: o.noite && !chuva ? [{ depois: img, tipo: 'vagalumes', n: 16, x: 1200, y: 760, w: 1300, h: 240 }] : [],
+    chuva,
+    raios: chuva,
+  }
+}
+
+const batalhaPintada = (id: Lugar) => (o: OpcoesCena): Cena => {
+  const img = `pintura-${id}`
+  const chuva = !!o.chuva && !o.fogo
+  return {
+    camadas: [{ ...pintura(id, !!o.noite, chuva), ...(o.fogo ? { cor: [1.9, 0.95, 0.7] as Camada['cor'] } : {}) }],
+    nevoas: [{ depois: img, y: 560, h: 200, prof: 12, cor: o.fogo ? '#ff8a40' : '#8fa3b6', forca: 0.24 }],
+    luta: { depois: img, prof: 10 },
+    pontos: [{ depois: img, tipo: o.fogo ? 'brasas' : 'vagalumes', n: o.fogo ? 60 : 14, x: 960, y: 560, w: 1900, h: o.fogo ? 800 : 420 }],
+    chuva,
+    raios: chuva,
+  }
+}
+
+const fogueiraPintada = (o: OpcoesCena): Cena => {
+  const noite = o.noite ?? true
+  const img = 'pintura-acampamento'
+  return {
+    camadas: [pintura('acampamento', noite)],
+    fogos: [{ depois: img, x: 966, y: 812, w: 150, h: 230, prof: 13 }],
+    nevoas: [{ depois: img, y: 470, h: 190, prof: 12.6, cor: noite ? '#8fa3b6' : '#d9b48a', forca: 0.24 }],
+    olhos: noite ? OLHOS_FOGUEIRA.map((e) => ({ ...e, depois: img })) : [],
+    pontos: [
+      { depois: img, tipo: 'faiscas', n: 40, x: 966, y: 640, w: 240, h: 520 },
+      ...(noite ? [{ depois: img, tipo: 'vagalumes' as const, n: 30, x: 960, y: 830, w: 1850, h: 330 }] : []),
+    ],
   }
 }
 
@@ -158,8 +222,9 @@ export type NomeCena = 'menu' | 'criacao' | 'acampamento' | 'mapa' | 'viagem' | 
 
 export const CENAS = new Proxy({} as Record<NomeCena, (o: OpcoesCena) => Cena>, {
   get(_, nome: string) {
-    if (nome.startsWith('lugar:')) return lugar(nome.slice(6) as Lugar)
-    if (nome.startsWith('batalha:')) return batalha(nome.slice(8) as Lugar)
+    const id = nome.split(':')[1] as Lugar
+    if (nome.startsWith('lugar:')) return pintada(id) ? lugarPintado(id) : lugar(id)
+    if (nome.startsWith('batalha:')) return pintada(id) ? batalhaPintada(id) : batalha(id)
     if (nome === 'viagem') return viagem
     if (nome === 'mapa')
       return (): Cena => ({
@@ -167,6 +232,7 @@ export const CENAS = new Proxy({} as Record<NomeCena, (o: OpcoesCena) => Cena>, 
         camadas: [{ img: 'mapa', prof: 10 }],
         fogos: [{ depois: 'mapa', x: 90, y: 208, w: 46, h: 96, prof: 10, brilho: 13 }],
       })
+    if (nome !== 'criacao' && pintada('acampamento')) return fogueiraPintada
     return fogueira(nome === 'criacao' || nome === 'acampamento' ? nome : 'menu')
   },
 })

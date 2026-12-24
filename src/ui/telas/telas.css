@@ -92,7 +92,8 @@ ul, ol { list-style: none; }
 .bolso .icone { color: var(--dourado); }
 .colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
 .colunas p { margin-bottom: 1.8rem; text-wrap: pretty; }
-.retrato-pintado { object-fit: cover; object-position: 50% 14%; }
+.retrato-pintado img { width: 160%; left: -30%; top: -24%; }
+.retrato-pintado.falante img { width: 100%; left: 0; top: 0; }
 .retrato-pintado.falante { height: auto; aspect-ratio: 5 / 7; }
 .laco, .rixa { display: block; margin: .4rem 0 0; font-size: var(--t-pequeno); font-style: normal; font-weight: 700; }
 .laco { color: #b9d987; }
@@ -327,3 +328,9 @@ ul, ol { list-style: none; }
 /* no final, só o texto rola: o título e o botão ficam sempre à vista, e o texto some aos poucos quando tem mais embaixo */
 .final .folha { overflow: hidden; }
 .folha-rolo { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 2.4rem; padding-bottom: 2.4rem; mask-image: linear-gradient(#000 calc(100% - 3.6rem), transparent); }
+
+/* as pinturas têm muito detalhe: o texto solto ganha uma sombra larga por trás */
+.menu::before, .evento::before, .acampamento::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.menu::before { background: linear-gradient(90deg, rgba(6, 8, 14, .82), rgba(6, 8, 14, .5) 26%, transparent 48%); }
+.evento::before { background: radial-gradient(90rem 42rem at 0 0, rgba(6, 8, 14, .8), transparent), linear-gradient(0deg, rgba(6, 8, 14, .8), transparent 38%); }
+.acampamento::before { background: radial-gradient(70rem 26rem at 0 0, rgba(6, 8, 14, .8), transparent); }

@@ -28,7 +28,7 @@ export function Retrato({ classe, id, de, className = '' }: { classe: ClasseId; 
     ref.current.replaceChildren(desenharRetrato(classe as ClasseInicial, JSON.parse(chave), 320))
   }, [chave, classe])
   const pintado = retratoPintado(id)
-  if (pintado) return <img className={`retrato retrato-pintado ${className}`} src={pintado} alt="" />
+  if (pintado) return <span className={`retrato retrato-pintado ${className}`} aria-hidden="true"><img src={pintado} alt="" /></span>
   if (chave) return <span ref={ref} className={`retrato ${className}`} aria-hidden="true" />
   const f = (FIGURAS as Record<string, Medida>)[`classe-${classe}`]!
   const [x, y] = ROSTO[classe], lado = JANELA * f.escala

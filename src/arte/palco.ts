@@ -47,13 +47,15 @@ export function materialFigura(mapa: THREE.Texture | null): THREE.ShaderMaterial
       op: { value: 1 },
       quadro: { value: new THREE.Vector4(0, 0, 1, 1) },
       vento: { value: new THREE.Vector3(0, 0, 1) },
+      relevo: { value: new THREE.Vector3(0, 0, 0) },
       t: { value: 0 },
     },
     vertexShader: VERT,
     fragmentShader: /* glsl */ `
-uniform sampler2D mapa;uniform vec3 cor;uniform vec4 clarao;uniform float op,t;uniform vec4 quadro;uniform vec3 vento;varying vec2 vUv;
+uniform sampler2D mapa;uniform vec3 cor;uniform vec4 clarao;uniform float op,t;uniform vec4 quadro;uniform vec3 vento,relevo;varying vec2 vUv;
 void main(){vec2 u=vUv;if(vento.x>0.){float h=clamp((u.y-vento.y)/vento.z,0.,1.);
 u.x+=vento.x*h*h*(sin(t*1.25+u.x*17.)*.6+sin(t*2.6+u.x*43.)*.3+.5);}
+if(relevo.z>0.)u+=relevo.xy*(1.-smoothstep(0.,relevo.z,u.y));
 vec4 c=texture2D(mapa,quadro.xy+u*quadro.zw);c.rgb*=cor;c.rgb=mix(c.rgb,clarao.rgb*c.a,clarao.a);gl_FragColor=c*op;}`,
   })
 }
@@ -317,12 +319,12 @@ export class Palco {
             por1(quadro(m, o.x + lado * o.s * 1.5, o.y, o.s * 5, o.s * 3.4, c.prof))
           }
       if (conf.tropa?.depois === c.img) {
-        const { x, y, passo, escala = 1, espaco = 215 } = conf.tropa
+        const { x, y, passo, escala = 1, espaco = 215, cor } = conf.tropa
         const quem = ['tropa-lanca', 'tropa-lampiao', 'tropa-verde', 'tropa-lanca', 'tropa-verde']
         const n = Math.min(5, Math.max(1, op.cavaleiros ?? 3))
         if (op.quinto) por1(this.cavaleiro('tropa-verde', x - n * espaco * 0.86 - 60, y - 16, escala * 0.72, c.prof, passo, 0.6, true))
         for (let k = n - 1; k >= 0; k--)
-          por1(this.cavaleiro(k === 0 && this.texturas.has('tropa-eu') ? 'tropa-eu' : quem[k]!, x - k * espaco, y + (k % 2) * 10, escala * (k % 2 ? 1.03 : 1), c.prof, passo, k * 0.37))
+          por1(this.cavaleiro(k === 0 && this.texturas.has('tropa-eu') ? 'tropa-eu' : quem[k]!, x - k * espaco, y + (k % 2) * 10, escala * (k % 2 ? 1.03 : 1), c.prof, passo, k * 0.37, false, cor))
       }
       if (conf.quinto?.depois === c.img)
         por1(this.cavaleiro('tropa-verde', conf.quinto.x, conf.quinto.y, conf.quinto.escala, c.prof, false, 0, true))
@@ -349,8 +351,9 @@ export class Palco {
     this.aoTrocar?.(false)
   }
 
-  private cavaleiro(img: string, x: number, y: number, s: number, prof: number, passo: boolean, fase: number, silhueta = false) {
+  private cavaleiro(img: string, x: number, y: number, s: number, prof: number, passo: boolean, fase: number, silhueta = false, cor?: [number, number, number]) {
     const m = materialFigura(null)
+    if (cor) m.uniforms.cor!.value.setRGB(...cor)
     m.uniforms.op!.value = 0
     void this.textura(img).then((t) => {
       m.uniforms.mapa!.value = t
@@ -381,8 +384,14 @@ export class Palco {
     const m = materialFigura(t)
     if (c.cor) m.uniforms.cor!.value.setRGB(...c.cor)
     if (c.vento) m.uniforms.vento!.value.set(...c.vento)
-    const folga = c.prof < FOCO ? 1.03 : 1.005
+    const folga = c.horizonte ? 1.04 : c.prof < FOCO ? 1.03 : 1.005
     if (c.vento) this.animados.push((x) => (m.uniforms.t!.value = this.reduzir ? 0 : x))
+    if (c.horizonte)
+      this.animados.push(() => {
+        // a pintura é uma imagem só: o chão perto da câmera anda mais do que o céu
+        const p = this.camera.position
+        m.uniforms.relevo!.value.set(p.x * 0.09, p.y * 0.09, c.horizonte)
+      })
     if (c.corre) this.animados.push((x) => (m.uniforms.quadro!.value.x = x * c.corre!))
     if (c.treme) this.animados.push((x) => {
       const k = 1 + (this.reduzir ? 0 : (Math.sin(x * 9) + Math.sin(x * 15.7)) * 0.03)

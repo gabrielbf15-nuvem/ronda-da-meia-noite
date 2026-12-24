@@ -1,3 +1,4 @@
+import ARTE from 'virtual:arte'
 import { useState } from 'react'
 import { CARTAS, CLASSES, CRIATURAS, faixaDeCorrupcao, falasDaFogueira, ITENS, MELHORIAS, NIVEIS, NOTA_HISTORICA, PERSONAGENS, precoDeRecrutar, precoDoItem, precoDoRecurso, RECURSOS, TRAUMAS, vitalidadeTotal } from '../../engine'
 import type { Acao, Encaixe, FaixaCorrupcao, Integrante, RecursoId } from '../../engine/tipos'
@@ -7,6 +8,11 @@ import { Retrato } from './Retrato'
 import { objetivo, Topo } from './Topo'
 
 type Lugar = 'fogueira' | 'mate' | 'cavalos' | 'barraca' | 'diario' | 'altar' | 'cartas' | 'ronda'
+const PINTADO = ARTE.includes('pintura-acampamento')
+/** Onde cada lugar fica na pintura do acampamento. */
+const NA_PINTURA: Record<string, [number, number]> = {
+  barraca: [390, 690], cartas: [1180, 850], altar: [745, 560], mate: [1130, 700], fogueira: [966, 880], cavalos: [1740, 560],
+}
 const LUGARES: { id: Lugar; nome: string; icone: string; x: number; y: number }[] = [
   { id: 'barraca', nome: 'Barraca', icone: 'camping-tent', x: 250, y: 690 },
   { id: 'cartas', nome: 'Mesa de cartas', icone: 'card-draw', x: 590, y: 935 },
@@ -15,6 +21,11 @@ const LUGARES: { id: Lugar; nome: string; icone: string; x: number; y: number }[
   { id: 'fogueira', nome: 'Fogueira', icone: 'campfire', x: 1240, y: 935 },
   { id: 'cavalos', nome: 'Cavalos', icone: 'horse-head', x: 1730, y: 600 },
 ]
+
+const noPonto = (l: (typeof LUGARES)[number]) => {
+  const [x, y] = (PINTADO && NA_PINTURA[l.id]) || [l.x, l.y]
+  return { left: `${x / 19.2}%`, top: `${y / 10.8}%` }
+}
 
 const CORRUPCAO: Record<FaixaCorrupcao, string> = {
   normal: '',
@@ -321,7 +332,7 @@ export function Acampamento() {
       </section>
       <nav className="cobre lugares" aria-label="Lugares do acampamento">
         {LUGARES.map((l) => (
-          <button type="button" key={l.id} className="lugar" style={{ left: `${l.x / 19.2}%`, top: `${l.y / 10.8}%` }} onClick={() => setAberto(l.id)}>
+          <button type="button" key={l.id} className="lugar" style={noPonto(l)} onClick={() => setAberto(l.id)}>
             <Icone nome={l.icone} tamanho={3.6} />{l.nome}
           </button>
         ))}
