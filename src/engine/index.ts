@@ -23,6 +23,7 @@ export const ESTRATEGIAS: { id: EstrategiaId; nome: string; descricao: string }[
   { id: 'equilibrio', nome: 'Equilíbrio', descricao: 'Sem bônus e sem risco extra' },
   { id: 'furia', nome: 'Fúria', descricao: 'Causa 18% mais dano e recebe 15% mais' },
 ]
+export { BICHOS } from './dados/bichos'
 export { DUPLAS } from './dados/duplas'
 export { NIVEIS } from './dados/niveis'
 export { RECURSOS } from './dados/mundo'

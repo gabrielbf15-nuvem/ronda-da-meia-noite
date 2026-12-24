@@ -33,6 +33,8 @@ export function valeCondicao(c: Campanha, se: Condicao): boolean {
     case 'corrupcao': return ativosDe(c).some((i) => i.atributos.corrupcao >= se.minimo)
     case 'morto': return c.integrantes.some((i) => i.estado === 'morto')
     case 'desconhecido': return !c.integrantes.some((i) => i.id === se.personagem)
+    case 'presente': return ativosDe(c).some((i) => i.id === se.personagem)
+    case 'bicho': return c.bichos.some((x) => x.id === se.bicho)
   }
 }
 
@@ -64,7 +66,7 @@ export function passarHoras(c: Campanha, horas: number) {
     if (c.hora === 24) {
       c.hora = 0
       c.dia += 1
-      subirAmeaca(c, 3)
+      subirAmeaca(c, 2)
     }
     if (!eNoite(c.hora, c.nivel)) continue
     for (const i of ativosDe(c)) {
@@ -72,7 +74,7 @@ export function passarHoras(c: Campanha, horas: number) {
       // Cabeça fraca é porta aberta para o que anda de noite.
       if (i.atributos.sanidade < 45) mudarAtributo(i, 'corrupcao', 0.6)
       // O que já entrou chama mais. Rezar no altar segura.
-      if (i.atributos.corrupcao >= 20) mudarAtributo(i, 'corrupcao', i.atributos.corrupcao >= 60 ? 3 : 1.5)
+      if (i.atributos.corrupcao >= 20) mudarAtributo(i, 'corrupcao', i.atributos.corrupcao >= 60 ? 1.6 : 0.8)
     }
   }
 }
@@ -117,6 +119,19 @@ export function aplicar(c: Campanha, e: Efeito, mudancas: Mudancas, escolhido?: 
       if (alvos.length) dizer(e.valor > 0 ? 'A Ronda confia mais em ti' : 'A Ronda confia menos em ti', e.valor > 0)
       return
     }
+    case 'confiancaDe': {
+      const i = ativosDe(c).find((x) => x.id === e.personagem)
+      if (!i) return
+      mudarConfianca(c, i, e.valor)
+      dizer(`${i.nome} confia ${e.valor > 0 ? 'mais' : 'menos'} em ti`, e.valor > 0)
+      return
+    }
+    case 'bicho':
+      if (c.bichos.some((x) => x.id === e.bicho)) return
+      c.bichos.push({ id: e.bicho, nome: e.nome })
+      dizer(`${e.nome} agora anda com a Ronda`, true)
+      anotar(c, `${e.nome}, o cachorro, entrou na Ronda.`)
+      return
     case 'marca':
       if (!c.marcas.includes(e.marca)) c.marcas.push(e.marca)
       return

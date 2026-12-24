@@ -41,11 +41,11 @@ export function agendarAcerto(c: Campanha) {
   if (c.rixas.some((r) => r.grave) && !c.agendados.some((x) => x.evento === 'umDosDois')) c.agendados.push({ evento: 'umDosDois', viagens: 1 })
 }
 
-export const quemDiscorda = (c: Campanha, t: Temperamento) =>
-  companheirosDe(c).filter((i) => PERSONAGENS[i.id]?.temperamento === t)
+export const quemDiscorda = (c: Campanha, t?: Temperamento) =>
+  (t ? companheirosDe(c).filter((i) => PERSONAGENS[i.id]?.temperamento === t) : [])
 
 /** Uma escolha pode pôr quem discorda contra quem concorda. Se os dois já estavam em rixa, ela pode ficar grave. */
-export function discutirEscolha(c: Campanha, t: Temperamento, escolha: string, mudancas: Mudancas) {
+export function discutirEscolha(c: Campanha, t: Temperamento | undefined, escolha: string, mudancas: Mudancas) {
   const contra = quemDiscorda(c, t)
   const aFavor = companheirosDe(c).filter((i) => !contra.includes(i))
   if (contra.length === 0 || aFavor.length === 0) return

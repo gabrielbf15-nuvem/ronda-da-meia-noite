@@ -1,59 +1,12 @@
-import type {
-  AlvoEfeito, AtributoId, CategoriaCarta, ClasseId, Condicao, Desfecho, Efeito, Escolha, Evento,
-  FaccaoId, Raridade, RecursoId, Temperamento,
-} from '../tipos'
+import type { Evento } from '../tipos'
+import {
+  rec, rep, atr, conf, carta, marca, batalha, agendar, tempo, pista, item, recrutar, trauma, ameaca, d, op, dizendo, tomas, desconhecido,
+} from './atalhos'
+import { EVENTOS_DOS_BICHOS } from './bichos'
+import { HISTORIAS } from './historias'
 import { EVENTOS_DOS_LANCEIROS } from './lanceiros'
-
-// Atalhos para os textos ficarem legíveis.
-const rec = (recurso: RecursoId, valor: number): Efeito => ({ tipo: 'recurso', recurso, valor })
-const rep = (faccao: FaccaoId, valor: number): Efeito => ({ tipo: 'reputacao', faccao, valor })
-const atr = (alvo: AlvoEfeito, atributo: AtributoId, valor: number): Efeito => ({ tipo: 'atributo', alvo, atributo, valor })
-const conf = (valor: number, alvo: AlvoEfeito = 'todos'): Efeito => ({ tipo: 'confianca', alvo, valor })
-const carta = (id: string): Efeito => ({ tipo: 'carta', carta: id })
-const marca = (id: string): Efeito => ({ tipo: 'marca', marca: id })
-const batalha = (encontro: string): Efeito => ({ tipo: 'batalha', encontro })
-const agendar = (evento: string, viagens: number): Efeito => ({ tipo: 'agendar', evento, viagens })
-const tempo = (horas: number): Efeito => ({ tipo: 'tempo', horas })
-const pista = (sobre: 'tomas' | 'general', valor = 1): Efeito => ({ tipo: 'pista', sobre, valor })
-const item = (id: string): Efeito => ({ tipo: 'item', item: id })
-const recrutar = (personagem: string): Efeito => ({ tipo: 'recrutar', personagem })
-const trauma: Efeito = { tipo: 'trauma', alvo: 'aleatorio' }
-const ameaca = (valor: number): Efeito => ({ tipo: 'ameaca', valor })
-
-const d = (peso: number, texto: string, efeitos: Efeito[], extra: { com?: [ClasseId, number]; se?: Condicao } = {}): Desfecho => ({
-  peso, texto, efeitos,
-  ...(extra.com ? { bonusClasse: { classe: extra.com[0], peso: extra.com[1] } } : {}),
-  ...(extra.se ? { se: extra.se } : {}),
-})
-/** Quem costuma torcer o nariz para cada tipo de escolha. As exceções estão em DISCORDA. */
-const DISCORDA_POR_CATEGORIA: Record<CategoriaCarta, Temperamento> = {
-  narrativa: 'pratico', combate: 'compassivo', estrategia: 'valente', sobrevivencia: 'valente',
-  recrutamento: 'pratico', sobrenatural: 'devoto', destino: 'compassivo', equipamento: 'devoto',
-}
-const DISCORDA: Record<string, Temperamento> = {
-  // Quem quer agir não gosta de rezar nem de esperar.
-  acenderVela: 'valente', fecharCovas: 'valente', benzerCaixao: 'pratico', tirarChapeu: 'valente', fecharOlhos: 'valente',
-  // Tirar proveito dos outros pesa para quem se importa.
-  revirarMortos: 'devoto', pegarArmas: 'devoto', saquearSoldado: 'compassivo', interrogar: 'compassivo', deixarBrigar: 'compassivo',
-  // Dar o que é da Ronda incomoda quem faz as contas.
-  dividirComida: 'pratico', repartirTudo: 'pratico', pagarOuro: 'valente', salvarSoldado: 'pratico', desobedecer: 'pratico',
-  // Gastar força onde não precisa.
-  enfrentarMortos: 'pratico', cavar: 'devoto', atravessar: 'pratico', atirarCavaleiro: 'pratico', forcarPonte: 'pratico',
-  apagarLampiao: 'pratico', acabarSofrimento: 'devoto', entrarJuntos: 'pratico', lembrarMorto: 'pratico',
-  confessarOutro: 'compassivo', desafiarRaio: 'pratico', agradecer: 'pratico', taparPoco: 'compassivo',
-}
-
-const op = (
-  id: string, nome: string, categoria: CategoriaCarta, raridade: Raridade, icone: string,
-  linhas: string[], desfechos: Desfecho[], se?: Condicao,
-): Escolha => ({
-  id, nome, categoria, raridade, icone, linhas, desfechos, discorda: DISCORDA[id] ?? DISCORDA_POR_CATEGORIA[categoria], ...(se ? { se } : {}),
-})
-
-const dizendo = (quem: string, retrato: string) => (texto: string) => ({ quem, retrato, texto })
-const tomas = dizendo('Tomás', 'tomas')
-/** O encontro só acontece enquanto a pessoa nunca andou com a Ronda. */
-const desconhecido = (personagem: string): Condicao => ({ tipo: 'desconhecido', personagem })
+import { CENAS_SECUNDARIAS } from './secundarias'
+import { SONHOS } from './sonhos'
 
 // ================================================================ missões
 
@@ -320,7 +273,7 @@ const consequencias: Evento[] = [
         ['Tu sabes o que ele esconde', 'Pode acabar com a guerra dos mortos'], [
           d(1, 'Tu não precisas dizer nada além do ano. Tomás fecha os olhos. — Mil oitocentos e vinte e oito — ele repete, e põe a mão dentro do poncho.',
             [{ tipo: 'final', final: 'verdadeDeTomas' }]),
-        ], { tipo: 'pistas', sobre: 'tomas', minimo: 4 }),
+        ], { tipo: 'pistas', sobre: 'tomas', minimo: 5 }),
       op('enfrentar', 'Enfrentar o General', 'combate', 'epica', 'skull-crossed-bones',
         ['A última batalha', 'Se tu sabes por que ele luta, ele cai de vez'], [
           d(1, 'Vocês formam fileira. Do outro lado, os mortos também.', [batalha('general')]),
@@ -626,6 +579,8 @@ const aleatorios: Evento[] = [
         ['Moedas fáceis', 'O Império passa a contar contigo'], [d(1, 'Ele anota o teu nome num livro preto. "O capitão gosta de gente que sabe ouvir."', [rec('moedas', 35), rep('imperiais', 15), conf(-8), marca('contatoImperial')])]),
     ] },
   { id: 'criancaNoPoco', titulo: 'A Voz no Poço', tipo: 'aleatorio',
+    // Depois da mata, Nico já não anda sozinho na estrada.
+    se: ['bem:nico', 'mal:nico'].map((marca) => ({ tipo: 'marca' as const, marca, ausente: true })),
     texto: 'De dentro de um poço seco, uma criança chama. Não há casa por perto. Nem corda. Nem motivo para um poço ali. Um guri de roupa rasgada para a dez passos e não chega mais perto.',
     fala: dizendo('Nico', 'nico')('— Não desce. Ontem ela me chamou com a voz do meu irmão.'),
     escolhas: [
@@ -814,6 +769,8 @@ const aleatorios: Evento[] = [
 ]
 
 export const EVENTOS: Record<string, Evento> = Object.fromEntries(
-  [...missoes, ...consequencias, ...aleatorios, ...EVENTOS_DOS_LANCEIROS].map((e) => [e.id, e]),
+  [
+    ...missoes, ...consequencias, ...aleatorios, ...EVENTOS_DOS_LANCEIROS, ...EVENTOS_DOS_BICHOS, ...CENAS_SECUNDARIAS, ...HISTORIAS, ...SONHOS,
+  ].map((e) => [e.id, e]),
 )
-export const EVENTOS_ALEATORIOS = [...aleatorios, ...EVENTOS_DOS_LANCEIROS.filter((e) => e.tipo === 'aleatorio')].map((e) => e.id)
+export const EVENTOS_ALEATORIOS = [...aleatorios, ...EVENTOS_DOS_BICHOS, ...EVENTOS_DOS_LANCEIROS.filter((e) => e.tipo === 'aleatorio')].map((e) => e.id)

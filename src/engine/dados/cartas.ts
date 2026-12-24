@@ -1,7 +1,7 @@
 import type { Carta, CategoriaCarta, Efeito, EfeitoBatalha, Raridade, UsoCarta } from '../tipos'
 import { CARTAS_DOS_LANCEIROS } from './lanceiros'
 
-type Extra = Partial<Pick<Carta, 'custo' | 'efeitos' | 'efeitosBatalha' | 'consumivel' | 'secreta'>>
+type Extra = Partial<Pick<Carta, 'custo' | 'efeitos' | 'efeitosBatalha' | 'consumivel' | 'secreta' | 'premio'>>
 
 function carta(
   id: string, nome: string, categoria: CategoriaCarta, raridade: Raridade,
@@ -178,6 +178,27 @@ const lista: Carta[] = [
   carta('polvoraSeca', 'Pólvora Seca', 'equipamento', 'comum', 'powder-bag',
     ['Ganha munição', 'Vale em batalha e no acampamento'],
     { consumivel: true, ...b({ tipo: 'municao', valor: 10 }), ...a({ tipo: 'recurso', recurso: 'municao', valor: 14 }) }),
+
+  // prêmios das missões secundárias
+  carta('latidoNoEscuro', 'Latido no Escuro', 'estrategia', 'rara', 'sitting-dog',
+    ['O cachorro acha o ponto fraco', 'Todos atacam o mesmo inimigo'],
+    { premio: true, ...b({ tipo: 'focar', ms: 8000 }, { tipo: 'vulneravel', alvo: 'inimigoFoco', vezes: 1.45, ms: 8000 }) }),
+  carta('assobioDoNico', 'Assobio do Nico', 'estrategia', 'rara', 'whistle',
+    ['Três notas e mais uma', 'Os inimigos param por quatro segundos'],
+    { premio: true, custo: { energia: 10 }, ...b({ tipo: 'imobilizar', alvo: 'inimigos', ms: 4000 }, { tipo: 'coragem', alvo: 'aliados', valor: 8 }) }),
+  carta('cartaDaViuva', 'Carta Lida em Voz Alta', 'narrativa', 'rara', 'open-book',
+    ['Lembra por que se volta para casa', 'Vale em batalha e no acampamento'],
+    { premio: true, ...b({ tipo: 'coragem', alvo: 'aliados', valor: 26 }, { tipo: 'sanidade', alvo: 'aliados', valor: 8 }),
+      ...a({ tipo: 'atributo', alvo: 'todos', atributo: 'sanidade', valor: 18 }, { tipo: 'confianca', alvo: 'todos', valor: 4 }) }),
+  carta('toqueDeFinados', 'Toque de Finados', 'sobrenatural', 'epica', 'ringing-bell',
+    ['O sino da capela, de tão longe', 'Dano sagrado em todos os inimigos'],
+    { premio: true, custo: { energia: 15 }, ...b({ tipo: 'dano', alvo: 'inimigos', valor: 34, tipoDano: 'sagrado' }) }),
+  carta('toqueDeSilencio', 'Toque de Silêncio', 'estrategia', 'rara', 'bugle-call',
+    ['Os dois lados baixam a cabeça', 'Protege e acalma a Ronda'],
+    { premio: true, custo: { energia: 10 }, ...b({ tipo: 'escudo', alvo: 'aliados', valor: 18 }, { tipo: 'coragem', alvo: 'aliados', valor: 12 }) }),
+  carta('terraDaCoveira', 'Terra da Coveira', 'sobrevivencia', 'rara', 'tombstone',
+    ['Um punhado no bolso de cada um', 'Cura todos e alivia a corrupção'],
+    { premio: true, ...b({ tipo: 'curar', alvo: 'aliados', valor: 20 }, { tipo: 'corrupcao', alvo: 'aliados', valor: -4 }) }),
 
   // destino: o baralho das decisões
   carta('dividaDeSangue', 'Dívida de Sangue', 'destino', 'epica', 'handcuffed',

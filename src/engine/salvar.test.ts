@@ -28,6 +28,11 @@ describe('salvamento', () => {
     await salvar(c)
     expect(await carregar()).toEqual(c)
   })
+  it('campanha salva antes de existirem os bichos continua abrindo', async () => {
+    const { bichos, ...antiga } = novaCampanha({ semente: 1 })
+    await salvar(antiga as ReturnType<typeof novaCampanha>)
+    expect((await carregar())!.bichos).toEqual(bichos)
+  })
   it('se a gravação atual se estragar, volta para a anterior', async () => {
     const primeira = novaCampanha({ semente: 1 })
     await salvar(primeira)
