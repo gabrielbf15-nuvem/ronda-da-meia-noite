@@ -1,5 +1,6 @@
 import { TRADICOES } from './tradicoes'
 import type { Criatura, CriaturaId, Encontro, Formacao, FormacaoId } from '../tipos'
+import { ENCONTRO_DOS_LANCEIROS } from './lanceiros'
 
 const criaturas: Criatura[] = [
   { id: 'lobisomem', nome: 'Lobisomem', tipo: 'criatura', icone: 'werewolf', sobrenatural: true,
@@ -89,6 +90,7 @@ const encontros: Encontro[] = [
     inimigos: ['transformado'], moedas: 20, premio: 'epica' },
   { id: 'general', titulo: 'O General Morto', texto: '— Formar fileira! A guerra não acabou! Os mortos obedecem.',
     inimigos: ['general', 'esquecido', 'esquecido'], moedas: 0, premio: 'lendaria' },
+  ENCONTRO_DOS_LANCEIROS,
 ]
 export const ENCONTROS: Record<string, Encontro> = Object.fromEntries(encontros.map((e) => [e.id, e]))
 

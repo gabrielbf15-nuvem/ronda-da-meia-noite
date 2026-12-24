@@ -35,3 +35,4 @@ export {
 } from './campanha'
 export { apagar, carregar, carregarPerfil, descobrirSegredo, PERFIL_VAZIO, salvar } from './salvar'
 export * from './protagonista'
+export { NOTA_HISTORICA } from './dados/lanceiros'

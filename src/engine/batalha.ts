@@ -8,6 +8,7 @@ import { CARTAS, TATICAS } from './dados/cartas'
 import { DUPLAS, PRAZO_DA_DUPLA } from './dados/duplas'
 import { CLASSES } from './dados/personagens'
 import { CRIATURAS } from './dados/criaturas'
+import { TEXTO_DO_CADERNO } from './dados/lanceiros'
 
 const PASSO = 100
 const INTERVALO_DE_ESCOLHA = 5000
@@ -58,14 +59,14 @@ export function criarBatalha(p: PedidoDeBatalha): Batalha {
     encontro: p.encontro.id, titulo: p.encontro.titulo, semente: p.semente, tempoMs: 0, noite: p.noite,
     formacao: p.formacao, estrategia: p.estrategia, combatentes: [], fogos: [], municao: p.municao,
     compra: [], descarte: [], gastas: [], escolha: null, proximaEscolha: 3000, fim: null, eventos: [], resto: 0,
-    verdadeDoGeneral: p.verdadeDoGeneral, destino: [...p.destino], aceiro: p.aceiro, invocacoes: 0,
+    verdadeDoGeneral: p.verdadeDoGeneral, destino: [...p.destino], aceiro: p.aceiro, invocacoes: 0, cadernoUsado: false,
     escolhasFeitas: 0, jogadas: [], tiroCerteiro: null, esqueceram: [],
     lacos: (p.lacos ?? []).map(({ a, b }) => ({ a, b, usado: false })),
   }
   b.compra = embaralhar(b, p.cartas)
 
   p.grupo.forEach(({ integrante, fileira }, n) => {
-    const aliado = criarAliado(integrante, fileira, n % 5, p.destino)
+    const aliado = criarAliado(integrante, fileira, n % 5, p.destino, p.noite)
     const comRixa = p.rixas?.some((r) => [r.a, r.b].includes(integrante.id) && [r.a, r.b].every((id) => p.grupo.some((g) => g.integrante.id === id)))
     if (comRixa) aliado.coragem = limitar(aliado.coragem - 10)
     b.combatentes.push(aliado)
@@ -97,14 +98,14 @@ export function criarBatalha(p: PedidoDeBatalha): Batalha {
   return b
 }
 
-function criarAliado(m: Integrante, fileira: Fileira, faixa: number, destino: string[]): Combatente {
+function criarAliado(m: Integrante, fileira: Fileira, faixa: number, destino: string[], noite: boolean): Combatente {
   const classe = CLASSES[m.classe]
   const eq = bonusDeEquipamento(m)
   return {
     id: m.id, nome: m.nome, lado: 'ronda', classe: m.classe, criatura: null, integranteId: m.id, chefe: false,
     vida: m.atributos.vitalidade, vidaMax: vitalidadeTotal(m), escudo: 0,
     energia: m.atributos.energia, sanidade: m.atributos.sanidade, corrupcao: m.atributos.corrupcao,
-    coragem: limitar(m.atributos.coragem - (destino.includes('covardia') ? 10 : 0)),
+    coragem: limitar(m.atributos.coragem - (destino.includes('covardia') ? 10 : 0) - (noite && destino.includes('nomesCalados') ? 8 : 0)),
     x: X_DA_FILEIRA[fileira], faixa, estado: 'lutando', acao: 'parado', montado: m.equipamento.montaria !== null, alvoId: null,
     i: {
       dano: (classe.dano + eq.dano) * (destino.includes('marcaDoJarau') ? 1.2 : 1),
@@ -167,6 +168,7 @@ function simularPasso(b: Batalha) {
     agirCombatente(b, c)
     verificarFim(b)
   }
+  if (!b.fim && b.tempoMs >= 15000) abrirCaderno(b)
   if (!b.fim && !b.escolha && b.tempoMs >= b.proximaEscolha) abrirEscolha(b)
 }
 
@@ -346,11 +348,22 @@ function derrubar(b: Batalha, c: Combatente) {
   if (c.lado !== 'ronda') return
 
   for (const o of ativos(b, 'ronda')) assustar(b, o, 9)
+  abrirCaderno(b)
   if (b.destino.includes('misericordia')) {
     b.destino = b.destino.filter((d) => d !== 'misericordia')
     b.eventos.push({ tipo: 'destino', cartaId: 'misericordia', texto: 'Um uivo conhecido. A criatura que tu poupaste salta do escuro.' })
     for (const o of ativos(b, 'inimigo')) causarDano(b, o, 45, 'comum', false)
   }
+}
+
+/** Caderno dos Nomes: contra os Esquecidos, os lanceiros carregam uma vez por batalha. */
+function abrirCaderno(b: Batalha) {
+  if (b.cadernoUsado || !b.destino.includes('cadernoDosNomes') || !b.combatentes.some((c) => c.criatura === 'esquecido')) return
+  b.cadernoUsado = true
+  b.eventos.push({ tipo: 'destino', cartaId: 'cadernoDosNomes', texto: TEXTO_DO_CADERNO })
+  for (const o of ativos(b, 'ronda')) o.coragem = limitar(o.coragem + 10)
+  for (const o of ativos(b, 'inimigo')) causarDano(b, o, 60, 'sagrado', false)
+  verificarFim(b)
 }
 
 function assustar(b: Batalha, c: Combatente, valor: number) {
