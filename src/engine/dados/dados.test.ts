@@ -15,9 +15,9 @@ const todosOsEfeitos: Efeito[] = [
 
 describe('quantidades da primeira versão (seção 14 do texto do jogo)', () => {
   it('tem o que foi pedido', () => {
-    expect(Object.values(CARTAS).filter((c) => !c.secreta)).toHaveLength(50)
+    expect(Object.values(CARTAS).filter((c) => !c.secreta)).toHaveLength(52)
     expect(Object.keys(PERSONAGENS)).toHaveLength(8)
-    expect(EVENTOS_ALEATORIOS).toHaveLength(20)
+    expect(EVENTOS_ALEATORIOS).toHaveLength(21)
     expect(new Set(Object.values(REGIOES).map((r) => r.area)).size).toBe(3)
     expect(criaturas('criatura').length).toBeGreaterThanOrEqual(6)
     expect(criaturas('chefe').map((c) => c.id)).toEqual(expect.arrayContaining(['mula', 'general']))
@@ -54,9 +54,9 @@ describe('referências entre os dados', () => {
     for (const id of CARTAS_INICIAIS) expect(CARTAS).toHaveProperty(id)
   })
 
-  it('as oito cartas de destino podem ser ganhas e todas as consequências acontecem', () => {
+  it('as dez cartas de destino podem ser ganhas e todas as consequências acontecem', () => {
     const dadas = new Set(todosOsEfeitos.flatMap((e) => (e.tipo === 'carta' ? [e.carta] : [])))
-    expect(CARTAS_DE_DESTINO).toHaveLength(8)
+    expect(CARTAS_DE_DESTINO).toHaveLength(10)
     for (const id of CARTAS_DE_DESTINO) expect(dadas, id).toContain(id)
     const agendados = new Set([...todosOsEfeitos.flatMap((e) => (e.tipo === 'agendar' ? [e.evento] : [])), 'umRostoConhecido', 'umDosDois'])
     for (const e of Object.values(EVENTOS)) if (e.tipo === 'consequencia') expect(agendados, e.id).toContain(e.id)

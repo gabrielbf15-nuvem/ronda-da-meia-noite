@@ -9,6 +9,7 @@ import { criarBatalha } from './batalha'
 import { CARTAS, CARTAS_INICIAIS } from './dados/cartas'
 import { ENCONTROS } from './dados/criaturas'
 import { EVENTOS, EVENTOS_ALEATORIOS } from './dados/eventos'
+import { EPILOGO_DO_CADERNO } from './dados/lanceiros'
 import { FINAIS, ITENS, MELHORIAS, RECURSOS, REGIOES } from './dados/mundo'
 import { CLASSES, PERSONAGENS, TRAUMAS } from './dados/personagens'
 import { anotar, aplicar, ganharCarta, type Mudancas, motivoDoBloqueio, partir, passarHoras, subirAmeaca, valeCondicao } from './efeitos'
@@ -644,7 +645,10 @@ function terminarCampanha(c: Campanha, id: FinalId) {
   const { nome, texto } = FINAIS[id]
   c.final = {
     id, nome, texto,
-    epilogos: c.integrantes.filter((i) => i.estado !== 'partiu').map((i) => ({ nome: i.nome, texto: epilogo(i) })),
+    epilogos: [
+      ...c.integrantes.filter((i) => i.estado !== 'partiu').map((i) => ({ nome: i.nome, texto: epilogo(i) })),
+      ...(c.destino.includes('cadernoDosNomes') ? [EPILOGO_DO_CADERNO] : []),
+    ],
   }
   c.fase = 'final'
   c.evento = null

@@ -416,6 +416,8 @@ export interface Batalha {
   /** Sobra de tempo menor que um passo da simulação. */
   resto: number
   verdadeDoGeneral: boolean
+  /** Os lanceiros do Caderno dos Nomes já carregaram nesta batalha. */
+  cadernoUsado: boolean
   /** Cartas de destino que valem nesta batalha. */
   destino: string[]
   aceiro: boolean

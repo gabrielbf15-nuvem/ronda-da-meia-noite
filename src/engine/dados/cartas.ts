@@ -1,4 +1,5 @@
 import type { Carta, CategoriaCarta, Efeito, EfeitoBatalha, Raridade, UsoCarta } from '../tipos'
+import { CARTAS_DOS_LANCEIROS } from './lanceiros'
 
 type Extra = Partial<Pick<Carta, 'custo' | 'efeitos' | 'efeitosBatalha' | 'consumivel' | 'secreta'>>
 
@@ -195,6 +196,7 @@ const lista: Carta[] = [
     ['Desobedeceste Tomás', 'Abre caminhos que ele escondia'], {}),
   carta('cinzasDaEstancia', 'Cinzas da Estância', 'destino', 'amaldicoada', 'burning-embers',
     ['Tu queimaste uma casa com gente', 'O povo cobra mais caro'], {}),
+  ...CARTAS_DOS_LANCEIROS,
 ]
 
 export const CARTAS: Record<string, Carta> = Object.fromEntries(lista.map((c) => [c.id, c]))

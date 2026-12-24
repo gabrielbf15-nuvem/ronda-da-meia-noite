@@ -2,6 +2,7 @@ import type {
   AlvoEfeito, AtributoId, CategoriaCarta, ClasseId, Condicao, Desfecho, Efeito, Escolha, Evento,
   FaccaoId, Raridade, RecursoId, Temperamento,
 } from '../tipos'
+import { EVENTOS_DOS_LANCEIROS } from './lanceiros'
 
 // Atalhos para os textos ficarem legíveis.
 const rec = (recurso: RecursoId, valor: number): Efeito => ({ tipo: 'recurso', recurso, valor })
@@ -783,6 +784,6 @@ const aleatorios: Evento[] = [
 ]
 
 export const EVENTOS: Record<string, Evento> = Object.fromEntries(
-  [...missoes, ...consequencias, ...aleatorios].map((e) => [e.id, e]),
+  [...missoes, ...consequencias, ...aleatorios, ...EVENTOS_DOS_LANCEIROS].map((e) => [e.id, e]),
 )
-export const EVENTOS_ALEATORIOS = aleatorios.map((e) => e.id)
+export const EVENTOS_ALEATORIOS = [...aleatorios, ...EVENTOS_DOS_LANCEIROS.filter((e) => e.tipo === 'aleatorio')].map((e) => e.id)
