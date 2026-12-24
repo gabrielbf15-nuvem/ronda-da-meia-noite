@@ -2,7 +2,7 @@
  * Liga o código da jornada no jogo publicado. Enquanto for false, o botão não aparece.
  * Só ligar depois de publicar firestore.rules no console do Firebase: sem as regras, o banco recusa tudo.
  */
-const LIGADA = false
+const LIGADA = true
 
 /** Só em desenvolvimento: `VITE_NUVEM_EMULADOR=1 npx vite` usa o banco simulado na própria máquina. */
 const EMULADOR = import.meta.env.VITE_NUVEM_EMULADOR === '1'
