@@ -13,17 +13,19 @@ export function FinalTela() {
     <main className="tela final">
       <section className="folha folha-alta">
         <h1>{f.nome}</h1>
-        <p>{f.texto}</p>
-        {f.epilogos.length > 0 && (
-          <dl className="epilogos">
-            {f.epilogos.map((e) => (
-              <div key={e.nome}>
-                <dt>{e.nome}</dt>
-                <dd>{e.texto}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <div className="folha-rolo" tabIndex={0}>
+          <p>{f.texto}</p>
+          {f.epilogos.length > 0 && (
+            <dl className="epilogos">
+              {f.epilogos.map((e) => (
+                <div key={e.nome}>
+                  <dt>{e.nome}</dt>
+                  <dd>{e.texto}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
         <Botao tipo="principal" onClick={sair}>Voltar à fogueira</Botao>
       </section>
     </main>
