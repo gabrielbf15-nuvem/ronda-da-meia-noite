@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { OLHOS_FOGUEIRA } from '../../arte/cenas'
 import type { Carta, Criatura, Nivel, NivelId, Perfil } from '../../engine/tipos'
 import { Confirmar, Icone } from '../comum'
@@ -20,6 +20,8 @@ interface Props {
   aoContinuar: () => void
   /** Um toque nos olhos que brilham no escuro da cena. */
   aoTocarOlhos?: () => void
+  /** O botão da conta, no canto de cima. */
+  conta?: ReactNode
 }
 
 /** A cena cobre a janela inteira, centralizada: desfaz essa conta para achar o ponto do desenho. */
@@ -30,7 +32,7 @@ function perto(x: number, y: number) {
 
 type Aberto = 'apagar' | 'niveis' | 'bestiario' | 'baralho' | 'configuracoes' | null
 
-export function Menu({ temJornada, resumoJornada, perfil, criaturas, cartas, niveis, aoIniciar, aoContinuar, aoTocarOlhos }: Props) {
+export function Menu({ temJornada, resumoJornada, perfil, criaturas, cartas, niveis, aoIniciar, aoContinuar, aoTocarOlhos, conta }: Props) {
   const [aberto, setAberto] = useState<Aberto>(null)
   const nav = useRef<HTMLElement>(null)
   const fechar = () => setAberto(null)
@@ -93,6 +95,7 @@ export function Menu({ temJornada, resumoJornada, perfil, criaturas, cartas, niv
           </button>
         ))}
       </nav>
+      {conta}
       <p className="menu-lema">De dia, o povo teme a guerra. De noite, teme outra coisa.</p>
 
       {aberto === 'apagar' && (
