@@ -1,0 +1,122 @@
+/* A cena da fogueira fica atrás e recebe os toques fora dos botões. */
+.menu {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  color: var(--pergaminho);
+  pointer-events: none;
+}
+.menu-opcao, .menu .janela { pointer-events: auto; }
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: max(8rem, env(safe-area-inset-top)) max(11rem, env(safe-area-inset-right)) max(6rem, env(safe-area-inset-bottom)) max(11rem, env(safe-area-inset-left));
+}
+.menu-titulo h1 { margin: 0; font: 700 13.8rem/.9 var(--titulo); text-shadow: 0 .4rem 3rem rgba(0, 0, 0, .8); }
+.menu-titulo h1 span { display: block; white-space: nowrap; }
+.menu-titulo p { margin: 2.4rem 0 0; color: var(--dourado); font: 500 4.4rem/1.1 var(--titulo); }
+.menu-opcoes { display: flex; flex-direction: column; align-items: flex-start; gap: 1.2rem; }
+.menu-opcao {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  min-height: var(--toque);
+  margin-left: -2.4rem;
+  padding: 0 3.4rem .4rem 2.4rem;
+  border: 0;
+  border-radius: .6rem;
+  background: none;
+  color: var(--pergaminho);
+  font: 500 4.6rem/1 var(--titulo);
+  text-align: left;
+  text-shadow: 0 .2rem 1.2rem rgba(0, 0, 0, .7);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s;
+}
+@media (hover: hover) { .menu-opcao:hover { background: rgba(169, 43, 28, .4); } }
+.menu-opcao-destaque, .menu-opcao-destaque:hover { margin-left: 0; background: var(--brasa); font-weight: 700; }
+@media (hover: hover) { .menu-opcao-destaque:hover { background: var(--brasa-clara); } }
+.menu-opcao .icone { color: #ffd27a; }
+.menu-opcao small { font: 500 var(--t-pequeno)/1.1 var(--corpo); }
+.menu-opcao:disabled { background: none; color: #928a86; cursor: default; }
+.menu-lema { margin: 0; color: var(--pergaminho-suave); font: italic 400 var(--t-corpo)/1.2 var(--corpo); }
+
+/* ---------- bestiário */
+.bestiario { display: grid; grid-template-columns: 34rem minmax(0, 1fr); gap: 5rem; align-items: start; }
+.bestiario-lista { display: flex; flex-direction: column; gap: .4rem; }
+.bestiario-lista p, .baralho-total { margin: 0 0 1.2rem; color: var(--pergaminho-suave); }
+.bestiario-item {
+  min-height: var(--toque);
+  padding: 0 2rem .3rem;
+  border: 0;
+  border-radius: .6rem;
+  background: none;
+  color: var(--pergaminho);
+  font: 500 3.2rem/1.05 var(--titulo);
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) { .bestiario-item:hover { background: rgba(74, 47, 28, .5); } }
+.bestiario-item[aria-pressed='true'] { background: var(--brasa); font-weight: 700; }
+.bestiario-ficha { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; align-items: center; }
+.bestiario-ficha img { width: 100%; height: min(70rem, 62vh); object-fit: contain; }
+.bestiario-vulto { filter: brightness(0) drop-shadow(0 0 1.6rem rgba(240, 138, 44, .55)); }
+.bestiario-ficha h3 { margin: 0; font: 700 5.4rem/1 var(--titulo); text-wrap: balance; }
+.bestiario-ficha p { margin: 1.6rem 0 0; text-wrap: pretty; }
+.bestiario-ficha .bestiario-tipo { margin-top: .6rem; color: var(--dourado); font-weight: 700; }
+.bestiario-mecanica { color: #ffb98a; }
+
+/* ---------- baralho e botões de filtro */
+.baralho-filtros, .ajuste-opcoes { display: flex; flex-wrap: wrap; gap: .8rem; }
+.filtro {
+  min-height: var(--toque);
+  min-width: var(--toque);
+  padding: 0 2rem;
+  border: 0;
+  border-radius: .6rem;
+  background: rgba(241, 227, 194, .1);
+  color: var(--pergaminho);
+  font: 700 var(--t-pequeno)/1 var(--corpo);
+  cursor: pointer;
+}
+@media (hover: hover) { .filtro:hover { background: rgba(241, 227, 194, .2); } }
+.filtro[aria-pressed='true'] { background: var(--pergaminho); color: var(--tinta); }
+.baralho-cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(23rem, 1fr)); justify-items: center; gap: 2.8rem 2rem; margin-top: 2.8rem; }
+.baralho-faltam { margin: 3rem 0 0; color: var(--pergaminho-suave); }
+
+/* ---------- configurações */
+.ajustes { display: flex; flex-direction: column; max-width: 104rem; }
+.ajuste { display: flex; align-items: center; justify-content: space-between; gap: 3rem; min-height: max(8.4rem, 48px); font-weight: 700; }
+.ajuste small { display: block; color: var(--pergaminho-suave); font-weight: 500; font-size: var(--t-pequeno); }
+.ajuste-volume { display: flex; align-items: center; gap: 2rem; }
+.ajuste-volume output { min-width: 8rem; text-align: right; font-variant-numeric: tabular-nums; }
+.ajuste input[type='range'] { width: 38rem; height: var(--toque); margin: 0; accent-color: var(--fogo); cursor: pointer; }
+.chave { appearance: none; position: relative; flex: none; width: 8.8rem; height: 4.8rem; margin: 0; border-radius: 2.4rem; background: #4b434a; cursor: pointer; transition: background-color .15s; }
+.chave::before { content: ''; position: absolute; top: .6rem; left: .6rem; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--pergaminho); transition: transform .15s; }
+.chave:checked { background: var(--brasa-clara); }
+.chave:checked::before { transform: translateX(4rem); }
+.creditos { max-width: 104rem; margin-top: 4rem; color: var(--pergaminho-suave); }
+.creditos h3 { margin: 0 0 1rem; color: var(--pergaminho); font: 700 3.8rem/1 var(--titulo); }
+.creditos p { margin: 0 0 1rem; font-size: var(--t-pequeno); }
+.creditos a { color: var(--dourado); }
+
+/* ---------- celular deitado: a altura vale uns 62rem */
+.compacto .menu { padding-top: max(2.4rem, env(safe-area-inset-top)); padding-bottom: max(2rem, env(safe-area-inset-bottom)); padding-left: max(5rem, env(safe-area-inset-left)); }
+.compacto .menu-titulo h1 { font-size: 6.6rem; }
+.compacto .menu-titulo h1 span { display: inline; }
+.compacto .menu-titulo p { margin-top: .4rem; font-size: 3rem; }
+.compacto .menu-opcoes { gap: .3rem; }
+.compacto .menu-opcao { font-size: 3.6rem; }
+.compacto .menu-lema { display: none; }
+.compacto .painel { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; }
+.compacto .painel-topo { padding: .8rem max(1.6rem, env(safe-area-inset-right)) .6rem max(3rem, env(safe-area-inset-left)); }
+.compacto .painel-topo h2 { font-size: 4rem; }
+.compacto .painel-corpo { padding-left: max(3rem, env(safe-area-inset-left)); padding-right: max(3rem, env(safe-area-inset-right)); }
+.compacto .bestiario { grid-template-columns: 26rem minmax(0, 1fr); gap: 3rem; }
+.compacto .bestiario-ficha { gap: 2rem; }
+.compacto .bestiario-ficha h3 { font-size: 3.8rem; }
