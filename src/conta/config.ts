@@ -1,11 +1,16 @@
 /**
  * Endereço do projeto no Firebase. Não é segredo: ele é feito para ir junto com a página,
  * e quem protege os dados são as regras em firestore.rules.
- * Enquanto for null, o jogo funciona sem contas e o botão Conta não aparece.
+ * Enquanto isto ou o contato for null, o jogo funciona sem contas e o botão Conta não aparece.
  */
 export interface ConfigFirebase { apiKey: string; authDomain: string; projectId: string; appId: string }
 
-const PROJETO: ConfigFirebase | null = null
+const PROJETO: ConfigFirebase | null = {
+  apiKey: 'AIzaSyDjo0pu6F6ZBICnUgmXSv5hrsv047ij7DY',
+  authDomain: 'ronda-da-meia-noite.firebaseapp.com',
+  projectId: 'ronda-da-meia-noite',
+  appId: '1:867588431569:web:8e54189d578cbdd0352ff0',
+}
 
 /** Só em desenvolvimento: `VITE_CONTA_EMULADOR=1 npx vite` usa o Firebase simulado na própria máquina. */
 export const EMULADOR = import.meta.env.VITE_CONTA_EMULADOR === '1'
