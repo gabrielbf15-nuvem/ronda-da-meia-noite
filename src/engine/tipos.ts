@@ -3,6 +3,8 @@
  * Tudo aqui é JSON puro: dá para salvar, copiar e comparar sem conversão.
  */
 
+import type { Aparencia } from './protagonista'
+
 // ---------------------------------------------------------------- cartas
 
 export type CategoriaCarta =
@@ -86,6 +88,9 @@ export interface Integrante {
   esquecimentos: number
   equipamento: Record<Encaixe, string | null>
   conversas: number
+  /** Personagem criado pelo jogador: não morre nem abandona a Ronda. */
+  protagonista?: boolean
+  aparencia?: Aparencia
 }
 
 export type TraumaId = 'tremor' | 'pesadelos' | 'medoDoFogo' | 'desconfianca'
@@ -396,6 +401,8 @@ export type Fase =
 
 export interface Campanha {
   versao: 1
+  /** Fixo durante a campanha inteira. */
+  id: number
   semente: number
   fase: Fase
   dia: number
@@ -426,7 +433,8 @@ export interface Campanha {
   /** Encontro que espera na preparação ou está em curso. */
   encontro: string | null
   batalha: Batalha | null
-  recompensa: { cartas: Carta[]; moedas: number } | null
+  /** `mudancas` traz o saldo da batalha: quem caiu, quem fugiu. */
+  recompensa: { cartas: Carta[]; moedas: number; mudancas: Consequencia['mudancas'] } | null
   final: { id: FinalId; nome: string; texto: string; epilogos: { nome: string; texto: string }[] } | null
   diario: { dia: number; hora: number; texto: string }[]
   /** O Quinto Cavaleiro está ao fundo. Mostrar sem nenhum aviso. */
@@ -479,6 +487,6 @@ export interface Perfil {
   eventos: string[]
   caidos: Caido[]
   ultimoFinal: FinalId | null
-  /** Semente da última campanha contada, para não contar duas vezes. */
+  /** Id da última campanha contada, para não contar duas vezes. */
   ultimaCampanha: number | null
 }

@@ -33,7 +33,30 @@ const tomas = (texto: string) => ({ quem: 'Tomás', texto })
 
 // ================================================================ missões
 
+const encontroComTomas = agendar('fogueiraDeTomas', 0)
+const sentar = (id: string) => [marca('encontrouTomas'), recrutar(id), atr('todos', 'coragem', 15), atr('todos', 'vitalidade', 25)]
+
 const missoes: Evento[] = [
+  { id: 'sozinhoNaEstrada', titulo: 'Sozinho na Estrada', tipo: 'missao',
+    texto: 'Ano de 1835. A guerra passou pela tua casa e não deixou casa. Faz três dias que tu andas sozinho pelo pampa. Hoje, na beira da estrada, há um soldado morto dentro de uma vala. A farda dele é de outra guerra.',
+    escolhas: [
+      op('enterrarSoldado', 'Enterrar o morto', 'narrativa', 'comum', 'spade',
+        ['É o que se faz com gente', 'A terra dele está inquieta'], [
+          d(1, 'Na primeira pá de terra, ele abre os olhos. Não parece zangado. Parece de serviço.',
+            [atr('todos', 'coragem', 5), encontroComTomas, batalha('sozinho')]),
+        ]),
+      op('pegarArmas', 'Pegar as armas dele', 'sobrevivencia', 'comum', 'musket',
+        ['Ganha munição e moedas', 'Ele pode querer de volta'], [
+          d(1, 'A cartucheira está cheia e a pólvora, seca. Quando tu puxas a correia, ele puxa também.',
+            [rec('municao', 8), rec('moedas', 10), encontroComTomas, batalha('sozinho')]),
+        ]),
+      op('esconderCapim', 'Deitar no capim e olhar', 'estrategia', 'incomum', 'high-grass',
+        ['Evita a batalha', 'Custa coragem', 'Revela uma pista'], [
+          d(1, 'À meia-noite ele se levanta, bate o pó da farda e marcha para o norte, junto com outros vinte. Na frente vai um oficial a cavalo, só osso. Tu só voltas a respirar quando a última bota some.',
+            [atr('todos', 'coragem', -12), pista('general'), tempo(3), encontroComTomas]),
+        ]),
+    ] },
+
   { id: 'estanciaSilenciosa', titulo: 'A Estância Silenciosa', tipo: 'missao',
     texto: 'A chuva começa a apertar. No horizonte, uma estância permanece iluminada. Nenhum cachorro late. Nenhum cavalo se movimenta.',
     fala: tomas('— Tem coisa errada aí, vivente...'),
@@ -247,6 +270,24 @@ const missoes: Evento[] = [
 // ================================================================ consequências
 
 const consequencias: Evento[] = [
+  { id: 'fogueiraDeTomas', titulo: 'A Fogueira no Meio do Nada', tipo: 'consequencia',
+    texto: 'Uma fogueira acesa onde não devia haver ninguém. Quatro silhuetas, cavalos ao fundo. O homem de poncho escuro não se vira. Ele já sabia que tu vinhas.',
+    fala: tomas('— Puxa um banco, vivente. A noite é comprida... E hoje tem coisa andando pelo campo que já devia estar enterrada.'),
+    escolhas: [
+      op('sentarBento', 'Sentar ao lado do lanceiro', 'recrutamento', 'rara', 'spears',
+        ['Bento Ferraz fica contigo', 'Protege e bate forte'], [
+          d(1, 'O lanceiro abre espaço no tronco sem dizer nada. Tomás aponta com o queixo: "O Bento não vai com a cara de ninguém. Contigo, ele foi." Agora tu fazes parte da Ronda da Meia-Noite.', sentar('bento')),
+        ]),
+      op('sentarCota', 'Aceitar o mate da velha', 'recrutamento', 'rara', 'prayer',
+        ['Dona Cota fica contigo', 'Cura e benze'], [
+          d(1, 'Dona Cota te passa a cuia e olha a tua mão antes de soltar. "Esse aqui serve, Tomás." Agora tu fazes parte da Ronda da Meia-Noite.', sentar('cota')),
+        ]),
+      op('sentarIbere', 'Olhar o escuro com o rastreador', 'recrutamento', 'rara', 'deer-track',
+        ['Iberê fica contigo', 'Atira longe e lê rastros'], [
+          d(1, 'Iberê aponta o chão atrás de ti. Ao lado das tuas pegadas há outras, que tu não tinhas visto. "Vieram contigo até aqui", ele diz. Agora tu fazes parte da Ronda da Meia-Noite.', sentar('ibere')),
+        ]),
+    ] },
+
   { id: 'coracaoDoJarau', titulo: 'O Coração do Jarau', tipo: 'consequencia',
     texto: 'No fundo da gruta, um general de osso ditando ordens. Ao lado dele, sentada numa pedra, a Salamanca penteia o cabelo e olha para ti como quem já sabe.',
     fala: { quem: 'A Salamanca', texto: '— Ele não morre porque não sabe que acabou. E tu, o que tu queres que não acabe?' },
@@ -255,7 +296,7 @@ const consequencias: Evento[] = [
         ['Tu sabes o que ele esconde', 'Pode acabar com a guerra dos mortos'], [
           d(1, 'Tu não precisas dizer nada além do ano. Tomás fecha os olhos. — Mil oitocentos e vinte e oito — ele repete, e põe a mão dentro do poncho.',
             [{ tipo: 'final', final: 'verdadeDeTomas' }]),
-        ], { tipo: 'pistas', sobre: 'tomas', minimo: 3 }),
+        ], { tipo: 'pistas', sobre: 'tomas', minimo: 4 }),
       op('enfrentar', 'Enfrentar o General', 'combate', 'epica', 'skull-crossed-bones',
         ['A última batalha', 'Se tu sabes por que ele luta, ele cai de vez'], [
           d(1, 'Vocês formam fileira. Do outro lado, os mortos também.', [batalha('general')]),
@@ -699,8 +740,6 @@ const aleatorios: Evento[] = [
         ['Lembrar por quem lutam'], [d(1, 'Alguém diz o nome de quem falta. A briga acaba na mesma hora.', [conf(8), carta('promessaDeVinganca')])], { tipo: 'morto' }),
     ] },
 ]
-
-
 
 export const EVENTOS: Record<string, Evento> = Object.fromEntries(
   [...missoes, ...consequencias, ...aleatorios].map((e) => [e.id, e]),

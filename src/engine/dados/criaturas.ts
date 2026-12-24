@@ -58,6 +58,8 @@ const criaturas: Criatura[] = [
 export const CRIATURAS = Object.fromEntries(criaturas.map((c) => [c.id, c])) as Record<CriaturaId, Criatura>
 
 const encontros: Encontro[] = [
+  { id: 'sozinho', titulo: 'O Morto na Vala', texto: 'Ele se levanta devagar, como quem acorda atrasado para o serviço.',
+    inimigos: ['esquecido'], moedas: 10, premio: 'comum' },
   { id: 'poraoDaEstancia', titulo: 'O que Ficou na Casa', texto: 'O assoalho estala. Tem gente em pé no escuro, e nenhum deles respira.',
     inimigos: ['corpoSeco', 'esquecido', 'esquecido'], moedas: 25, premio: 'comum' },
   { id: 'lobisomem', titulo: 'O Sétimo Filho', texto: 'O uivo começa longe. Termina atrás de vocês.',
