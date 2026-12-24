@@ -20,7 +20,7 @@ import { chorarLaco, discutirEscolha, esquecerRelacoes, criarRixa, lutaramJuntos
 
 export const MAXIMO_DE_CARTAS_NA_BATALHA = 12
 export const MAXIMO_NA_BATALHA = 5
-const EVENTOS_POR_VIAGEM = 2
+const EVENTOS_POR_VIAGEM = 3
 
 export interface OpcoesDeCampanha {
   semente?: number
@@ -660,7 +660,7 @@ function terminarCampanha(c: Campanha, id: FinalId) {
   anotar(c, nome + '.')
 }
 
-function epilogo(i: Integrante): string {
+export function epilogo(i: Integrante): string {
   const corrompido = i.estado === 'transformado' || i.atributos.corrupcao > 60
   if (i.protagonista) {
     return corrompido
