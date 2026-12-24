@@ -12,6 +12,7 @@ export interface Camada {
   corre?: number
   /** Desloca a camada, em pontos do desenho. */
   dx?: number
+  dy?: number
   /** Pintura inteira, com céu e chão: altura do horizonte (0 a 1, de baixo para cima), para dar profundidade. */
   horizonte?: number
   /** Oscila como luz de fogueira. */
@@ -156,12 +157,21 @@ const batalhaPintada = (id: Lugar) => (o: OpcoesCena): Cena => {
   }
 }
 
-const fogueiraPintada = (o: OpcoesCena): Cena => {
+/** A pintura já traz barraca, carroça e cavalos: cada melhoria comprada acende um lampião no seu canto. */
+const LAMPIOES: [string, number, number][] = [['barraca', 300, 800], ['curral', 1640, 520], ['altar', 800, 640], ['paiol', 1390, 745], ['cozinha', 1120, 985]]
+
+const fogueiraPintada = (tipo: 'menu' | 'acampamento') => (o: OpcoesCena): Cena => {
   const noite = o.noite ?? true
   const img = 'pintura-acampamento'
+  // a gente ainda vem do desenho antigo: contra o fogo, fica como vulto e combina com a pintura
+  const vulto: Camada['cor'] = noite ? [0.3, 0.26, 0.3] : [0.5, 0.4, 0.36]
+  const gente = tipo === 'menu' ? 4 : Math.min(4, o.cavaleiros ?? 4)
+  const senta = (n: number, prof: number): Camada[] => (gente >= n ? [{ img: `campo-lugar-${n}`, prof, cor: vulto, treme: true, dx: 966 - 1240, dy: -60 }] : [])
+  const lampioes = LAMPIOES.filter(([nome]) => o.campo?.includes(nome))
   return {
-    camadas: [pintura('acampamento', noite)],
-    fogos: [{ depois: img, x: 966, y: 812, w: 150, h: 230, prof: 13 }],
+    camadas: [pintura('acampamento', noite), ...senta(3, 12.2), ...senta(2, 12.2), ...senta(1, 11.6), ...senta(4, 11.6)],
+    quinto: o.quinto ? { depois: img, x: 560, y: 470, escala: 0.26 } : undefined,
+    fogos: [{ depois: img, x: 966, y: 812, w: 150, h: 230, prof: 13 }, ...lampioes.map(([, x, y]) => ({ depois: img, x, y, w: 26, h: 50, prof: 12.8, brilho: 7 }))],
     nevoas: [{ depois: img, y: 470, h: 190, prof: 12.6, cor: noite ? '#8fa3b6' : '#d9b48a', forca: 0.24 }],
     olhos: noite ? OLHOS_FOGUEIRA.map((e) => ({ ...e, depois: img })) : [],
     pontos: [
@@ -232,7 +242,7 @@ export const CENAS = new Proxy({} as Record<NomeCena, (o: OpcoesCena) => Cena>, 
         camadas: [{ img: 'mapa', prof: 10 }],
         fogos: [{ depois: 'mapa', x: 90, y: 208, w: 46, h: 96, prof: 10, brilho: 13 }],
       })
-    if (nome !== 'criacao' && pintada('acampamento')) return fogueiraPintada
+    if (nome !== 'criacao' && pintada('acampamento')) return fogueiraPintada(nome === 'acampamento' ? 'acampamento' : 'menu')
     return fogueira(nome === 'criacao' || nome === 'acampamento' ? nome : 'menu')
   },
 })

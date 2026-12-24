@@ -398,7 +398,7 @@ export class Palco {
       const [r, g, b] = c.cor ?? [1, 1, 1]
       m.uniforms.cor!.value.setRGB(r * k, g * k, b * k)
     })
-    return quadro(m, 960 + (c.dx ?? 0), 540, LARGURA * folga, ALTURA * folga, c.prof)
+    return quadro(m, 960 + (c.dx ?? 0), 540 + (c.dy ?? 0), LARGURA * folga, ALTURA * folga, c.prof)
   }
 
   private fogo(f: { x: number; y: number; w: number; h: number; prof: number; brilho?: number }, por1: (o: THREE.Object3D) => void) {
