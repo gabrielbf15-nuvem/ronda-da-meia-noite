@@ -33,7 +33,7 @@ function icones(): Plugin {
         for (const [, nome] of readFileSync(join(raiz, arq), 'utf8').matchAll(/['"`]([a-z0-9-]+)['"`]/g))
           if (nome && todos[nome]) usados[nome] = todos[nome].body
       }
-      return `export const ICONES = ${JSON.stringify(usados)}`
+      return `export default ${JSON.stringify(usados)}`
     },
   }
 }

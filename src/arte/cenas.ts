@@ -20,9 +20,13 @@ export interface Cena {
   olhos?: (Depois & { x: number; y: number; s: number; fase: number })[]
   pontos?: (Depois & { tipo: 'faiscas' | 'vagalumes' | 'brasas'; n: number; x: number; y: number; w: number; h: number })[]
   tropa?: Depois & { x: number; y: number; passo: boolean; escala?: number; espaco?: number }
+  /** Quinta silhueta ao fundo. Nenhum texto do jogo fala dela. */
+  quinto?: Depois & { x: number; y: number; escala: number }
   luta?: Depois & { prof: number }
   chuva?: boolean
   raios?: boolean
+  /** Mostra o desenho inteiro, sem cortar as bordas, e segura a câmera. */
+  inteira?: boolean
 }
 export interface OpcoesCena {
   noite?: boolean
@@ -30,6 +34,8 @@ export interface OpcoesCena {
   cavaleiros?: number
   fogo?: boolean
   chuva?: boolean
+  /** Peças do acampamento já construídas. */
+  campo?: string[]
 }
 
 const LUGAR: Record<LocalId, string> = {
@@ -51,28 +57,38 @@ export const OLHOS_FOGUEIRA = [
   { x: 1010, y: 752, s: 3.4, fase: 0.7 },
 ]
 
-const fogueira = (o: OpcoesCena): Cena => {
+const fogueira = (tipo: 'menu' | 'criacao' | 'acampamento') => (o: OpcoesCena): Cena => {
   const noite = o.noite ?? true
   const cor: Camada['cor'] = noite ? undefined : [1.25, 1.08, 1]
+  const tem = (nome: string) => o.campo?.includes(nome)
+  const peca = (nome: string, prof: number): Camada[] => (tem(nome) ? [{ img: `campo-${nome}`, prof, cor }] : [])
+  const gente = tipo !== 'criacao'
+  const roda = gente ? 'acampamento-roda' : 'campo-lenha'
   return {
     camadas: [
       { img: noite ? 'ceu-noite' : 'ceu-dia', prof: 34 },
       { img: 'acampamento-fundo', prof: 14, cor },
-      { img: 'acampamento-roda', prof: 10.4, cor, treme: true },
-      { img: 'acampamento-frente', prof: 9, cor, treme: true },
+      ...peca('curral', 13),
+      ...peca('barraca', 12),
+      ...(tipo === 'acampamento' ? [{ img: 'campo-inicio', prof: 11, cor }] : []),
+      ...peca('altar', 11),
+      ...peca('paiol', 10.6),
+      { img: gente ? 'acampamento-roda' : 'campo-lenha', prof: 10.4, cor, treme: true },
+      ...peca('cozinha', 10),
+      ...(gente ? [{ img: 'acampamento-frente', prof: 9, cor, treme: true }] : []),
       { img: 'capim-frente', prof: 8, vento: [0.005, 0.02, 0.14] },
     ],
-    fogos: [{ depois: 'acampamento-roda', x: 1240, y: 890, w: 230, h: 300, prof: 10.4 }],
+    fogos: [{ depois: roda, x: 1240, y: 890, w: 230, h: 300, prof: 10.4 }],
     nevoas: [
       { depois: 'acampamento-fundo', y: 770, h: 190, prof: 13, cor: noite ? '#8a7a96' : '#d9a06a', forca: 0.34 },
-      { depois: 'acampamento-frente', y: 960, h: 240, prof: 8.6, cor: '#5d5468', forca: 0.2 },
+      { depois: 'capim-frente', y: 960, h: 240, prof: 8.6, cor: '#5d5468', forca: 0.2 },
     ],
     olhos: noite ? OLHOS_FOGUEIRA.map((e) => ({ ...e, depois: 'acampamento-fundo' })) : [],
     pontos: [
-      { depois: 'acampamento-roda', tipo: 'faiscas', n: 46, x: 1240, y: 760, w: 330, h: 620 },
-      ...(noite ? [{ depois: 'acampamento-frente', tipo: 'vagalumes' as const, n: 38, x: 960, y: 830, w: 1850, h: 330 }] : []),
+      { depois: roda, tipo: 'faiscas', n: 46, x: 1240, y: 760, w: 330, h: 620 },
+      ...(noite ? [{ depois: 'capim-frente', tipo: 'vagalumes' as const, n: 38, x: 960, y: 830, w: 1850, h: 330 }] : []),
     ],
-    tropa: o.quinto ? { depois: 'acampamento-fundo', x: -400, y: 0, passo: false } : undefined,
+    quinto: o.quinto && tipo === 'acampamento' ? { depois: 'acampamento-fundo', x: 1130, y: 792, escala: 0.42 } : undefined,
   }
 }
 
@@ -123,7 +139,7 @@ const viagem = (o: OpcoesCena): Cena => ({
   tropa: { depois: 'viagem-chao', x: 1330, y: 872, passo: true, escala: 1, espaco: 235 },
 })
 
-export type NomeCena = 'menu' | 'acampamento' | 'mapa' | 'viagem' | `lugar:${LocalId}` | `batalha:${LocalId}`
+export type NomeCena = 'menu' | 'criacao' | 'acampamento' | 'mapa' | 'viagem' | `lugar:${LocalId}` | `batalha:${LocalId}`
 
 export const CENAS = new Proxy({} as Record<NomeCena, (o: OpcoesCena) => Cena>, {
   get(_, nome: string) {
@@ -132,9 +148,10 @@ export const CENAS = new Proxy({} as Record<NomeCena, (o: OpcoesCena) => Cena>, 
     if (nome === 'viagem') return viagem
     if (nome === 'mapa')
       return (): Cena => ({
+        inteira: true,
         camadas: [{ img: 'mapa', prof: 10 }],
         fogos: [{ depois: 'mapa', x: 90, y: 208, w: 46, h: 96, prof: 10, brilho: 13 }],
       })
-    return fogueira
+    return fogueira(nome === 'criacao' || nome === 'acampamento' ? nome : 'menu')
   },
 })

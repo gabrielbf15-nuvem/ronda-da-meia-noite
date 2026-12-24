@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { Batalha, ClasseId, Combatente, CriaturaId, EventoBatalha } from '../engine/tipos'
 import FIGURAS from './figuras.json'
-import { materialBrilho, materialFigura, materialFogo, por, quadro, type Palco } from './palco'
+import { materialBrilho, materialFigura, materialFogo, por, quadro, type Medida, type Palco } from './palco'
 
 const CRIATURA: Record<CriaturaId, [img: string, tamanho: number]> = {
   lobisomem: ['lobisomem', 1.95],
@@ -36,7 +36,7 @@ interface Figura {
   sombra: THREE.Mesh
   barra: [THREE.Mesh, THREE.Mesh]
   chama: THREE.Mesh | null
-  medida: { w: number; h: number; pe: number; escala: number }
+  medida: Medida
   tam: number
   x: number
   bote: number
@@ -79,7 +79,8 @@ export class Luta {
     const img = c.criatura ? `criatura-${nome}` : imagemClasse(c.classe!, c.montado)
     const mat = materialFigura(null)
     mat.uniforms.op!.value = 0
-    void this.palco.textura(img).then((t) => {
+    const roupa = c.integranteId && !c.criatura && !c.montado ? this.palco.roupas.get(c.integranteId) : undefined
+    void (roupa ? Promise.resolve(roupa.textura) : this.palco.textura(img)).then((t) => {
       mat.uniforms.mapa!.value = t
       mat.uniforms.op!.value = 1
     })
@@ -95,7 +96,7 @@ export class Luta {
       sombra: quadro(sombraMat, 0, 0, 1, 1, this.prof),
       barra: [simples('#120a0a', 0.75), simples(c.lado === 'ronda' ? '#d2402b' : '#f08a2c')],
       chama: c.criatura === 'mula' ? quadro(materialFogo(5), 0, 0, 1, 1, this.prof) : null,
-      medida: (FIGURAS as Record<string, Figura['medida']>)[img]!,
+      medida: roupa?.medida ?? (FIGURAS as Record<string, Medida>)[img]!,
       tam: tam * (c.chefe && c.criatura !== 'mula' && c.criatura !== 'general' ? 1.25 : 1),
       x: c.x,
       bote: 0,
