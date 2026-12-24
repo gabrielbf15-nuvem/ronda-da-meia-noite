@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Batalha, Campanha, EventoAberto } from './tipos'
 import { agir, destinosPossiveis, falasDaFogueira, novaCampanha } from './campanha'
 import { EVENTOS } from './dados/eventos'
+import { passarHoras } from './efeitos'
 import { criarIntegrante } from './integrantes'
 import { APARENCIA_INICIAL, CLASSES_INICIAIS } from './protagonista'
 import { PERFIL_VAZIO } from './salvar'
@@ -146,6 +147,13 @@ describe('perdas', () => {
     const so = { ...c, integrantes: [c.integrantes[0]!] }
     expect(terminar(batalhaCom(so, 'lobisomem'), 'derrota', derrubar('protagonista')).final!.id).toBe('fogueiraApagada')
   })
+  it('o jogador que vira criatura e cai volta ferido, com trauma', () => {
+    const c = terminar(batalhaCom(noAcampamento(), 'lobisomem'), 'vitoria', (b) =>
+      Object.assign(b.combatentes.find((f) => f.id === 'protagonista')!, { criatura: 'transformado', lado: 'inimigo', corrupcao: 100, estado: 'caido', vida: 0 }))
+    expect(c.integrantes[0]).toMatchObject({ estado: 'ativo', atributos: { vitalidade: 1, corrupcao: 90 } })
+    expect(c.integrantes[0]!.traumas).toHaveLength(1)
+    expect(c.final).toBeNull()
+  })
   it('companheiro transformado some e volta como chefe', () => {
     let c = noAcampamento({ percurso: ['estancia'] })
     c = terminar(batalhaCom(c, 'lobisomem'), 'fuga', (b) => Object.assign(b.combatentes[1]!, { criatura: 'transformado', lado: 'inimigo', corrupcao: 100 }))
@@ -191,6 +199,41 @@ describe('amizades e rixas', () => {
     c = agir(c, { tipo: 'escolherCarta', cartaId: 'mandarEmbora' })
     expect(c.rixas).toHaveLength(0)
     expect(c.integrantes.filter((i) => i.estado === 'partiu')).toHaveLength(1)
+  })
+  it('discordar de novo pode tornar a rixa grave', () => {
+    const leve = { a: 'bento', b: 'cota', grave: false, mates: 0, motivo: '' }
+    const rixas = Array.from({ length: 60 }, (_, semente) =>
+      agir(abrir(noAcampamento({ semente, rixas: [leve] }), 'batalhaSemFim'), { tipo: 'escolherCarta', cartaId: 'revirarMortos' }))
+    const graves = rixas.filter((c) => c.rixas[0]!.grave)
+    expect(graves.length).toBeGreaterThan(0)
+    expect(graves.length).toBeLessThan(30)
+    for (const c of graves) expect(c.agendados.map((x) => x.evento)).toContain('umDosDois')
+  })
+  it('com duas rixas graves, resolver uma deixa a outra marcada', () => {
+    const rixa = (a: string, b: string) => ({ a, b, grave: true, mates: 0, motivo: '' })
+    for (const cartaId of ['mandarEmbora', 'dueloDeFaca']) {
+      const base = noAcampamento({ rixas: [rixa('bento', 'cota'), rixa('amaro', 'inacio')] })
+      base.integrantes.push(criarIntegrante('amaro'), criarIntegrante('inacio'))
+      const c = agir(abrir(base, 'umDosDois'), { tipo: 'escolherCarta', cartaId })
+      expect(c.rixas).toHaveLength(1)
+      expect(c.agendados.map((x) => x.evento)).toContain('umDosDois')
+    }
+  })
+  it('quem o jogador manda embora não aparece como quem fugiu', () => {
+    const c = agir(abrir(grave(), 'umDosDois'), { tipo: 'escolherCarta', cartaId: 'mandarEmbora' })
+    expect(c.diario.some((d) => d.texto.includes('foi embora para a rixa acabar'))).toBe(true)
+    expect(c.diario.some((d) => d.texto.includes('sem se despedir'))).toBe(false)
+  })
+  it('à noite, a corrupção que já entrou cresce', () => {
+    const noite = (corrupcao: number) => {
+      const c = noAcampamento({ hora: 20 })
+      c.integrantes[1]!.atributos.corrupcao = corrupcao
+      passarHoras(c, 2)
+      return c.integrantes[1]!.atributos.corrupcao - corrupcao
+    }
+    expect(noite(10)).toBe(0)
+    expect(noite(30)).toBe(3)
+    expect(noite(70)).toBe(6)
   })
   it('perder quem tem laço custa 25 de coragem', () => {
     for (let semente = 1; semente <= 40; semente++) {

@@ -469,7 +469,7 @@ function terminarBatalha(c: Campanha, b: Batalha) {
   }
   for (const { f, i } of voltaram) {
     if (f.criatura === 'transformado') {
-      if (f.estado === 'caido') morrer(c, i, 'Virou criatura e caiu pelas nossas mãos', mudancas)
+      if (f.estado === 'caido' && !i.protagonista) morrer(c, i, 'Virou criatura e caiu pelas nossas mãos', mudancas)
       else virarCriatura(c, i, mudancas)
     } else if (f.estado === 'caido') cair(c, i, b, mudancas)
     else if (f.estado === 'fugiu') {

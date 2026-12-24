@@ -4,7 +4,7 @@ import { CARTAS } from './dados/cartas'
 import { FINAIS, ITENS, RECURSOS } from './dados/mundo'
 import { CLASSES, PERSONAGENS, TRAUMAS } from './dados/personagens'
 import { acharAtivo, alvosDe, ativosDe, criarIntegrante, desequipar, mudarAtributo, mudarConfianca, traumatizar } from './integrantes'
-import { criarRixa, esquecerRelacoes } from './relacoes'
+import { agendarAcerto, criarRixa, esquecerRelacoes } from './relacoes'
 
 export type Mudancas = Consequencia['mudancas']
 
@@ -70,6 +70,8 @@ export function passarHoras(c: Campanha, horas: number) {
       mudarAtributo(i, 'coragem', -0.8)
       // Cabeça fraca é porta aberta para o que anda de noite.
       if (i.atributos.sanidade < 45) mudarAtributo(i, 'corrupcao', 0.6)
+      // O que já entrou chama mais. Rezar no altar segura.
+      if (i.atributos.corrupcao >= 20) mudarAtributo(i, 'corrupcao', i.atributos.corrupcao >= 60 ? 3 : 1.5)
     }
   }
 }
@@ -198,11 +200,13 @@ export function aplicar(c: Campanha, e: Efeito, mudancas: Mudancas, escolhido?: 
       const rixa = c.rixas.find((r) => r.grave)
       c.rixas = c.rixas.filter((r) => r !== rixa)
       if (rixa) dizer('A rixa acabou', true)
+      agendarAcerto(c)
       return
     }
     case 'rixaSeparada': {
       const rixa = c.rixas.find((r) => r.grave)
-      if (rixa) partir(c, acharAtivo(c, escolherUm(c, [rixa.a, rixa.b])), mudancas)
+      if (rixa) partir(c, acharAtivo(c, escolherUm(c, [rixa.a, rixa.b])), mudancas, true)
+      agendarAcerto(c)
       return
     }
     case 'final':
@@ -211,10 +215,11 @@ export function aplicar(c: Campanha, e: Efeito, mudancas: Mudancas, escolhido?: 
   }
 }
 
-export function partir(c: Campanha, i: Integrante, mudancas: Mudancas) {
+/** `porRixa`: saiu para a briga acabar, à vista de todos. Sem isso, some no escuro. */
+export function partir(c: Campanha, i: Integrante, mudancas: Mudancas, porRixa = false) {
   i.estado = 'partiu'
   for (const encaixe of ['arma', 'montaria', 'acessorio'] as const) desequipar(c, i, encaixe)
   esquecerRelacoes(c, i.id)
-  mudancas.push({ texto: `${i.nome} abandonou a Ronda`, bom: false })
-  anotar(c, `${i.nome} foi embora sem se despedir.`)
+  mudancas.push({ texto: porRixa ? `${i.nome} deixou a Ronda` : `${i.nome} abandonou a Ronda`, bom: false })
+  anotar(c, porRixa ? `${i.nome} foi embora para a rixa acabar.` : `${i.nome} foi embora sem se despedir.`)
 }
