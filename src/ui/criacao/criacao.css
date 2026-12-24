@@ -97,6 +97,9 @@
 }
 .cp-ficha h1 { font: 700 6.4rem/1 var(--titulo); color: var(--dourado-claro); }
 .cp-corpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 1.6rem -1.2rem 1.6rem -.8rem; padding: .6rem 1.2rem .6rem .8rem; scrollbar-color: var(--couro) transparent; }
+/* há mais opções abaixo: o fim da lista some aos poucos e uma seta aponta para baixo */
+.cp-tem-mais { -webkit-mask-image: linear-gradient(#000 calc(100% - 7rem), transparent); mask-image: linear-gradient(#000 calc(100% - 7rem), transparent); }
+.cp-seta { align-self: center; width: 1.6rem; height: 1.6rem; margin: -3.4rem 0 1.4rem; border: solid var(--dourado-claro); border-width: 0 .4rem .4rem 0; rotate: 45deg; pointer-events: none; }
 .cp-linha { position: relative; display: grid; grid-template-columns: 17rem minmax(0, 1fr); align-items: center; gap: 0 1.6rem; }
 .cp-linha + .cp-linha { margin-top: 1.4rem; }
 /* legend não entra na grade em todos os navegadores: fica solta, na primeira coluna */

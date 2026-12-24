@@ -64,7 +64,14 @@ export function CriarPersonagem({ classes, aoConfirmar, aoVoltar }: Props) {
   const [classe, setClasse] = useState<ClasseInicial>('lanceiro')
   const [aparencias, setAparencias] = useState(APARENCIA_INICIAL)
   const [nome, setNome] = useState('')
+  /** O último nome que veio do sorteio. Se ainda for o atual, acompanha a troca de corpo. */
+  const [sorteado, setSorteado] = useState('')
   const aparencia = aparencias[classe]
+  const sortear = (corpo: Aparencia['corpo']) => {
+    const novo = sortearNome(corpo, nome)
+    setNome(novo)
+    setSorteado(novo)
+  }
   const titulo = useRef<HTMLHeadingElement>(null)
   const primeira = useRef(true)
 
@@ -97,7 +104,11 @@ export function CriarPersonagem({ classes, aoConfirmar, aoVoltar }: Props) {
             nome={nome}
             titulo={titulo}
             aoNomear={setNome}
-            aoMudar={(parte) => setAparencias((a) => ({ ...a, [classe]: { ...a[classe], ...parte } }))}
+            aoSortear={() => sortear(aparencia.corpo)}
+            aoMudar={(parte) => {
+              if (parte.corpo && parte.corpo !== aparencia.corpo && nome && nome === sorteado) sortear(parte.corpo)
+              setAparencias((a) => ({ ...a, [classe]: { ...a[classe], ...parte } }))
+            }}
             aoVoltar={() => setEtapa('classe')}
             aoConfirmar={() => aoConfirmar({ nome: nome.trim(), classe, aparencia })}
           />
@@ -164,12 +175,13 @@ function EscolherClasse({ classes, classe, aparencias, titulo, aoEscolher, aoSeg
   )
 }
 
-function Montar({ classe, aparencia, nome, titulo, aoNomear, aoMudar, aoVoltar, aoConfirmar }: {
+function Montar({ classe, aparencia, nome, titulo, aoNomear, aoSortear, aoMudar, aoVoltar, aoConfirmar }: {
   classe: ClasseInicial
   aparencia: Aparencia
   nome: string
   titulo: React.RefObject<HTMLHeadingElement | null>
   aoNomear: (n: string) => void
+  aoSortear: () => void
   aoMudar: (parte: Partial<Aparencia>) => void
   aoVoltar: () => void
   aoConfirmar: () => void
@@ -177,6 +189,20 @@ function Montar({ classe, aparencia, nome, titulo, aoNomear, aoMudar, aoVoltar, 
   const [erro, setErro] = useState<string | null>(null)
   const id = useId()
   const campo = useRef<HTMLInputElement>(null)
+  const lista = useRef<HTMLDivElement>(null)
+  const [temMais, setTemMais] = useState(false)
+  useEffect(() => {
+    const el = lista.current!
+    const ver = () => setTemMais(el.scrollHeight - el.clientHeight - el.scrollTop > 8)
+    const olho = new ResizeObserver(ver)
+    olho.observe(el)
+    for (const filho of el.children) olho.observe(filho)
+    el.addEventListener('scroll', ver, { passive: true })
+    return () => {
+      olho.disconnect()
+      el.removeEventListener('scroll', ver)
+    }
+  }, [aparencia.corpo])
   const nomear = (n: string) => {
     aoNomear(n)
     setErro(null)
@@ -197,7 +223,7 @@ function Montar({ classe, aparencia, nome, titulo, aoNomear, aoMudar, aoVoltar, 
       }}
     >
       <h1 ref={titulo} tabIndex={-1}>{nomeDaClasse(classe, aparencia.corpo)}</h1>
-      <div className="cp-corpo">
+      <div ref={lista} className={`cp-corpo ${temMais ? 'cp-tem-mais' : ''}`}>
         <div className="cp-linha">
           <label htmlFor={id}>Nome</label>
           <div className="cp-campo">
@@ -216,7 +242,7 @@ function Montar({ classe, aparencia, nome, titulo, aoNomear, aoMudar, aoVoltar, 
               aria-invalid={erro !== null}
               aria-describedby={erro ? `${id}-erro` : undefined}
             />
-            <Botao icone="perspective-dice-six-faces-random" onClick={() => nomear(sortearNome(aparencia.corpo, nome))}>Sortear</Botao>
+            <Botao icone="perspective-dice-six-faces-random" onClick={() => { aoSortear(); setErro(null) }}>Sortear</Botao>
           </div>
           {erro && <p id={`${id}-erro`} className="cp-erro" role="alert">{erro}</p>}
         </div>
@@ -231,6 +257,7 @@ function Montar({ classe, aparencia, nome, titulo, aoNomear, aoMudar, aoVoltar, 
         <Escolha titulo="Cabeça" valores={COBERTURAS} atual={aparencia.cobertura} nomes={NOMES.cobertura} aoMudar={(cobertura) => aoMudar({ cobertura })} />
         <Cores titulo="Roupa" cores={ROUPAS} atual={aparencia.roupa} aoMudar={(roupa) => aoMudar({ roupa })} />
       </div>
+      {temMais && <span className="cp-seta" aria-hidden="true" />}
       <footer className="cp-pe">
         <Botao onClick={aoVoltar}>Trocar classe</Botao>
         <Botao onClick={() => aoMudar(sortearAparencia(aparencia.corpo))}>Sortear aparência</Botao>
