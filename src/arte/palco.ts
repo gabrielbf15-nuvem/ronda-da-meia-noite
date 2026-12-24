@@ -322,7 +322,7 @@ export class Palco {
         const n = Math.min(5, Math.max(1, op.cavaleiros ?? 3))
         if (op.quinto) por1(this.cavaleiro('tropa-verde', x - n * espaco * 0.86 - 60, y - 16, escala * 0.72, c.prof, passo, 0.6, true))
         for (let k = n - 1; k >= 0; k--)
-          por1(this.cavaleiro(quem[k]!, x - k * espaco, y + (k % 2) * 10, escala * (k % 2 ? 1.03 : 1), c.prof, passo, k * 0.37))
+          por1(this.cavaleiro(k === 0 && this.texturas.has('tropa-eu') ? 'tropa-eu' : quem[k]!, x - k * espaco, y + (k % 2) * 10, escala * (k % 2 ? 1.03 : 1), c.prof, passo, k * 0.37))
       }
       if (conf.quinto?.depois === c.img)
         por1(this.cavaleiro('tropa-verde', conf.quinto.x, conf.quinto.y, conf.quinto.escala, c.prof, false, 0, true))
@@ -368,6 +368,13 @@ export class Palco {
     const t = new THREE.CanvasTexture(f.canvas)
     t.premultiplyAlpha = true
     this.roupas.set(integranteId, { textura: t, medida: { w: f.canvas.width, h: f.canvas.height, pe: f.pe, escala: f.escala } })
+  }
+
+  /** O protagonista a cavalo, na mesma folha de 8 quadros das outras tropas. */
+  montar(folha: HTMLCanvasElement) {
+    const t = new THREE.CanvasTexture(folha)
+    t.premultiplyAlpha = true
+    this.texturas.set('tropa-eu', t)
   }
 
   private camada(c: Camada, t: THREE.Texture) {

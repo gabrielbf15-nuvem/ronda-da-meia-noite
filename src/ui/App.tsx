@@ -6,7 +6,7 @@ import { agir, apagar, CARTAS, CLASSES, carregar, carregarPerfil, CRIATURAS, des
 import type { ClasseInicial } from '../engine/protagonista'
 import type { Acao, Campanha, LocalId, NivelId, Perfil } from '../engine/tipos'
 import { Botao, usarConfiguracoes } from './comum'
-import { CriarPersonagem, desenharPersonagem } from './criacao'
+import { CriarPersonagem, desenharMontado, desenharPersonagem } from './criacao'
 import { Menu } from './menu'
 import { Acampamento } from './telas/Acampamento'
 import { BatalhaTela } from './telas/BatalhaTela'
@@ -101,6 +101,7 @@ export function App() {
   useEffect(() => {
     if (!palco || !eu?.aparencia) return
     palco.vestir(eu.id, desenharPersonagem(eu.classe as ClasseInicial, eu.aparencia))
+    palco.montar(desenharMontado(eu.classe as ClasseInicial, eu.aparencia))
     // só refaz quando a figura muda, não a cada ação da campanha
   }, [palco, chaveEu])
 

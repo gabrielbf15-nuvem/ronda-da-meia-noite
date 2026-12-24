@@ -97,6 +97,7 @@ ul, ol { list-style: none; }
 .rixa { color: #f0a08a; }
 .causo { margin-bottom: 1.4rem; }
 .causo strong { display: block; color: var(--dourado); }
+.lista + .nota-historica { margin-top: 2.4rem; }
 .nota-historica p { margin-bottom: 1.2rem; }
 .nota-historica a { color: var(--dourado); }
 .batalha .mao-carta { position: relative; }

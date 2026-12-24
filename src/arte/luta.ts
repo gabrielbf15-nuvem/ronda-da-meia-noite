@@ -260,7 +260,7 @@ export class Luta {
         for (const b of lutando) {
           if (a.c.id >= b.c.id) continue
           const mesmo = a.c.lado === b.c.lado
-          const minimo = (largura(a) + largura(b)) * (mesmo ? 0.72 : 1.15)
+          const minimo = (largura(a) + largura(b)) * (mesmo ? 0.88 : 1.15)
           // aliados ficam sempre à esquerda dos inimigos quando se encostam
           const [e, d] = mesmo ? (a.lugar < b.lugar || (a.lugar === b.lugar && a.c.id < b.c.id) ? [a, b] : [b, a]) : a.c.lado === 'ronda' ? [a, b] : [b, a]
           const falta = minimo - (d.lugar - e.lugar)
