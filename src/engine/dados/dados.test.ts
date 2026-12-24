@@ -16,8 +16,8 @@ const todosOsEfeitos: Efeito[] = [
 describe('quantidades da primeira versão (seção 14 do texto do jogo)', () => {
   it('tem o que foi pedido', () => {
     expect(Object.values(CARTAS).filter((c) => !c.secreta)).toHaveLength(52)
-    expect(Object.keys(PERSONAGENS)).toHaveLength(8)
-    expect(EVENTOS_ALEATORIOS).toHaveLength(21)
+    expect(Object.keys(PERSONAGENS)).toHaveLength(9)
+    expect(EVENTOS_ALEATORIOS).toHaveLength(22)
     expect(new Set(Object.values(REGIOES).map((r) => r.area)).size).toBe(3)
     expect(criaturas('criatura').length).toBeGreaterThanOrEqual(6)
     expect(criaturas('chefe').map((c) => c.id)).toEqual(expect.arrayContaining(['mula', 'general']))
@@ -52,6 +52,13 @@ describe('referências entre os dados', () => {
     }
     for (const r of Object.values(REGIOES)) expect(EVENTOS).toHaveProperty(r.missao)
     for (const id of CARTAS_INICIAIS) expect(CARTAS).toHaveProperty(id)
+  })
+
+  it('toda pessoa da Ronda pode ser encontrada na história, e o encontro some depois que ela entra', () => {
+    const recrutados = new Set(todosOsEfeitos.flatMap((e) => (e.tipo === 'recrutar' ? [e.personagem] : [])))
+    for (const id of Object.keys(PERSONAGENS)) expect(recrutados, id).toContain(id)
+    const pessoas = [...EVENTOS_ALEATORIOS.map((id) => EVENTOS[id]!)].flatMap((e) => (e.se ?? []).flatMap((x) => (x.tipo === 'desconhecido' ? [x.personagem] : [])))
+    expect(pessoas.sort()).toEqual(['cirilo', 'firmina', 'francisco', 'gumercindo', 'rosa'])
   })
 
   it('as dez cartas de destino podem ser ganhas e todas as consequências acontecem', () => {

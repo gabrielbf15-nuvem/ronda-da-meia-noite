@@ -9,7 +9,7 @@ import { jogarBatalha } from './simulador'
 
 const pedido = (mudar: Partial<PedidoDeBatalha> = {}): PedidoDeBatalha => ({
   encontro: ENCONTROS.lobisomem!, semente: 7, noite: false, formacao: 'linha', estrategia: 'equilibrio',
-  grupo: ['bento', 'cota', 'ibere'].map((id, n) => ({ integrante: criarIntegrante(id), fileira: (['frente', 'retaguarda', 'meio'] as const)[n]! })),
+  grupo: ['bento', 'sinha', 'sete'].map((id, n) => ({ integrante: criarIntegrante(id), fileira: (['frente', 'retaguarda', 'meio'] as const)[n]! })),
   cartas: ['golpeDeAdaga', 'lacoDeCouro', 'mateCompartilhado', 'tochaAcesa'],
   municao: 20, escala: 1, destino: [], verdadeDoGeneral: false, aceiro: false, ...mudar,
 })
@@ -130,8 +130,8 @@ describe('laços, rixas e Lugar Vago', () => {
     let lacos = 0
     for (let semente = 1; semente <= 10; semente++) {
       let daVez = 0
-      const b = criarBatalha(pedido({ semente, lacos: [{ a: 'bento', b: 'cota' }] }))
-      de(b, 'cota').vida = 30
+      const b = criarBatalha(pedido({ semente, lacos: [{ a: 'bento', b: 'sinha' }] }))
+      de(b, 'sinha').vida = 30
       de(b, 'inimigo-0').x = 0.1
       ate(b, () => false, (x) => { daVez += x.eventos.filter((e) => e.tipo === 'laco').length })
       expect(daVez).toBeLessThanOrEqual(1)
@@ -140,7 +140,7 @@ describe('laços, rixas e Lugar Vago', () => {
     expect(lacos).toBeGreaterThan(0)
   })
   it('a rixa tira 10 de coragem só se os dois forem', () => {
-    const inicial = pedido({ rixas: [{ a: 'bento', b: 'cota' }] })
+    const inicial = pedido({ rixas: [{ a: 'bento', b: 'sinha' }] })
     expect(de(criarBatalha(inicial), 'bento').coragem).toBe(65)
     expect(de(criarBatalha({ ...inicial, grupo: inicial.grupo.slice(0, 1) }), 'bento').coragem).toBe(75)
   })
@@ -156,7 +156,7 @@ describe('laços, rixas e Lugar Vago', () => {
 
 describe('medo e corrupção', () => {
   const comAtributos = (atributos: object, classe?: ClasseId) =>
-    ['bento', 'cota', 'ibere'].map((id) => {
+    ['bento', 'sinha', 'sete'].map((id) => {
       const i = criarIntegrante(id)
       if (classe) i.classe = classe
       Object.assign(i.atributos, atributos)
