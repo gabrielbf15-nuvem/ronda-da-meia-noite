@@ -219,7 +219,8 @@ export interface EventoAberto {
   tipo: Evento['tipo']
   texto: string
   fala: { quem: string; texto: string } | null
-  escolhas: (Omit<Escolha, 'desfechos' | 'se'>)[]
+  /** `ajuda` diz qual classe presente melhora as chances. */
+  escolhas: (Omit<Escolha, 'desfechos' | 'se'> & { ajuda?: string })[]
 }
 
 /** O que aconteceu depois da escolha. Mostrar na fase 'consequencia'. */
@@ -228,6 +229,8 @@ export interface Consequencia {
   texto: string
   /** Mudanças já aplicadas, prontas para exibir: "Moedas +20", "Perdeu Dona Cota". */
   mudancas: { texto: string; bom: boolean }[]
+  /** Por que deu nisso, quando uma classe pesou na sorte. */
+  motivo?: string
 }
 
 // ---------------------------------------------------------------- batalha
@@ -316,6 +319,7 @@ export interface Combatente {
     proximoAtaque: number; proximaHabilidade: number; imobilizadoAte: number
     protetorAte: number; focoAte: number; levantou: boolean; golpes: number
     traumas: TraumaId[]
+    fileira: Fileira; recuando: boolean; ultimoFogo: number
     mods: { tipo: 'forca' | 'vulneravel' | 'converter'; vezes: number; ate: number; so?: string; tipoDano?: TipoDano }[]
   }
 }
@@ -365,6 +369,10 @@ export interface Batalha {
   /** Sobra de tempo menor que um passo da simulação. */
   resto: number
   verdadeDoGeneral: boolean
+  /** Cartas de destino que valem nesta batalha. */
+  destino: string[]
+  aceiro: boolean
+  invocacoes: number
 }
 
 export interface Encontro {
@@ -423,7 +431,14 @@ export interface Campanha {
   diario: { dia: number; hora: number; texto: string }[]
   /** O Quinto Cavaleiro está ao fundo. Mostrar sem nenhum aviso. */
   quintoCavaleiro: boolean
+  /** Cartas do acampamento já usadas desde o último descanso. */
+  usadasHoje: string[]
+  caidos: Caido[]
+  /** O que veio de campanhas anteriores. */
+  legado: { eventosVistos: string[]; caidos: Caido[]; ultimoFinal: FinalId | null }
 }
+
+export interface Caido { nome: string; classe: ClasseId; causa: string }
 
 export type Acao =
   // acampamento
@@ -459,5 +474,11 @@ export interface Perfil {
   criaturas: CriaturaId[]
   cartas: string[]
   finais: FinalId[]
+  /** Campanhas terminadas. */
   campanhas: number
+  eventos: string[]
+  caidos: Caido[]
+  ultimoFinal: FinalId | null
+  /** Semente da última campanha contada, para não contar duas vezes. */
+  ultimaCampanha: number | null
 }
