@@ -51,18 +51,11 @@ ul, ol { list-style: none; }
 .conversa strong { display: block; margin-bottom: .8rem; font: 700 4.4rem/1 var(--titulo); color: var(--dourado); }
 .conversa p { font-size: var(--t-fala); line-height: 1.2; text-shadow: 0 .2rem 1rem #000; text-wrap: pretty; }
 .falante { flex: none; width: 46rem; margin-left: -8rem; display: block; }
-.retrato.falante { width: 34rem; height: 40rem; margin-left: 0; background: none; }
+.retrato.falante { width: 28rem; height: 28rem; margin: 0 0 5rem 4.5rem; }
 
 .retrato { display: block; flex: none; width: 10rem; height: 10rem; border-radius: .8rem; overflow: hidden; background: #2c2029; position: relative; }
-.retrato img, .retrato canvas { position: absolute; height: 260%; width: auto; top: -6%; left: 50%; transform: translateX(-34%); }
-.retrato-benzedeira img, .retrato-missioneiro img, .retrato-ocultista img { transform: translateX(-32%); top: -14%; }
-.retrato-domador img { top: -46%; transform: translateX(-38%); }
-.retrato-lanceiro img, .retrato-desertor img { transform: translateX(-46%); }
-.retrato-guerrilheiro img { transform: translateX(-44%); }
-.retrato-payador img { transform: translateX(-45%); height: 220%; }
-.retrato-rastreador img, .retrato-atirador img { transform: translateX(-35%); height: 220%; }
-.retrato-tropeiro img { transform: translateX(-26%); }
-.retrato-mascate img { transform: translateX(-52%); }
+.retrato img { position: absolute; max-width: none; }
+.retrato canvas { display: block; width: 100%; height: 100%; }
 
 /* ---------- folha: consequência e final */
 .consequencia, .final { align-items: stretch; }
@@ -99,6 +92,8 @@ ul, ol { list-style: none; }
 .bolso .icone { color: var(--dourado); }
 .colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
 .colunas p { margin-bottom: 1.8rem; text-wrap: pretty; }
+.confianca { margin: .6rem 0 -.6rem; font-size: var(--t-pequeno); font-weight: 700; }
+.nota { margin-bottom: 1.8rem; color: #f0b59a; }
 .fazer { display: inline-flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
 .linha-acao { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem 2.4rem; }
 .linha-fixa { position: sticky; top: -1rem; z-index: 3; margin-bottom: 2rem; padding: 1.4rem 2rem; border-radius: .8rem; background: #38221c; }
@@ -112,7 +107,7 @@ ul, ol { list-style: none; }
 .usando { padding: 1rem 1.4rem; margin: 0 -1.4rem; border-radius: .8rem; background: #38221c; }
 .fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(60rem, 1fr)); gap: 3rem 4rem; }
 .ficha { display: flex; gap: 2rem; }
-.ficha .retrato { width: 15rem; height: 18rem; }
+.ficha .retrato { width: 14rem; height: 14rem; }
 .ficha-corpo { flex: 1; min-width: 0; }
 .painel-jogo .ficha h3 { margin: 0 0 .8rem; color: var(--pergaminho); }
 .ficha-barras { display: grid; gap: .3rem; }
@@ -241,7 +236,7 @@ ul, ol { list-style: none; }
 .compacto .evento .carta .icone, .compacto .recompensa .carta .icone { width: 6.4rem !important; height: 6.4rem !important; }
 .compacto .carta-nome { font-size: 2.8rem; }
 .compacto .falante { width: 21rem; margin-left: -3rem; }
-.compacto .retrato.falante { width: 15rem; height: 18rem; margin-left: 0; }
+.compacto .retrato.falante { width: 13rem; height: 13rem; margin: 0 0 1.6rem 2rem; }
 .compacto .conversa { gap: .8rem; margin: 0 0 -1.2rem -2rem; }
 .compacto .conversa > div { padding-bottom: 1.6rem; }
 .compacto .conversa strong { font-size: 3rem; margin-bottom: .3rem; }
@@ -262,7 +257,7 @@ ul, ol { list-style: none; }
 .compacto .painel-corpo { padding: .6rem 2.4rem 2rem; }
 .compacto .colunas { gap: 3rem; }
 .compacto .fichas { grid-template-columns: repeat(auto-fill, minmax(46rem, 1fr)); gap: 2rem 3rem; }
-.compacto .ficha .retrato { width: 10rem; height: 13rem; }
+.compacto .ficha .retrato { width: 10rem; height: 10rem; }
 .compacto .lista .fazer { max-width: 18rem; }
 .compacto .botao { padding: 0 1.8rem .2rem; font-size: 2.9rem; }
 .compacto .ponto i { width: 3.4rem; height: 3.4rem; border-width: .35rem; }
@@ -311,3 +306,7 @@ ul, ol { list-style: none; }
 .reduzir-movimento .veu { transition: none; }
 .reduzir-movimento .numero { animation-name: ficar; }
 @keyframes ficar { from, 80% { opacity: 1; } to { opacity: 0; } }
+/* em tela mais larga que 16:9 a mesa some no escuro, em vez de acabar num corte */
+@media (min-aspect-ratio: 17/9) {
+  .mapa-folha::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #000, transparent 6%, transparent 94%, #000); }
+}

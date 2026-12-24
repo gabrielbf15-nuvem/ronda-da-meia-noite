@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CARTAS, CLASSES, CRIATURAS, faixaDeCorrupcao, ITENS, MELHORIAS, PERSONAGENS, precoDeRecrutar, precoDoItem, precoDoRecurso, RECURSOS, TRAUMAS, vitalidadeTotal } from '../../engine'
 import type { Acao, Encaixe, FaixaCorrupcao, Integrante, RecursoId } from '../../engine/tipos'
 import { BarraAtributo, Botao, CartaVisual, Icone, Painel } from '../comum'
-import { ativos, ATRIBUTOS, impedimento, usarJogo } from './jogo'
+import { ativos, ATRIBUTOS, impedimento, noite, usarJogo } from './jogo'
 import { Retrato } from './Retrato'
 import { objetivo, Topo } from './Topo'
 
@@ -26,23 +26,26 @@ const CORRUPCAO: Record<FaixaCorrupcao, string> = {
 }
 
 /** Botão de uma ação do motor. Se a regra não deixa, mostra o motivo. */
-function Fazer({ acao, children, principal, depois }: { acao: Acao; children: React.ReactNode; principal?: boolean; depois?: () => void }) {
+function Fazer({ acao, children, principal, depois, calado }: { acao: Acao; children: React.ReactNode; principal?: boolean; calado?: boolean; depois?: () => void }) {
   const { c, fazer } = usarJogo()
   const motivo = impedimento(c, acao)
   return (
     <span className="fazer">
       <Botao tipo={principal ? 'principal' : 'simples'} disabled={!!motivo} onClick={() => fazer(acao) && depois?.()}>{children}</Botao>
-      {motivo && <small className="motivo">{motivo}</small>}
+      {motivo && !calado && <small className="motivo">{motivo}</small>}
     </span>
   )
 }
+
+/** De noite o comércio e a vizinhança fecham: um aviso só, em vez de um por linha. */
+const Fechado = () => <p className="nota">De noite ninguém abre a porta. Volta de dia.</p>
 
 function Ficha({ i, children }: { i: Integrante; children?: React.ReactNode }) {
   const classe = CLASSES.find((k) => k.id === i.classe)!
   const corr = CORRUPCAO[faixaDeCorrupcao(i.atributos.corrupcao)]
   return (
     <li className="ficha">
-      <Retrato id={i.id} classe={i.classe} />
+      <Retrato de={i} classe={i.classe} />
       <div className="ficha-corpo">
         <h3>{i.nome} <small>{classe.nome}</small></h3>
         <div className="ficha-barras">
@@ -117,12 +120,13 @@ function Mate() {
         ))}
       </ul>
       <h3>Gente que aceitaria vir</h3>
+      {noite(c.hora) && <Fechado />}
       <ul className="lista">
         {PERSONAGENS.filter((p) => !conhecidos.has(p.id)).map((p) => (
           <li key={p.id}>
             <Retrato classe={p.classe} />
             <span><strong>{p.nome}, {CLASSES.find((k) => k.id === p.classe)?.nome}</strong>{p.bio}</span>
-            <Fazer acao={{ tipo: 'recrutar', personagemId: p.id }}>{precoDeRecrutar(c, p.id)} moedas</Fazer>
+            <Fazer calado={noite(c.hora)} acao={{ tipo: 'recrutar', personagemId: p.id }}>{precoDeRecrutar(c, p.id)} moedas</Fazer>
           </li>
         ))}
       </ul>
@@ -175,19 +179,20 @@ function Comercio({ encaixes, recursos }: { encaixes: Encaixe[]; recursos?: bool
   return (
     <section>
       <h3>Comprar</h3>
+      {noite(c.hora) && <Fechado />}
       <ul className="lista">
         {recursos && (Object.keys(RECURSOS) as RecursoId[]).filter((r) => r !== 'moedas').map((r) => (
           <li key={r}>
             <Icone nome={r === 'municao' ? 'chumbo' : RECURSOS[r].icone} tamanho={5} />
             <span><strong>{RECURSOS[r].nome}</strong>Mais {RECURSOS[r].lote}</span>
-            <Fazer acao={{ tipo: 'comprarRecurso', recurso: r as Exclude<RecursoId, 'moedas'> }}>{precoDoRecurso(c, r)} moedas</Fazer>
+            <Fazer calado={noite(c.hora)} acao={{ tipo: 'comprarRecurso', recurso: r as Exclude<RecursoId, 'moedas'> }}>{precoDoRecurso(c, r)} moedas</Fazer>
           </li>
         ))}
         {ITENS.filter((x) => encaixes.includes(x.encaixe)).map((x) => (
           <li key={x.id}>
             <Icone nome={x.icone} tamanho={5} />
             <span><strong>{x.nome}</strong>{x.descricao}</span>
-            <Fazer acao={{ tipo: 'comprarItem', itemId: x.id }}>{precoDoItem(c, x.id)} moedas</Fazer>
+            <Fazer calado={noite(c.hora)} acao={{ tipo: 'comprarItem', itemId: x.id }}>{precoDoItem(c, x.id)} moedas</Fazer>
           </li>
         ))}
       </ul>

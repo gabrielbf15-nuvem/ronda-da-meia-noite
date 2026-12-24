@@ -11,7 +11,7 @@ function Falante({ quem }: { quem: string }) {
   if (/tom[aá]s/i.test(quem)) return <img className="falante" src={imagemArte('tomas')} alt="" />
   const i = ativos(c).find((x) => x.nome === quem || x.id === quem)
   const classe = i?.classe ?? PERSONAGENS.find((p) => p.nome === quem || p.id === quem)?.classe
-  return classe ? <Retrato id={i?.id} classe={classe} className="falante" /> : null
+  return classe ? <Retrato de={i} classe={classe} className="falante" /> : null
 }
 
 export function EventoTela() {
@@ -29,7 +29,7 @@ export function EventoTela() {
   useEffect(() => {
     const tecla = (k: KeyboardEvent) => {
       const carta = e.escolhas[Number(k.key) - 1]
-      if (carta) escolher(carta.id)
+      if (carta && !carta.bloqueada) escolher(carta.id)
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
@@ -43,12 +43,12 @@ export function EventoTela() {
       </section>
       <section className="evento-baixo">
         <div className="conversa">
-          {e.conversa && (
+          {e.fala && (
             <>
-              <Falante quem={e.conversa.quem} />
+              <Falante quem={e.fala.quem} />
               <div>
-                <strong>{e.conversa.quem}</strong>
-                <p>{e.conversa.texto}</p>
+                <strong>{e.fala.quem}</strong>
+                <p>{e.fala.texto}</p>
               </div>
             </>
           )}
@@ -56,7 +56,7 @@ export function EventoTela() {
         <div className="mao" role="group" aria-label="Escolhe uma carta">
           {e.escolhas.map((carta) => (
             <div key={carta.id} className={`mao-carta ${saindo ? (saindo === carta.id ? 'mao-escolhida' : 'mao-descartada') : ''}`}>
-              <CartaVisual carta={carta} aviso={carta.ajuda} onClick={() => escolher(carta.id)} />
+              <CartaVisual carta={carta} desativada={!!carta.bloqueada} aviso={carta.bloqueada ?? carta.ajuda} onClick={() => escolher(carta.id)} />
             </div>
           ))}
         </div>

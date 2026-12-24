@@ -39,6 +39,8 @@ interface Figura {
   medida: Medida
   tam: number
   x: number
+  /** Para onde a figura vai depois de espalhar. */
+  lugar: number
   bote: number
   golpe: number
   tremor: number
@@ -71,7 +73,7 @@ export class Luta {
 
   /** Ponto dos pés no desenho. */
   static pes(c: Pick<Combatente, 'x' | 'faixa'>) {
-    return { x: 175 + c.x * 1570, y: 706 + c.faixa * 21 }
+    return { x: 175 + c.x * 1570, y: 700 + c.faixa * 25 }
   }
 
   private nova(c: Combatente): Figura {
@@ -99,6 +101,7 @@ export class Luta {
       medida: roupa?.medida ?? (FIGURAS as Record<string, Medida>)[img]!,
       tam: tam * (c.chefe && c.criatura !== 'mula' && c.criatura !== 'general' ? 1.25 : 1),
       x: c.x,
+      lugar: c.x,
       bote: 0,
       golpe: 0,
       tremor: 0,
@@ -211,12 +214,34 @@ export class Luta {
     this.efeito(m, 0.2)
   }
 
+  /** Afasta quem lutaria um em cima do outro. O motor só conhece a distância; aqui é só desenho. */
+  private espalhar() {
+    const lutando = [...this.figuras.values()].filter((f) => f.c.estado === 'lutando')
+    const largura = (f: Figura) => ((f.c.chefe ? 0.075 : 0.042) * f.tam) / 1.6
+    for (const f of lutando) f.lugar = f.c.x
+    for (let n = 0; n < 6; n++)
+      for (const a of lutando)
+        for (const b of lutando) {
+          if (a.c.id >= b.c.id) continue
+          const mesmo = a.c.lado === b.c.lado
+          const minimo = (largura(a) + largura(b)) * (mesmo ? 0.72 : 1.15)
+          // aliados ficam sempre à esquerda dos inimigos quando se encostam
+          const [e, d] = mesmo ? (a.lugar < b.lugar || (a.lugar === b.lugar && a.c.id < b.c.id) ? [a, b] : [b, a]) : a.c.lado === 'ronda' ? [a, b] : [b, a]
+          const falta = minimo - (d.lugar - e.lugar)
+          if (falta <= 0) continue
+          e.lugar -= falta / 2
+          d.lugar += falta / 2
+        }
+    for (const f of lutando) f.lugar = Math.min(1.02, Math.max(-0.02, f.lugar))
+  }
+
   passo(t: number, dt: number) {
     this.t = t
+    this.espalhar()
     const some = (v: number, k: number) => Math.max(0, v - dt * k)
     for (const f of this.figuras.values()) {
       const c = f.c
-      f.x += (c.x - f.x) * (1 - Math.exp(-dt * 9))
+      f.x += (f.lugar - f.x) * (1 - Math.exp(-dt * 9))
       f.bote = some(f.bote, 3.4)
       f.golpe = some(f.golpe, 5)
       f.tremor = some(f.tremor, 1.1)

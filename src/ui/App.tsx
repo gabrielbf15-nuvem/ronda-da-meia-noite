@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Palco } from '../arte/palco'
 import type { NomeCena, OpcoesCena } from '../arte/cenas'
 import { som } from '../arte/som'
-import { agir, apagar, CARTAS, carregar, carregarPerfil, CRIATURAS, novaCampanha, PERFIL_VAZIO, REGIOES, salvar } from '../engine'
+import { agir, apagar, CARTAS, CLASSES, carregar, carregarPerfil, CRIATURAS, novaCampanha, PERFIL_VAZIO, REGIOES, salvar } from '../engine'
+import type { ClasseInicial } from '../engine/protagonista'
 import type { Acao, Campanha, LocalId, Perfil } from '../engine/tipos'
 import { Botao, usarConfiguracoes } from './comum'
+import { CriarPersonagem, desenharPersonagem } from './criacao'
 import { Menu } from './menu'
 import { Acampamento } from './telas/Acampamento'
 import { BatalhaTela } from './telas/BatalhaTela'
@@ -30,8 +32,8 @@ ajustarEscala()
 
 const campoDe = (c: Campanha) => Object.entries(c.melhorias).filter(([, v]) => v > 0).map(([k]) => k)
 
-function cenaDe(c: Campanha | null, viajando: boolean): [NomeCena, OpcoesCena] {
-  if (!c) return ['menu', {}]
+function cenaDe(c: Campanha | null, viajando: boolean, criando: boolean): [NomeCena, OpcoesCena] {
+  if (!c) return [criando ? 'criacao' : 'menu', {}]
   const n = noite(c.hora)
   const cavaleiros = ativos(c).length
   // eventos do caminho acontecem em campo aberto; a missão, no próprio lugar
@@ -68,6 +70,7 @@ export function App() {
   const [c, setC] = useState<Campanha | null>(null)
   const [salva, setSalva] = useState<Campanha | null>(null)
   const [perfil, setPerfil] = useState<Perfil>(PERFIL_VAZIO)
+  const [criando, setCriando] = useState(false)
   const [destino, setDestino] = useState<LocalId | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; n: number } | null>(null)
   const { reduzirMovimento } = usarConfiguracoes()
@@ -89,6 +92,15 @@ export function App() {
     if (palco) palco.reduzir = reduzirMovimento
   }, [palco, reduzirMovimento])
 
+  // a figura que o jogador montou entra no lugar da figura da classe
+  const eu = c?.integrantes.find((i) => i.protagonista)
+  const chaveEu = eu?.aparencia ? JSON.stringify([eu.id, eu.classe, eu.aparencia]) : ''
+  useEffect(() => {
+    if (!palco || !eu?.aparencia) return
+    palco.vestir(eu.id, desenharPersonagem(eu.classe as ClasseInicial, eu.aparencia))
+    // só refaz quando a figura muda, não a cada ação da campanha
+  }, [palco, chaveEu])
+
   const noMenu = c === null
   useEffect(() => {
     if (!noMenu) return
@@ -96,7 +108,7 @@ export function App() {
     void carregarPerfil().then(setPerfil).catch(() => setPerfil(PERFIL_VAZIO))
   }, [noMenu])
 
-  const [cena, opcoes] = cenaDe(c, destino !== null)
+  const [cena, opcoes] = cenaDe(c, destino !== null, criando)
   const chaveCena = JSON.stringify([cena, opcoes])
   useEffect(() => {
     const [nome, op] = JSON.parse(chaveCena) as [NomeCena, OpcoesCena]
@@ -144,14 +156,24 @@ export function App() {
       <canvas ref={tela} className="palco" aria-hidden="true" />
       {palco && !palco.temWebGL && <div className={`fundo-parado fundo-${cena.split(':')[0]}`} />}
       <div className={`veu ${escuro ? 'veu-fechado' : ''}`} />
-      {!jogo && (
+      {!jogo && criando && (
+        <CriarPersonagem
+          classes={CLASSES}
+          aoVoltar={() => setCriando(false)}
+          aoConfirmar={(personagem) => {
+            guardar(novaCampanha({ personagem, perfil }))
+            setCriando(false)
+          }}
+        />
+      )}
+      {!jogo && !criando && (
         <Menu
           temJornada={salva !== null}
           resumoJornada={resumo}
           perfil={perfil}
           criaturas={CRIATURAS}
           cartas={CARTAS}
-          aoIniciar={() => guardar(novaCampanha({ perfil }))}
+          aoIniciar={() => setCriando(true)}
           aoContinuar={() => salva && setC(salva)}
         />
       )}

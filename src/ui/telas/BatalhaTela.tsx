@@ -7,7 +7,7 @@ import { Botao, CartaVisual, Icone } from '../comum'
 import { ATRIBUTOS, usarJogo } from './jogo'
 
 const VELOCIDADES = [1, 2, 4] as const
-const CORES = { vitalidade: '#d2402b', energia: '#5f9bd1', sanidade: '#ddd2b4', coragem: '#e2a63c', corrupcao: '#a868cf' }
+const CORES = { vitalidade: '#c83a26', energia: '#6fa34e', sanidade: '#5b93c9', coragem: '#e2a63c', corrupcao: '#9a5cc4' }
 const NOMES = { vitalidade: 'Vitalidade', energia: 'Energia', sanidade: 'Sanidade', coragem: 'Coragem', corrupcao: 'Corrupção' }
 const guardada = () => {
   const v = Number(localStorage.getItem('ronda.velocidade'))

@@ -116,7 +116,7 @@ const lugar = (id: Lugar) => (o: OpcoesCena): Cena => {
       { img: 'capim-frio', prof: 8.6, vento: [0.006, 0.06, 0.16], cor: o.noite ? undefined : [1.9, 1.1, 0.8] },
     ],
     nevoas: [{ depois: img, y: 640, h: 230, prof: 11, cor: o.noite ? '#8fb0b6' : '#e2a068', forca: 0.3 }],
-    tropa: { depois: img, x: 905, y: 760, passo: false, escala: 0.94, espaco: 190 },
+    tropa: { depois: img, x: 850, y: 712, passo: false, escala: 0.8, espaco: 165 },
     olhos: o.noite ? [{ depois: img, x: 1190, y: 632, s: 3.4, fase: 0.2 }, { depois: img, x: 1800, y: 640, s: 3.8, fase: 0.6 }] : [],
     pontos: o.noite && !chuva ? [{ depois: img, tipo: 'vagalumes', n: 16, x: 1200, y: 690, w: 1300, h: 170 }] : [],
     chuva,

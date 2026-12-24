@@ -25,7 +25,7 @@ export function Topo({ mostrar = ['moedas', 'comida', 'erva', 'municao', 'prata'
         </span>
         {mostrar.map((r) => (
           <span className="chip" key={r} title={RECURSOS[r].nome}>
-            <Icone nome={RECURSOS[r].icone} tamanho={3.2} />
+            <Icone nome={r === 'municao' ? 'chumbo' : RECURSOS[r].icone} tamanho={3.2} />
             <span className="so-leitor">{RECURSOS[r].nome}</span> {c.recursos[r]}
           </span>
         ))}
