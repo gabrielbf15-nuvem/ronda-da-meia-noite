@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Palco } from '../arte/palco'
 import type { NomeCena, OpcoesCena } from '../arte/cenas'
 import { som } from '../arte/som'
-import { agir, apagar, CARTAS, carregar, carregarPerfil, CRIATURAS, novaCampanha, REGIOES, salvar } from '../engine'
+import { agir, apagar, CARTAS, carregar, carregarPerfil, CRIATURAS, descobrirSegredo, NIVEIS, PERFIL_VAZIO, novaCampanha, REGIOES, salvar } from '../engine'
 import type { Acao, Campanha, LocalId, Perfil } from '../engine/tipos'
 import { Botao, usarConfiguracoes } from './comum'
 import { Menu } from './menu'
@@ -58,7 +58,7 @@ export function App() {
   const [escuro, setEscuro] = useState(true)
   const [c, setC] = useState<Campanha | null>(null)
   const [salva, setSalva] = useState<Campanha | null>(null)
-  const [perfil, setPerfil] = useState<Perfil | null>(null)
+  const [perfil, setPerfil] = useState<Perfil>(PERFIL_VAZIO)
   const [destino, setDestino] = useState<LocalId | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; n: number } | null>(null)
   const { reduzirMovimento } = usarConfiguracoes()
@@ -84,7 +84,7 @@ export function App() {
   useEffect(() => {
     if (!noMenu) return
     void carregar().then(setSalva).catch(() => setSalva(null))
-    void carregarPerfil().then(setPerfil).catch(() => setPerfil(null))
+    void carregarPerfil().then(setPerfil).catch(() => setPerfil(PERFIL_VAZIO))
   }, [noMenu])
 
   const [cena, opcoes] = cenaDe(c, destino !== null)
@@ -121,6 +121,12 @@ export function App() {
     }
   }, [c, guardar])
 
+  const toques = useRef(0)
+  const tocarOlhos = useCallback(() => {
+    toques.current++
+    if (toques.current === 3) void descobrirSegredo('lugarVago').then(carregarPerfil).then(setPerfil).catch(() => undefined)
+  }, [])
+
   const sair = useCallback(() => {
     if (c?.fase === 'final') void apagar().catch(() => undefined)
     setDestino(null)
@@ -142,7 +148,9 @@ export function App() {
           perfil={perfil}
           criaturas={CRIATURAS}
           cartas={CARTAS}
-          aoIniciar={() => guardar(novaCampanha())}
+          niveis={NIVEIS}
+          aoIniciar={(nivel) => guardar(novaCampanha({ nivel, perfil }))}
+          aoTocarOlhos={tocarOlhos}
           aoContinuar={() => salva && setC(salva)}
         />
       )}

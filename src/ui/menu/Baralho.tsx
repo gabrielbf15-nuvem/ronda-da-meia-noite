@@ -2,12 +2,15 @@ import { useState } from 'react'
 import type { Carta, CategoriaCarta } from '../../engine/tipos'
 import { CartaVisual, NOME_CATEGORIA, Painel } from '../comum'
 
-export function Baralho({ cartas, vistas, aoFechar }: { cartas: Carta[]; vistas: string[]; aoFechar: () => void }) {
+export function Baralho({ cartas: todas, vistas, segredos, aoFechar }: { cartas: Carta[]; vistas: string[]; segredos: string[]; aoFechar: () => void }) {
   const [categoria, setCategoria] = useState<CategoriaCarta | 'todas'>('todas')
+  // Carta secreta não entra nem na conta antes de ser descoberta.
+  const cartas = todas.filter((c) => !c.secreta || segredos.includes(c.id))
+  const conhecida = (c: Carta) => vistas.includes(c.id) || segredos.includes(c.id)
   const categorias = (Object.keys(NOME_CATEGORIA) as CategoriaCarta[]).filter((k) => cartas.some((c) => c.categoria === k))
-  const conhecidas = cartas.filter((c) => vistas.includes(c.id))
+  const conhecidas = cartas.filter(conhecida)
   const doFiltro = cartas.filter((c) => categoria === 'todas' || c.categoria === categoria)
-  const mostrar = doFiltro.filter((c) => vistas.includes(c.id))
+  const mostrar = doFiltro.filter(conhecida)
   const faltam = doFiltro.length - mostrar.length
   return (
     <Painel titulo="Baralho" aoFechar={aoFechar}>
