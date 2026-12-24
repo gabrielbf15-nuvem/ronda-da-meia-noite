@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Palco } from '../arte/palco'
 import type { NomeCena, OpcoesCena } from '../arte/cenas'
 import { som } from '../arte/som'
-import { agir, apagar, CARTAS, carregar, carregarPerfil, CRIATURAS, descobrirSegredo, NIVEIS, PERFIL_VAZIO, novaCampanha, REGIOES, salvar } from '../engine'
-import type { Acao, Campanha, LocalId, Perfil } from '../engine/tipos'
+import { agir, apagar, CARTAS, CLASSES, carregar, carregarPerfil, CRIATURAS, descobrirSegredo, NIVEIS, novaCampanha, PERFIL_VAZIO, REGIOES, salvar } from '../engine'
+import type { ClasseInicial } from '../engine/protagonista'
+import type { Acao, Campanha, LocalId, NivelId, Perfil } from '../engine/tipos'
 import { Botao, usarConfiguracoes } from './comum'
+import { CriarPersonagem, desenharPersonagem } from './criacao'
 import { Menu } from './menu'
 import { Acampamento } from './telas/Acampamento'
 import { BatalhaTela } from './telas/BatalhaTela'
@@ -28,27 +30,36 @@ function ajustarEscala() {
 }
 ajustarEscala()
 
-function cenaDe(c: Campanha | null, viajando: boolean): [NomeCena, OpcoesCena] {
-  if (!c) return ['menu', {}]
+const campoDe = (c: Campanha) => Object.entries(c.melhorias).filter(([, v]) => v > 0).map(([k]) => k)
+
+function cenaDe(c: Campanha | null, viajando: boolean, criando: boolean): [NomeCena, OpcoesCena] {
+  if (!c) return [criando ? 'criacao' : 'menu', {}]
   const n = noite(c.hora)
   const cavaleiros = ativos(c).length
+  // eventos do caminho acontecem em campo aberto; a missão, no próprio lugar
+  const missao = c.fila.length === 0 && c.percurso.length > 0
+  const onde = missao ? c.local : 'campo'
+  const noFogo = c.evento?.id === 'fogueiraDeTomas' || (c.fase === 'consequencia' && !c.evento && c.percurso.length > 0 && !c.encontro && c.fila.length === 0)
   if (viajando) return ['viagem', { noite: n, cavaleiros, quinto: c.quintoCavaleiro }]
   switch (c.fase) {
     case 'acampamento':
-      return ['acampamento', { noite: n, cavaleiros, quinto: c.quintoCavaleiro, campo: Object.entries(c.melhorias).filter(([, v]) => v > 0).map(([k]) => k) }]
+      return ['acampamento', { noite: n, cavaleiros, quinto: c.quintoCavaleiro, campo: campoDe(c) }]
+    case 'evento':
+    case 'consequencia':
+    case 'recompensa':
+      if (noFogo) return ['acampamento', { noite: n, cavaleiros, campo: campoDe(c) }]
+      return [`lugar:${onde}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), quinto: c.quintoCavaleiro }]
     case 'mapa':
       return ['mapa', {}]
     case 'preparacao':
     case 'batalha':
-      return [`batalha:${c.local}`, {
+      return [`batalha:${onde}`, {
         noite: n,
         chuva: chove(c),
         fogo: c.batalha?.combatentes.some((x) => x.criatura && FOGO.has(x.criatura)) ?? false,
       }]
     case 'final':
       return ['menu', { noite: true }]
-    default:
-      return [`lugar:${c.local}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), quinto: c.quintoCavaleiro }]
   }
 }
 
@@ -59,6 +70,8 @@ export function App() {
   const [c, setC] = useState<Campanha | null>(null)
   const [salva, setSalva] = useState<Campanha | null>(null)
   const [perfil, setPerfil] = useState<Perfil>(PERFIL_VAZIO)
+  /** A noite escolhida no menu, enquanto o personagem é montado. */
+  const [criando, setCriando] = useState<NivelId | null>(null)
   const [destino, setDestino] = useState<LocalId | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; n: number } | null>(null)
   const { reduzirMovimento } = usarConfiguracoes()
@@ -80,6 +93,15 @@ export function App() {
     if (palco) palco.reduzir = reduzirMovimento
   }, [palco, reduzirMovimento])
 
+  // a figura que o jogador montou entra no lugar da figura da classe
+  const eu = c?.integrantes.find((i) => i.protagonista)
+  const chaveEu = eu?.aparencia ? JSON.stringify([eu.id, eu.classe, eu.aparencia]) : ''
+  useEffect(() => {
+    if (!palco || !eu?.aparencia) return
+    palco.vestir(eu.id, desenharPersonagem(eu.classe as ClasseInicial, eu.aparencia))
+    // só refaz quando a figura muda, não a cada ação da campanha
+  }, [palco, chaveEu])
+
   const noMenu = c === null
   useEffect(() => {
     if (!noMenu) return
@@ -87,7 +109,7 @@ export function App() {
     void carregarPerfil().then(setPerfil).catch(() => setPerfil(PERFIL_VAZIO))
   }, [noMenu])
 
-  const [cena, opcoes] = cenaDe(c, destino !== null)
+  const [cena, opcoes] = cenaDe(c, destino !== null, criando !== null)
   const chaveCena = JSON.stringify([cena, opcoes])
   useEffect(() => {
     const [nome, op] = JSON.parse(chaveCena) as [NomeCena, OpcoesCena]
@@ -141,7 +163,17 @@ export function App() {
       <canvas ref={tela} className="palco" aria-hidden="true" />
       {palco && !palco.temWebGL && <div className={`fundo-parado fundo-${cena.split(':')[0]}`} />}
       <div className={`veu ${escuro ? 'veu-fechado' : ''}`} />
-      {!jogo && (
+      {!jogo && criando !== null && (
+        <CriarPersonagem
+          classes={CLASSES}
+          aoVoltar={() => setCriando(null)}
+          aoConfirmar={(personagem) => {
+            guardar(novaCampanha({ personagem, nivel: criando, perfil }))
+            setCriando(null)
+          }}
+        />
+      )}
+      {!jogo && criando === null && (
         <Menu
           temJornada={salva !== null}
           resumoJornada={resumo}
@@ -149,7 +181,7 @@ export function App() {
           criaturas={CRIATURAS}
           cartas={CARTAS}
           niveis={NIVEIS}
-          aoIniciar={(nivel) => guardar(novaCampanha({ nivel, perfil }))}
+          aoIniciar={setCriando}
           aoTocarOlhos={tocarOlhos}
           aoContinuar={() => salva && setC(salva)}
         />

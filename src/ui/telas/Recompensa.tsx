@@ -20,8 +20,13 @@ export function Recompensa() {
     <main className="tela recompensa">
       <Topo />
       <section className="recompensa-meio">
-        <h1>A Ronda venceu</h1>
+        <h1>{r.moedas > 0 ? 'O que ficou pelo caminho' : 'A noite dá uma carta'}</h1>
         {r.moedas > 0 && <p className="chip"><Icone nome="two-coins" tamanho={3.6} /> {r.moedas} moedas</p>}
+        {r.mudancas.length > 0 && (
+          <ul className="mudancas">
+            {r.mudancas.map((m) => <li key={m.texto} className={m.bom ? 'bom' : 'ruim'}>{m.texto}</li>)}
+          </ul>
+        )}
         <p>Escolhe uma carta para o baralho.</p>
         <div className="mao" role="group" aria-label="Cartas da recompensa">
           {r.cartas.map((carta) => (

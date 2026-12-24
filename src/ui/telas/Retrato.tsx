@@ -1,26 +1,42 @@
 import { useEffect, useRef } from 'react'
-import { imagemClasse } from '../../arte/luta'
-import type { ClasseId } from '../../engine/tipos'
-import { usarJogo } from './jogo'
+import FIGURAS from '../../arte/figuras.json'
+import type { Medida } from '../../arte/palco'
+import type { ClasseInicial } from '../../engine/protagonista'
+import type { ClasseId, Integrante } from '../../engine/tipos'
+import { desenharRetrato } from '../criacao'
 
-const arte = (n: string) => `${import.meta.env.BASE_URL}arte/${n}.webp`
+export const imagemArte = (n: string) => `${import.meta.env.BASE_URL}arte/${n}.webp`
 
-/** Busto de quem fala. Usa a figura que o jogador montou, se houver. */
-export function Retrato({ id, classe, className = '' }: { id?: string; classe: ClasseId; className?: string }) {
-  const { palco } = usarJogo()
-  const roupa = id ? palco?.roupas.get(id) : undefined
-  const ref = useRef<HTMLCanvasElement>(null)
+/** Onde fica o rosto em cada pose, nas unidades do desenho, a partir dos pés. */
+const ROSTO: Record<ClasseId, [number, number]> = {
+  lanceiro: [19, 160], benzedeira: [6, 158], payador: [2, 130], rastreador: [5, 131], domador: [-20, 160], missioneiro: [2, 162],
+  mascate: [2, 163], guerrilheiro: [32, 150], atirador: [5, 124], tropeiro: [2, 160], desertor: [2, 165], ocultista: [6, 162],
+}
+/** Lado do quadrado mostrado, nas mesmas unidades. */
+const JANELA = 72
+
+/** Busto de um integrante. O protagonista usa o rosto que o jogador montou. */
+export function Retrato({ classe, de, className = '' }: { classe: ClasseId; de?: Pick<Integrante, 'aparencia' | 'classe'>; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const chave = de?.aparencia ? JSON.stringify(de.aparencia) : ''
   useEffect(() => {
-    const img = roupa?.textura.image as HTMLCanvasElement | undefined
-    if (!img || !ref.current) return
-    ref.current.width = img.width
-    ref.current.height = img.height
-    ref.current.getContext('2d')?.drawImage(img, 0, 0)
-  }, [roupa])
+    if (!chave || !ref.current) return
+    ref.current.replaceChildren(desenharRetrato(classe as ClasseInicial, JSON.parse(chave), 320))
+  }, [chave, classe])
+  if (chave) return <span ref={ref} className={`retrato ${className}`} aria-hidden="true" />
+  const f = (FIGURAS as Record<string, Medida>)[`classe-${classe}`]!
+  const [x, y] = ROSTO[classe], lado = JANELA * f.escala
   return (
-    <span className={`retrato retrato-${classe} ${className}`} aria-hidden="true">
-      {roupa ? <canvas ref={ref} /> : <img src={arte(imagemClasse(classe))} alt="" />}
+    <span className={`retrato ${className}`} aria-hidden="true">
+      <img
+        src={imagemArte(`classe-${classe}`)}
+        alt=""
+        style={{
+          width: `${(f.w / lado) * 100}%`,
+          left: `${50 - ((f.pe * f.w + x * f.escala) / lado) * 100}%`,
+          top: `${50 - ((f.h - 6 - y * f.escala) / lado) * 100}%`,
+        }}
+      />
     </span>
   )
 }
-export const imagemArte = arte
