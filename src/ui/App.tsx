@@ -211,7 +211,7 @@ export function App() {
           aoContinuar={() => salva && setC(salva)}
           conta={estadoConta && !estadoConta.abrindo && (
             <Botao className="menu-conta" onClick={() => setContaAberta(true)}>
-              {estadoConta.conflito ? 'Escolher jornada' : estadoConta.usuario ? 'Tua conta' : 'Conta'}
+              {estadoConta.conflito || estadoConta.deOutraConta ? 'Escolher jornada' : estadoConta.usuario ? 'Tua conta' : 'Conta'}
             </Botao>
           )}
         />

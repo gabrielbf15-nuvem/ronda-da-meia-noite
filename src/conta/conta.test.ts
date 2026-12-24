@@ -50,15 +50,24 @@ class Nuvem {
   }
 }
 
+const cofreDe = (m: Map<string, string>) => ({
+  getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k),
+})
+
 /** Cada aparelho tem seu IndexedDB; `usar` põe o dele no lugar. */
 function novoAparelho(nuvem: Nuvem) {
   const banco = new IDBFactory()
   const cofre = new Map<string, string>()
   const servico = nuvem.aparelho()
-  const conta = new Conta(async () => servico, {
-    getItem: (k) => cofre.get(k) ?? null, setItem: (k, v) => void cofre.set(k, v), removeItem: (k) => void cofre.delete(k),
-  })
-  return { conta, usar: () => { globalThis.indexedDB = banco } }
+  const conta = new Conta(async () => servico, cofreDe(cofre))
+  /** Recarregar a página: conta nova na memória, mesmo cofre. `vencida` tira a sessão, como o Firebase faz. */
+  const recarregar = async (vencida: boolean) => {
+    if (vencida) await servico.sair()
+    const nova = new Conta(async () => servico, cofreDe(cofre))
+    await nova.abrir()
+    return nova
+  }
+  return { conta, recarregar, usar: () => { globalThis.indexedDB = banco } }
 }
 
 const E = 'a@b.com', S = 'segredo-1'
@@ -201,6 +210,45 @@ describe('conta', () => {
     expect(nuvem.fichas.size).toBe(0)
     expect(celular.conta.estado.usuario).toBeNull()
     expect(await carregar()).toEqual(c1b)
+  })
+
+  describe('conta nova num navegador que ficou ligado a outra', () => {
+    const outra = 'outra@b.com'
+    const preparar = async () => {
+      await salvar(c1)
+      await pc.conta.criar(E, S)
+      const conta = await pc.recarregar(true)
+      expect(conta.estado.usuario).toBeNull()
+      await conta.criar(outra, S)
+      expect(conta.estado).toMatchObject({ progresso: 'escolher', deOutraConta: true })
+      expect(await carregar()).toEqual(c1)
+      expect(nuvem.fichas.has(outra)).toBe(false)
+      return conta
+    }
+    it('leva o progresso se o jogador quiser', async () => {
+      const conta = await preparar()
+      await conta.resolverOutraConta(true)
+      expect(await carregar()).toEqual(c1)
+      expect(JSON.parse(nuvem.fichas.get(outra)!.campanha!)).toEqual(c1)
+      expect(conta.estado).toMatchObject({ progresso: 'guardado', deOutraConta: false })
+    })
+    it('só apaga se o jogador mandar', async () => {
+      const conta = await preparar()
+      await conta.resolverOutraConta(false)
+      expect(await carregar()).toBeNull()
+      expect(nuvem.fichas.get(outra)!.campanha).toBeNull()
+      expect(JSON.parse(nuvem.fichas.get(E)!.campanha!)).toEqual(c1)
+    })
+    it('pergunta de novo depois de recarregar, e sair não mexe em nada', async () => {
+      await preparar()
+      const conta = await pc.recarregar(false)
+      expect(conta.estado.deOutraConta).toBe(true)
+      expect(await conta.sair()).toBe(true)
+      expect(await carregar()).toEqual(c1)
+      await conta.entrar(E, S)
+      expect(conta.estado).toMatchObject({ progresso: 'guardado', deOutraConta: false })
+      expect(await carregar()).toEqual(c1)
+    })
   })
 
   it('não apaga uma jornada de versão mais nova do jogo', async () => {

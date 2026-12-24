@@ -28,9 +28,11 @@ export interface EstadoDaConta {
   /** Por que o progresso ainda não foi para a conta. */
   erro: string | null
   conflito: Conflito | null
+  /** O progresso deste navegador veio de outra conta, e o jogador ainda não disse o que fazer com ele. */
+  deOutraConta: boolean
 }
 
-const FORA: EstadoDaConta = { usuario: null, abrindo: false, progresso: 'guardado', erro: null, conflito: null }
+const FORA: EstadoDaConta = { usuario: null, abrindo: false, progresso: 'guardado', erro: null, conflito: null, deOutraConta: false }
 
 export class Conta {
   estado: EstadoDaConta = FORA
@@ -109,11 +111,36 @@ export class Conta {
     })
   }
 
+  /** A resposta do jogador quando o progresso daqui era de outra conta. */
+  resolverOutraConta(levar: boolean): Promise<void> {
+    return this.enfileirar(async () => {
+      const { usuario, deOutraConta } = this.estado
+      if (!usuario || !deOutraConta) return
+      try {
+        if (!levar) {
+          await trocarGuardado({ campanha: null, perfil: PERFIL_VAZIO })
+          this.aoTrocar()
+        }
+        this.guardarVinculo({ uid: usuario.uid, revisao: 0, pendente: true })
+        this.mudar({ deOutraConta: false, progresso: 'enviando' })
+        await this.conferir(usuario.uid)
+      } catch (e) {
+        this.mudar({ progresso: 'pendente', erro: traduzir(e).message })
+      }
+    })
+  }
+
   /**
    * Sai e limpa o progresso deste navegador, para outra pessoa poder usar.
    * Devolve false, sem sair, se algo daqui ainda não chegou à conta.
    */
   async sair(mesmoAssim = false): Promise<boolean> {
+    if (this.estado.deOutraConta) {
+      // O que está aqui não é desta conta: sair não mexe nele.
+      await this.pedir((s) => s.sair())
+      this.mudar(FORA)
+      return true
+    }
     if (!mesmoAssim) {
       await this.sincronizar()
       if (this.vinculo()?.pendente) return false
@@ -169,17 +196,21 @@ export class Conta {
 
   private async conectar(f: (s: Servico) => Promise<Usuario>): Promise<void> {
     const usuario = await this.pedir(f)
-    const v = this.vinculo()
-    // O que ficou aqui era de outra conta: não passa para esta.
-    if (v && v.uid !== usuario.uid) await trocarGuardado({ campanha: null, perfil: PERFIL_VAZIO })
-    if (v?.uid !== usuario.uid) this.guardarVinculo({ uid: usuario.uid, revisao: 0, pendente: true })
+    if (!this.vinculo()) this.guardarVinculo({ uid: usuario.uid, revisao: 0, pendente: true })
     this.mudar({ ...FORA, usuario, progresso: 'enviando' })
     await this.sincronizar()
   }
 
   private async conferir(uid: string, escolha?: 'daqui' | 'daConta'): Promise<void> {
-    const v = this.vinculo()
-    if (v?.uid !== uid) return
+    let v = this.vinculo()
+    if (!v) return
+    if (v.uid !== uid) {
+      // Outra conta usou este navegador e não saiu. Só o jogador decide o destino do que ela deixou.
+      const { campanha, perfil } = await lerGuardado()
+      if (campanha || !igual(perfil, PERFIL_VAZIO)) return this.mudar({ progresso: 'escolher', erro: null, deOutraConta: true })
+      v = { uid, revisao: 0, pendente: true }
+      this.guardarVinculo(v)
+    }
     const s = await this.ligar()
     if (this.estado.progresso !== 'escolher') this.mudar({ progresso: 'enviando' })
     const marca = this.mudancas

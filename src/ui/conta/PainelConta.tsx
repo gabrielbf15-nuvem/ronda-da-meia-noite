@@ -134,6 +134,21 @@ function Dentro({ conta, estado, aoVerPrivacidade }: { conta: Conta; estado: Est
   const { ocupado, erro, fazer } = usarAcao()
   const usuario = estado.usuario!
 
+  if (estado.deOutraConta) {
+    return (
+      <div className="conta">
+        <p className="conta-quem">{usuario.email}</p>
+        <p>O progresso guardado neste aparelho era de outra conta. Queres trazer para esta, ou começar sem ele?</p>
+        <p>Se começares sem ele, a jornada, o Bestiário e o Baralho deste aparelho serão apagados.</p>
+        <p className="conta-erro" role="alert">{erro}</p>
+        <div className="conta-botoes">
+          <Botao tipo="principal" disabled={ocupado} onClick={() => void fazer(() => conta.resolverOutraConta(true))}>Trazer para esta conta</Botao>
+          <Botao disabled={ocupado} onClick={() => void fazer(() => conta.resolverOutraConta(false))}>Apagar e começar sem ele</Botao>
+          <Botao disabled={ocupado} onClick={() => void fazer(() => conta.sair())}>Sair da conta</Botao>
+        </div>
+      </div>
+    )
+  }
   if (estado.conflito) {
     const { daqui, daConta } = estado.conflito
     return (
