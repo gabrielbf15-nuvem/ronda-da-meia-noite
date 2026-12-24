@@ -117,15 +117,20 @@ export interface Luz {
   alcance: number
   /** Largura da linha de luz no contorno. */
   contorno: number
+  /** Cor do contorno e quanto o fogo aquece o desenho. O padrão é fogo perto. */
+  cor?: string
+  calor?: number
+  brilho?: number
 }
 
 /** Escurece o desenho, aquece o lado do fogo e acende o contorno. */
 export function iluminar(origem: HTMLCanvasElement, luz: Luz): Ctx {
+  const { cor = '255,150,60', calor = 0.8, brilho: forca = 0.95 } = luz
   const w = origem.width, h = origem.height
   const sombra = novaTela(w, h)
   sombra.fillStyle = luz.ambiente
   sombra.fillRect(0, 0, w, h)
-  brilho(sombra, luz.x, luz.y, luz.alcance, '255,165,95', 0.8)
+  brilho(sombra, luz.x, luz.y, luz.alcance, '255,165,95', calor)
 
   const o = novaTela(w, h)
   o.drawImage(origem, 0, 0)
@@ -138,9 +143,9 @@ export function iluminar(origem: HTMLCanvasElement, luz: Luz): Ctx {
   r.drawImage(origem, 0, 0)
   r.globalCompositeOperation = 'source-in'
   const g = r.createRadialGradient(luz.x, luz.y, 0, luz.x, luz.y, luz.alcance * 1.25)
-  g.addColorStop(0, 'rgba(255,150,60,1)')
-  g.addColorStop(0.5, 'rgba(255,150,60,.75)')
-  g.addColorStop(1, 'rgba(255,150,60,0)')
+  g.addColorStop(0, `rgba(${cor},1)`)
+  g.addColorStop(0.5, `rgba(${cor},.75)`)
+  g.addColorStop(1, `rgba(${cor},0)`)
   r.fillStyle = g
   r.fillRect(0, 0, w, h)
   r.globalCompositeOperation = 'destination-out'
@@ -148,7 +153,7 @@ export function iluminar(origem: HTMLCanvasElement, luz: Luz): Ctx {
   r.drawImage(origem, (dx / l) * luz.contorno, (dy / l) * luz.contorno)
 
   o.globalCompositeOperation = 'lighter'
-  o.globalAlpha = 0.95
+  o.globalAlpha = forca
   o.filter = 'blur(0.7px)'
   o.drawImage(r.canvas, 0, 0)
   o.filter = 'none'

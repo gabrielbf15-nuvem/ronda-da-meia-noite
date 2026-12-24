@@ -14,7 +14,7 @@ export interface Figura {
   escala: number
 }
 
-interface Cor { nome: string; cor: string }
+export interface Cor { nome: string; cor: string }
 export const PELES: readonly Cor[] = [
   { nome: 'Pele muito clara', cor: '#e8b998' }, { nome: 'Pele clara', cor: '#d39b72' }, { nome: 'Pele morena clara', cor: '#b5794f' },
   { nome: 'Pele morena', cor: '#965d3a' }, { nome: 'Pele escura', cor: '#6f4229' }, { nome: 'Pele muito escura', cor: '#4b2b1d' },
@@ -23,7 +23,7 @@ export const CORES_CABELO: readonly Cor[] = [
   { nome: 'Preto', cor: '#1d1512' }, { nome: 'Castanho', cor: '#4b2a18' }, { nome: 'Ruivo', cor: '#8a3c1a' },
   { nome: 'Loiro', cor: '#b98a45' }, { nome: 'Grisalho', cor: '#a39c8e' },
 ]
-interface Pano extends Cor { escuro: string; barra: string }
+export interface Pano extends Cor { escuro: string; barra: string }
 export const ROUPAS: readonly Pano[] = [
   { nome: 'Vermelho farroupilha', cor: '#94291d', escuro: '#4a1511', barra: '#e0b96a' },
   { nome: 'Azul da noite', cor: '#3f5078', escuro: '#1f2942', barra: '#d8c7a4' },
@@ -33,7 +33,7 @@ export const ROUPAS: readonly Pano[] = [
   { nome: 'Amarelo de barro', cor: '#b1843a', escuro: '#5e421c', barra: '#5e1c14' },
 ]
 
-interface Tinta {
+export interface Tinta {
   a: Aparencia
   pele: string
   cabelo: string
@@ -42,7 +42,7 @@ interface Tinta {
 const BOTA = '#241814', BOTA_LONGE = '#1c1310', CAMISA = '#d2c29c', MADEIRA = '#7a5836'
 
 /** Mistura duas cores #rrggbb. */
-function tom(a: string, b: string, t: number) {
+export function tom(a: string, b: string, t: number) {
   const n = (s: string, i: number) => parseInt(s.slice(i, i + 2), 16)
   return `#${[1, 3, 5].map((i) => Math.round(n(a, i) + (n(b, i) - n(a, i)) * t).toString(16).padStart(2, '0')).join('')}`
 }
@@ -50,7 +50,7 @@ function tom(a: string, b: string, t: number) {
 // ------------------------------------------------------------------ cabeça
 
 /** Olha para a direita. A origem é o meio do rosto; o pescoço desce até y = 22. */
-function cabeca(c: Ctx, t: Tinta, lenco: string | null) {
+export function cabeca(c: Ctx, t: Tinta, lenco: string | null) {
   const { a, pele, cabelo } = t
   const mulher = a.corpo === 'mulher'
   const sombra = tom(pele, '#1a0c08', 0.32)
@@ -134,7 +134,7 @@ function cabeca(c: Ctx, t: Tinta, lenco: string | null) {
   }
 }
 
-const xaleCor = (t: Tinta) => tom('#dccba8', t.pano.cor, 0.12)
+export const xaleCor = (t: Tinta) => tom('#dccba8', t.pano.cor, 0.12)
 
 function chapeu(c: Ctx, x: number, y: number) {
   em(c, x, y, 0, () => {
@@ -159,7 +159,7 @@ function chapeu(c: Ctx, x: number, y: number) {
 
 // ------------------------------------------------------------------ corpo
 
-const mao = (c: Ctx, x: number, y: number, t: Tinta) => bola(c, x, y, 4.7, t.pele)
+export const mao = (c: Ctx, x: number, y: number, t: Tinta) => bola(c, x, y, 4.7, t.pele)
 
 /** De pé: bombacha e botas. */
 function pernas(c: Ctx, abertura: number, cor: string) {
@@ -187,7 +187,7 @@ function ajoelhar(c: Ctx, cor: string) {
   poligono(c, [[31, 0], [32, -9], [42, -9], [53, -3], [53, 0]], BOTA)
 }
 
-function dobras(c: Ctx, de: number, ate: number, xs: readonly number[], abre: number) {
+export function dobras(c: Ctx, de: number, ate: number, xs: readonly number[], abre: number) {
   c.strokeStyle = 'rgba(0,0,0,.28)'
   c.lineWidth = 2
   for (const x of xs) {
@@ -198,7 +198,7 @@ function dobras(c: Ctx, de: number, ate: number, xs: readonly number[], abre: nu
   }
 }
 
-function poncho(c: Ctx, forma: readonly P[], pano: Pano, faixas = -92) {
+export function poncho(c: Ctx, forma: readonly P[], pano: Pano, faixas = -92) {
   c.save()
   recortar(c, forma, 0.8)
   c.fillStyle = pano.cor
@@ -238,7 +238,7 @@ function casaco(c: Ctx, t: Tinta, frente: string, fundo: string, faixa: string |
   c.restore()
 }
 
-function lanca(c: Ctx, x0: number, y0: number, x1: number, y1: number, bandeira: string) {
+export function lanca(c: Ctx, x0: number, y0: number, x1: number, y1: number, bandeira: string) {
   linha(c, [[x0, y0], [x1, y1]], 3, MADEIRA)
   const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy)
   const bx = x1 - (dx / l) * 14, by = y1 - (dy / l) * 14
@@ -263,7 +263,7 @@ function lanca(c: Ctx, x0: number, y0: number, x1: number, y1: number, bandeira:
   })
 }
 
-function espingarda(c: Ctx, x: number, y: number, giro: number) {
+export function espingarda(c: Ctx, x: number, y: number, giro: number) {
   em(c, x, y, giro, () => {
     linha(c, [[4, -2], [104, -4]], 3.4, '#8b8b88')
     linha(c, [[-24, 9], [-14, 6], [4, 0], [60, -1]], 6, '#6a3f20')
@@ -273,7 +273,7 @@ function espingarda(c: Ctx, x: number, y: number, giro: number) {
   })
 }
 
-function violao(c: Ctx, x: number, y: number, giro: number) {
+export function violao(c: Ctx, x: number, y: number, giro: number) {
   em(c, x, y, giro, () => {
     bola(c, -13, 0, 19, '#b8752f', 17)
     bola(c, 9, 0, 14, '#b8752f', 13)
@@ -293,7 +293,7 @@ function violao(c: Ctx, x: number, y: number, giro: number) {
   })
 }
 
-function ramo(c: Ctx, x: number, y: number) {
+export function ramo(c: Ctx, x: number, y: number) {
   for (let i = 0; i < 13; i++) {
     const a = -1.5 + (i - 6) * 0.13, r = 24 + (i % 3) * 6
     linha(c, [[x, y], [x + Math.cos(a) * r, y + Math.sin(a) * r]], 1.9, '#5f7a3a')
@@ -481,7 +481,7 @@ const DEPOIS: Partial<Record<ClasseInicial, (c: Ctx, pose: Pose) => void>> = {
 
 // ------------------------------------------------------------------ saída
 
-const tinta = (a: Aparencia): Tinta => ({
+export const tinta = (a: Aparencia): Tinta => ({
   a,
   pele: PELES[a.pele]!.cor,
   cabelo: CORES_CABELO[a.corCabelo]!.cor,
