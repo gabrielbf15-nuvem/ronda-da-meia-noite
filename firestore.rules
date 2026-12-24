@@ -1,0 +1,21 @@
+rules_version = '2';
+// Quem tem o código tem a jornada. Não dá para listar, então ninguém descobre o código de outro.
+service cloud.firestore {
+  match /databases/{banco}/documents {
+    match /jornadas/{codigo} {
+      function codigoCerto() { return codigo.matches('^[0-9A-HJKMNP-TV-Z]{12}$'); }
+      function fichaCerta() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['revisao', 'campanha', 'perfil', 'quando'])
+          && d.keys().hasAll(['revisao', 'campanha', 'perfil', 'quando'])
+          && d.revisao is int
+          && (d.campanha == null || (d.campanha is string && d.campanha.size() < 400000))
+          && d.perfil is string && d.perfil.size() < 100000
+          && d.quando == request.time;
+      }
+      allow get, delete: if codigoCerto();
+      allow create: if codigoCerto() && fichaCerta() && request.resource.data.revisao == 1;
+      allow update: if codigoCerto() && fichaCerta() && request.resource.data.revisao == resource.data.revisao + 1;
+    }
+  }
+}

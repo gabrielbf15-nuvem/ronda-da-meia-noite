@@ -5,9 +5,11 @@ import { som } from '../arte/som'
 import { agir, apagar, CARTAS, CLASSES, carregar, carregarPerfil, CRIATURAS, descobrirSegredo, NIVEIS, novaCampanha, PERFIL_VAZIO, REGIOES, salvar } from '../engine'
 import type { ClasseInicial } from '../engine/protagonista'
 import type { Acao, Campanha, LocalId, NivelId, Perfil } from '../engine/tipos'
+import { nuvem, usarNuvem } from '../nuvem'
 import { Botao, usarConfiguracoes } from './comum'
 import { CriarPersonagem, desenharMontado, desenharPersonagem } from './criacao'
 import { Menu } from './menu'
+import { PainelNuvem } from './nuvem'
 import { Acampamento } from './telas/Acampamento'
 import { BatalhaTela } from './telas/BatalhaTela'
 import { ConsequenciaTela, EventoTela } from './telas/EventoTela'
@@ -78,6 +80,8 @@ export function App() {
   const [destino, setDestino] = useState<LocalId | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; n: number } | null>(null)
   const { reduzirMovimento } = usarConfiguracoes()
+  const estadoNuvem = usarNuvem()
+  const [nuvemAberta, setNuvemAberta] = useState(false)
 
   useEffect(() => {
     const p = new Palco(tela.current!)
@@ -111,11 +115,22 @@ export function App() {
   }, [palco])
 
   const noMenu = c === null
-  useEffect(() => {
-    if (!noMenu) return
+  const lerProgresso = useCallback(() => {
     void carregar().then((s) => setSalva(s && completar(s))).catch(() => setSalva(null))
     void carregarPerfil().then(setPerfil).catch(() => setPerfil(PERFIL_VAZIO))
-  }, [noMenu])
+  }, [])
+  useEffect(() => {
+    if (noMenu) lerProgresso()
+  }, [noMenu, lerProgresso])
+
+  // a nuvem só troca o progresso daqui com o jogador parado no menu
+  const parado = noMenu && criando === null
+  useEffect(() => {
+    if (!nuvem) return
+    nuvem.aoTrocar = lerProgresso
+    nuvem.jogando = !parado
+    if (parado) void nuvem.sincronizar()
+  }, [parado, lerProgresso])
 
   const [cena, opcoes] = cenaDe(c, destino !== null, criando !== null)
   const chaveCena = JSON.stringify([cena, opcoes])
@@ -135,7 +150,7 @@ export function App() {
 
   const guardar = useCallback((n: Campanha) => {
     setC(n)
-    void salvar(n).catch(() => setAviso({ texto: 'Não consegui salvar neste navegador. A Ronda continua, mas some se fechares a página.', n: Date.now() }))
+    void salvar(n).then(() => nuvem?.mudou()).catch(() => setAviso({ texto: 'Não consegui salvar neste navegador. A Ronda continua, mas some se fechares a página.', n: Date.now() }))
   }, [])
 
   const fazer = useCallback((a: Acao): boolean => {
@@ -157,6 +172,7 @@ export function App() {
     palco?.encarar(toques.current >= 3)
     if (toques.current !== 3 || perfil.segredos.includes('lugarVago')) return
     void descobrirSegredo('lugarVago').then(carregarPerfil).then((p) => {
+      nuvem?.mudou()
       setPerfil(p)
       som.tocar('carta')
       setAviso({ texto: 'Os olhos piscaram de volta. A carta Lugar Vago agora está no teu Baralho.', n: Date.now() })
@@ -164,7 +180,7 @@ export function App() {
   }, [palco, perfil.segredos])
 
   const sair = useCallback(() => {
-    if (c?.fase === 'final') void apagar().catch(() => undefined)
+    if (c?.fase === 'final') void apagar().then(() => nuvem?.mudou()).catch(() => undefined)
     setDestino(null)
     setC(null)
   }, [c])
@@ -198,8 +214,12 @@ export function App() {
           aoIniciar={setCriando}
           aoTocarOlhos={tocarOlhos}
           aoContinuar={() => salva && setC(salva)}
+          canto={estadoNuvem && (
+            <Botao className="menu-nuvem" onClick={() => setNuvemAberta(true)}>{estadoNuvem.conflito ? 'Escolher jornada' : 'Código da jornada'}</Botao>
+          )}
         />
       )}
+      {nuvem && estadoNuvem && !jogo && nuvemAberta && <PainelNuvem nuvem={nuvem} estado={estadoNuvem} aoFechar={() => setNuvemAberta(false)} />}
       {jogo && (
         <JogoContexto.Provider value={jogo}>
           {destino ? <Viagem destino={destino} aoChegar={() => setDestino(null)} /> : <Tela fase={jogo.c.fase} />}

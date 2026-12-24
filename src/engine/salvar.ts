@@ -76,7 +76,7 @@ export async function salvar(campanha: Campanha): Promise<void> {
   })
 }
 
-function campanhaValida(valor: unknown): valor is Campanha {
+export function campanhaValida(valor: unknown): valor is Campanha {
   const c = valor as Partial<Campanha> | null | undefined
   return !!c && c.versao === 1 && typeof c.fase === 'string' && Array.isArray(c.integrantes) && !!c.recursos
 }
@@ -113,4 +113,35 @@ export async function descobrirSegredo(cartaId: string): Promise<void> {
       loja.put({ ...p, segredos: unir(p.segredos, [cartaId]) }, PERFIL)
     }
   })
+}
+
+/** Tudo o que este navegador guarda do jogador. É isto que o código da jornada leva de um aparelho a outro. */
+export interface Guardado { campanha: Campanha | null; perfil: Perfil }
+
+export async function lerGuardado(): Promise<Guardado> {
+  return { campanha: await carregar(), perfil: await carregarPerfil() }
+}
+
+/** Troca a cópia deste navegador inteira, numa transação só. */
+export async function trocarGuardado({ campanha, perfil }: Guardado): Promise<void> {
+  await transacao('readwrite', (loja) => {
+    loja.delete(ANTERIOR)
+    if (campanha) loja.put(campanha, ATUAL)
+    else loja.delete(ATUAL)
+    loja.put(perfil, PERFIL)
+  })
+}
+
+/** Junta o que foi descoberto em dois aparelhos. Nada do que o jogador liberou se perde. */
+export function unirPerfis(a: Perfil, b: Perfil): Perfil {
+  const recente = b.campanhas > a.campanhas ? b : a
+  return {
+    ...recente,
+    criaturas: unir(a.criaturas, b.criaturas),
+    cartas: unir(a.cartas, b.cartas),
+    finais: unir(a.finais, b.finais),
+    eventos: unir(a.eventos, b.eventos),
+    segredos: unir(a.segredos, b.segredos),
+    nivelLiberado: Math.max(a.nivelLiberado, b.nivelLiberado) as NivelId,
+  }
 }

@@ -33,6 +33,9 @@ export {
   agir, destinosPossiveis, falasDaFogueira, MAXIMO_DE_CARTAS_NA_BATALHA, MAXIMO_NA_BATALHA, novaCampanha,
   precoDeRecrutar, precoDoItem, precoDoRecurso,
 } from './campanha'
-export { apagar, carregar, carregarPerfil, descobrirSegredo, PERFIL_VAZIO, salvar } from './salvar'
+export {
+  apagar, campanhaValida, carregar, carregarPerfil, descobrirSegredo, lerGuardado, PERFIL_VAZIO, salvar, trocarGuardado, unirPerfis,
+} from './salvar'
+export type { Guardado } from './salvar'
 export * from './protagonista'
 export { NOTA_HISTORICA } from './dados/lanceiros'
