@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Palco } from '../arte/palco'
-import { temAssento, type NomeCena, type OpcoesCena } from '../arte/cenas'
+import type { NomeCena, OpcoesCena } from '../arte/cenas'
 import { som } from '../arte/som'
 import { agir, apagar, CARTAS, CLASSES, carregar, carregarPerfil, CRIATURAS, descobrirSegredo, NIVEIS, novaCampanha, PERFIL_VAZIO, REGIOES, salvar } from '../engine'
 import type { ClasseInicial } from '../engine/protagonista'
@@ -38,9 +38,6 @@ const campoDe = (c: Campanha) => Object.entries(c.melhorias).filter(([, v]) => v
 /** Tomás e os companheiros. O jogador não aparece: é ele quem olha. */
 const emVolta = (c: Campanha) => ['tomas', ...ativos(c).filter((i) => !i.protagonista).map((i) => i.id)]
 
-/** Os quatro do primeiro encontro. Só aparecem quando todos tiverem pintura, porque o texto fala em quatro. */
-const DO_TOMAS = ['tomas', 'bento', 'sinha', 'sete']
-
 function cenaDe(c: Campanha | null, viajando: boolean, criando: boolean): [NomeCena, OpcoesCena] {
   if (!c) return [criando ? 'criacao' : 'menu', {}]
   const n = noite(c)
@@ -57,7 +54,7 @@ function cenaDe(c: Campanha | null, viajando: boolean, criando: boolean): [NomeC
     case 'consequencia':
     case 'recompensa':
       // quem chega à fogueira de Tomás ainda não tem acampamento: são ele e mais três em volta do fogo
-      if (c.evento?.id === 'fogueiraDeTomas') return ['acampamento', { noite: true, cavaleiros: 4, sentados: DO_TOMAS.every(temAssento) ? DO_TOMAS : [], semPouso: true }]
+      if (c.evento?.id === 'fogueiraDeTomas') return ['acampamento', { noite: true, cavaleiros: 4, sentados: ['tomas', 'bento', 'sinha', 'sete'], semPouso: true }]
       if (noFogo) return ['acampamento', { noite: n, cavaleiros, sentados: emVolta(c), campo: campoDe(c) }]
       return [`lugar:${onde}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), quinto: c.quintoCavaleiro }]
     case 'mapa':
