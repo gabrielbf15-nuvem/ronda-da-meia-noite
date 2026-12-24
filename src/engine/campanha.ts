@@ -163,7 +163,8 @@ function prepararArmadilha(c: Campanha) {
 
 /** Falas que contam algo sobre Tomás ou o General. */
 const FALA_COM_PISTA: Record<string, { fala: number; sobre: 'tomas' | 'general' }> = {
-  ibere: { fala: 2, sobre: 'tomas' }, inacio: { fala: 2, sobre: 'tomas' }, cota: { fala: 2, sobre: 'general' },
+  sete: { fala: 2, sobre: 'tomas' }, inacio: { fala: 2, sobre: 'tomas' },
+  sinha: { fala: 2, sobre: 'general' }, francisco: { fala: 2, sobre: 'general' },
 }
 const CONFIANCA_PARA_FALAR = [0, 55, 65]
 

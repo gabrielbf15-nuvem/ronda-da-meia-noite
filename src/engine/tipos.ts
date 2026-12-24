@@ -76,10 +76,15 @@ export interface Classe {
 /** De que jeito a pessoa vê o mundo. Decide do que ela discorda. */
 export type Temperamento = 'compassivo' | 'pratico' | 'valente' | 'devoto'
 
+/** `retrato` é o id da pintura de quem fala, quando existe uma. */
+export interface Fala { quem: string; texto: string; retrato?: string }
+
 export interface Personagem {
   temperamento: Temperamento
   id: string
   nome: string
+  /** O que a pessoa é, no gênero dela: "domadora", "tropeiro". */
+  papel: string
   classe: ClasseId
   bio: string
   /** Falas ditas em volta da fogueira, em ordem. */
@@ -201,6 +206,8 @@ export type Condicao =
   | { tipo: 'integrantes'; exatos?: number; minimo?: number }
   | { tipo: 'corrupcao'; minimo: number }
   | { tipo: 'morto' }
+  /** A pessoa nunca fez parte desta Ronda. */
+  | { tipo: 'desconhecido'; personagem: string }
 
 // ---------------------------------------------------------------- eventos
 
@@ -232,7 +239,7 @@ export interface Evento {
   titulo: string
   tipo: 'missao' | 'aleatorio' | 'consequencia'
   texto: string
-  fala?: { quem: string; texto: string }
+  fala?: Fala
   se?: Condicao[]
   areas?: AreaId[]
   peso?: number
@@ -245,7 +252,7 @@ export interface EventoAberto {
   titulo: string
   tipo: Evento['tipo']
   texto: string
-  fala: { quem: string; texto: string } | null
+  fala: Fala | null
   /**
    * Sempre três. `ajuda` diz qual classe presente melhora as chances;
    * `bloqueada` diz por que a carta aparece apagada e não pode ser escolhida;
@@ -258,7 +265,7 @@ export interface EventoAberto {
 export interface Consequencia {
   titulo: string
   texto: string
-  /** Mudanças já aplicadas, prontas para exibir: "Moedas +20", "Perdeu Dona Cota". */
+  /** Mudanças já aplicadas, prontas para exibir: "Moedas +20", "Perdeu Dona Sinhá". */
   mudancas: { texto: string; bom: boolean }[]
   /** Por que deu nisso, quando uma classe pesou na sorte. */
   motivo?: string
