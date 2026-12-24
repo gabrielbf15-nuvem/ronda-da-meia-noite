@@ -4,7 +4,7 @@ import { PERSONAGENS } from '../../engine'
 import type { Integrante } from '../../engine/tipos'
 import { Botao, CartaVisual } from '../comum'
 import { ativos, usarJogo } from './jogo'
-import { imagemArte, Retrato } from './Retrato'
+import { imagemArte, Retrato, retratoPintado } from './Retrato'
 import { Topo } from './Topo'
 
 /** O sargento dos lanceiros não é da Ronda: o rosto dele é só daqui. */
@@ -15,11 +15,12 @@ const DAMIAO: Pick<Integrante, 'classe' | 'aparencia'> = {
 
 function Falante({ quem }: { quem: string }) {
   const { c } = usarJogo()
-  if (/tom[aá]s/i.test(quem)) return <img className="falante" src={imagemArte('tomas')} alt="" />
-  if (/dami[aã]o/i.test(quem)) return <Retrato de={DAMIAO} classe="lanceiro" className="falante" />
+  if (/tom[aá]s/i.test(quem)) return retratoPintado('tomas') ? <Retrato id="tomas" classe="lanceiro" className="falante" /> : <img className="falante" src={imagemArte('tomas')} alt="" />
+  if (/dami[aã]o/i.test(quem)) return <Retrato id="damiao" de={DAMIAO} classe="lanceiro" className="falante" />
   const i = ativos(c).find((x) => x.nome === quem || x.id === quem)
-  const classe = i?.classe ?? PERSONAGENS.find((p) => p.nome === quem || p.id === quem)?.classe
-  return classe ? <Retrato de={i} classe={classe} className="falante" /> : null
+  const p = PERSONAGENS.find((x) => x.nome === quem || x.id === quem)
+  const classe = i?.classe ?? p?.classe
+  return classe ? <Retrato id={i?.id ?? p?.id} de={i} classe={classe} className="falante" /> : null
 }
 
 export function EventoTela() {

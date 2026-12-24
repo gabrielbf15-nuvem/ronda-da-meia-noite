@@ -46,6 +46,8 @@ interface Figura {
   tremor: number
   queda: number
   entrada: number
+  /** Textos que subiram há pouco, para o próximo não cair em cima. */
+  textos: { n: number; em: number }
 }
 
 const REACAO = { recusou: 'Recusou a ordem', fugiu: 'Fugiu', alucinou: 'Viu o que não existe', atacouCompanheiro: 'Atacou um companheiro' }
@@ -108,6 +110,7 @@ export class Luta {
       tremor: 0,
       queda: 0,
       entrada: 1,
+      textos: { n: 0, em: 0 },
     }
     this.grupo.add(f.sombra, f.malha, ...f.barra)
     if (f.chama) this.grupo.add(f.chama)
@@ -135,7 +138,8 @@ export class Luta {
       const f = this.figuras.get(id)
       if (!f) return
       const p = Luta.pes({ x: f.x, faixa: f.c.faixa })
-      saida.push({ texto, cor, x: p.x + (Math.random() - 0.5) * 50, y: p.y - this.altura(f) * 0.85 })
+      f.textos = { n: this.t - f.textos.em < 0.7 ? (f.textos.n + 1) % 5 : 0, em: this.t }
+      saida.push({ texto, cor, x: p.x, y: p.y - this.altura(f) * 0.85 - f.textos.n * 58 })
     }
     for (const e of b.eventos) this.evento(e, sobe)
     return saida

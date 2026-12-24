@@ -57,9 +57,9 @@ export function completar(c: Campanha): Campanha {
 
 export const ativos = (c: Campanha): Integrante[] => c.integrantes.filter((i) => i.estado === 'ativo')
 
-/** A mesma hora do mesmo dia no mesmo lugar tem sempre o mesmo tempo. */
+/** O tempo é um só por noite e lugar: não muda de uma tela para a outra nem na virada da meia-noite. */
 export const chove = (c: Campanha) => {
-  let h = c.semente
-  for (const l of c.local + c.dia) h = (h * 31 + l.charCodeAt(0)) >>> 0
+  let h = c.id >>> 0
+  for (const l of c.local + (c.hora < 12 ? c.dia - 1 : c.dia)) h = (h * 31 + l.charCodeAt(0)) >>> 0
   return noite(c) && h % 5 < 2
 }

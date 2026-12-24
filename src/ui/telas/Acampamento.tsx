@@ -46,7 +46,7 @@ function Ficha({ i, children }: { i: Integrante; children?: React.ReactNode }) {
   const corr = CORRUPCAO[faixaDeCorrupcao(i.atributos.corrupcao)]
   return (
     <li className="ficha">
-      <Retrato de={i} classe={i.classe} />
+      <Retrato id={i.id} de={i} classe={i.classe} />
       <div className="ficha-corpo">
         <h3>{i.nome} <small>{classe.nome}</small></h3>
         <div className="ficha-barras">
@@ -133,7 +133,7 @@ function Mate() {
       <ul className="lista">
         {PERSONAGENS.filter((p) => !conhecidos.has(p.id)).map((p) => (
           <li key={p.id}>
-            <Retrato classe={p.classe} />
+            <Retrato id={p.id} classe={p.classe} />
             <span><strong>{p.nome}, {CLASSES.find((k) => k.id === p.classe)?.nome}</strong>{p.bio}</span>
             <Fazer calado={noite(c)} acao={{ tipo: 'recrutar', personagemId: p.id }}>{precoDeRecrutar(c, p.id)} moedas</Fazer>
           </li>
@@ -259,7 +259,7 @@ function Altar() {
   const { c } = usarJogo()
   return (
     <>
-      <p>Rezar tira parte da corrupção de quem se ajoelha.</p>
+      <p>Rezar tira parte da corrupção de quem se ajoelha. À noite, quem passa de 20 de corrupção piora sozinho.</p>
       <ul className="fichas">
         {ativos(c).map((i) => <Ficha key={i.id} i={i}><Fazer acao={{ tipo: 'rezar', personagemId: i.id }}>Rezar</Fazer></Ficha>)}
       </ul>

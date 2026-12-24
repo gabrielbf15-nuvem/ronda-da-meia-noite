@@ -1,3 +1,4 @@
+import RETRATOS from 'virtual:arte'
 import { useEffect, useRef } from 'react'
 import FIGURAS from '../../arte/figuras.json'
 import type { Medida } from '../../arte/palco'
@@ -15,14 +16,19 @@ const ROSTO: Record<ClasseId, [number, number]> = {
 /** Lado do quadrado mostrado, nas mesmas unidades. */
 const JANELA = 72
 
-/** Busto de um integrante. O protagonista usa o rosto que o jogador montou. */
-export function Retrato({ classe, de, className = '' }: { classe: ClasseId; de?: Pick<Integrante, 'aparencia' | 'classe'>; className?: string }) {
+/** Um `retrato-<id>.webp` em public/arte, na proporção 5:7, entra no lugar do desenho sem mexer nas telas. */
+export const retratoPintado = (id: string | undefined) => (id && RETRATOS.includes(`retrato-${id}`) ? imagemArte(`retrato-${id}`) : null)
+
+/** Busto de alguém. O protagonista usa o rosto que o jogador montou; os outros, o retrato pintado se existir. */
+export function Retrato({ classe, id, de, className = '' }: { classe: ClasseId; id?: string; de?: Pick<Integrante, 'aparencia' | 'classe'>; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const chave = de?.aparencia ? JSON.stringify(de.aparencia) : ''
   useEffect(() => {
     if (!chave || !ref.current) return
     ref.current.replaceChildren(desenharRetrato(classe as ClasseInicial, JSON.parse(chave), 320))
   }, [chave, classe])
+  const pintado = retratoPintado(id)
+  if (pintado) return <img className={`retrato retrato-pintado ${className}`} src={pintado} alt="" />
   if (chave) return <span ref={ref} className={`retrato ${className}`} aria-hidden="true" />
   const f = (FIGURAS as Record<string, Medida>)[`classe-${classe}`]!
   const [x, y] = ROSTO[classe], lado = JANELA * f.escala

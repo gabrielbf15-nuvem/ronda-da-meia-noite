@@ -57,7 +57,7 @@ export function Preparacao() {
               return (
                 <li key={i.id} className={vai ? 'vai' : ''}>
                   <button type="button" className="escalar" aria-pressed={vai} onClick={() => alternar(i.id)}>
-                    <Retrato de={i} classe={i.classe} />
+                    <Retrato id={i.id} de={i} classe={i.classe} />
                     <span>
                       <strong>{i.nome}</strong>
                       {CLASSES.find((k) => k.id === i.classe)?.nome}, vida {Math.round(i.atributos.vitalidade)}, coragem {Math.round(i.atributos.coragem)}

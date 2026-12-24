@@ -9,6 +9,7 @@ import { ATRIBUTOS, usarJogo } from './jogo'
 const VELOCIDADES = [1, 2, 4] as const
 const CORES = { vitalidade: '#c83a26', energia: '#6fa34e', sanidade: '#5b93c9', coragem: '#e2a63c', corrupcao: '#9a5cc4' }
 const NOMES = { vitalidade: 'Vitalidade', energia: 'Energia', sanidade: 'Sanidade', coragem: 'Coragem', corrupcao: 'Corrupção' }
+const CURTOS = { vitalidade: 'Vida', energia: 'Ener.', sanidade: 'San.', coragem: 'Cor.', corrupcao: 'Corr.' }
 const guardada = () => {
   const v = Number(localStorage.getItem('ronda.velocidade'))
   return VELOCIDADES.find((x) => x === v) ?? 1
@@ -170,7 +171,7 @@ export function BatalhaTela() {
       <section className="batalha-baixo">
         <table className="batalha-ronda">
           <thead>
-            <tr><td />{ATRIBUTOS.map((a) => <th scope="col" key={a}>{NOMES[a]}</th>)}</tr>
+            <tr><td />{ATRIBUTOS.map((a) => <th scope="col" key={a}><abbr title={NOMES[a]}><span>{NOMES[a]}</span><span>{CURTOS[a]}</span></abbr></th>)}</tr>
           </thead>
           <tbody>{ronda.map((m) => <Linha key={m.id} m={m} />)}</tbody>
         </table>
