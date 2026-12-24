@@ -1,0 +1,174 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Palco } from '../arte/palco'
+import type { NomeCena, OpcoesCena } from '../arte/cenas'
+import { som } from '../arte/som'
+import { agir, apagar, CARTAS, carregar, carregarPerfil, CRIATURAS, novaCampanha, REGIOES, salvar } from '../engine'
+import type { Acao, Campanha, LocalId, Perfil } from '../engine/tipos'
+import { Botao, usarConfiguracoes } from './comum'
+import { Menu } from './menu'
+import { Acampamento } from './telas/Acampamento'
+import { BatalhaTela } from './telas/BatalhaTela'
+import { ConsequenciaTela, EventoTela } from './telas/EventoTela'
+import { FinalTela } from './telas/FinalTela'
+import { ativos, chove, JogoContexto, noite, type Jogo } from './telas/jogo'
+import { Mapa } from './telas/Mapa'
+import { Preparacao } from './telas/Preparacao'
+import { Recompensa } from './telas/Recompensa'
+import { Viagem } from './telas/Viagem'
+
+const FOGO = new Set(['mula', 'boitata'])
+
+/** 1rem vale 10 pontos do desenho. No celular deitado tudo cresce, para o texto continuar legível. */
+function ajustarEscala() {
+  const w = window.innerWidth, h = window.innerHeight
+  const compacto = h < 560 || w < 1000
+  const s = Math.min(w / 1920, h / 1080) * (compacto ? 1.75 : 1)
+  document.documentElement.style.fontSize = `${Math.max(4, s * 10)}px`
+  document.documentElement.classList.toggle('compacto', compacto)
+}
+ajustarEscala()
+
+function cenaDe(c: Campanha | null, viajando: boolean): [NomeCena, OpcoesCena] {
+  if (!c) return ['menu', {}]
+  const n = noite(c.hora)
+  const cavaleiros = ativos(c).length
+  if (viajando) return ['viagem', { noite: n, cavaleiros, quinto: c.quintoCavaleiro }]
+  switch (c.fase) {
+    case 'acampamento':
+      return ['acampamento', { noite: n, cavaleiros, quinto: c.quintoCavaleiro, campo: Object.entries(c.melhorias).filter(([, v]) => v > 0).map(([k]) => k) }]
+    case 'mapa':
+      return ['mapa', {}]
+    case 'preparacao':
+    case 'batalha':
+      return [`batalha:${c.local}`, {
+        noite: n,
+        chuva: chove(c),
+        fogo: c.batalha?.combatentes.some((x) => x.criatura && FOGO.has(x.criatura)) ?? false,
+      }]
+    case 'final':
+      return ['menu', { noite: true }]
+    default:
+      return [`lugar:${c.local}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), quinto: c.quintoCavaleiro }]
+  }
+}
+
+export function App() {
+  const tela = useRef<HTMLCanvasElement>(null)
+  const [palco, setPalco] = useState<Palco | null>(null)
+  const [escuro, setEscuro] = useState(true)
+  const [c, setC] = useState<Campanha | null>(null)
+  const [salva, setSalva] = useState<Campanha | null>(null)
+  const [perfil, setPerfil] = useState<Perfil | null>(null)
+  const [destino, setDestino] = useState<LocalId | null>(null)
+  const [aviso, setAviso] = useState<{ texto: string; n: number } | null>(null)
+  const { reduzirMovimento } = usarConfiguracoes()
+
+  useEffect(() => {
+    const p = new Palco(tela.current!)
+    p.aoTrocar = setEscuro
+    p.aoTrovejar = () => setTimeout(() => som.tocar('trovao'), 500)
+    if (!p.temWebGL) setEscuro(false)
+    setPalco(p)
+    window.addEventListener('resize', ajustarEscala)
+    return () => {
+      window.removeEventListener('resize', ajustarEscala)
+      p.destruir()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (palco) palco.reduzir = reduzirMovimento
+  }, [palco, reduzirMovimento])
+
+  const noMenu = c === null
+  useEffect(() => {
+    if (!noMenu) return
+    void carregar().then(setSalva).catch(() => setSalva(null))
+    void carregarPerfil().then(setPerfil).catch(() => setPerfil(null))
+  }, [noMenu])
+
+  const [cena, opcoes] = cenaDe(c, destino !== null)
+  const chaveCena = JSON.stringify([cena, opcoes])
+  useEffect(() => {
+    const [nome, op] = JSON.parse(chaveCena) as [NomeCena, OpcoesCena]
+    void palco?.definir(nome, op)
+    som.ambiente(
+      nome.startsWith('batalha') ? 'batalha' : op.chuva ? 'chuva' : nome === 'mapa' ? 'mapa' : nome === 'viagem' || nome.startsWith('lugar') ? 'vento' : 'fogueira',
+    )
+  }, [palco, chaveCena])
+
+  useEffect(() => {
+    if (!aviso) return
+    const t = setTimeout(() => setAviso(null), 4200)
+    return () => clearTimeout(t)
+  }, [aviso])
+
+  const guardar = useCallback((n: Campanha) => {
+    setC(n)
+    void salvar(n).catch(() => setAviso({ texto: 'Não consegui salvar neste navegador. A Ronda continua, mas some se fechares a página.', n: Date.now() }))
+  }, [])
+
+  const fazer = useCallback((a: Acao): boolean => {
+    if (!c) return false
+    try {
+      const n = agir(c, a)
+      if (a.tipo === 'viajar') setDestino(a.regiaoId)
+      guardar(n)
+      return true
+    } catch (e) {
+      setAviso({ texto: e instanceof Error ? e.message : 'Isso não dá para fazer agora.', n: Date.now() })
+      return false
+    }
+  }, [c, guardar])
+
+  const sair = useCallback(() => {
+    if (c?.fase === 'final') void apagar().catch(() => undefined)
+    setDestino(null)
+    setC(null)
+  }, [c])
+
+  const jogo = useMemo<Jogo | null>(() => (c ? { c, palco, fazer, sair } : null), [c, palco, fazer, sair])
+  const resumo = salva ? `Dia ${salva.dia}, ${REGIOES.find((r) => r.id === salva.local)?.nome ?? ''}` : undefined
+
+  return (
+    <>
+      <canvas ref={tela} className="palco" aria-hidden="true" />
+      {palco && !palco.temWebGL && <div className={`fundo-parado fundo-${cena.split(':')[0]}`} />}
+      <div className={`veu ${escuro ? 'veu-fechado' : ''}`} />
+      {!jogo && (
+        <Menu
+          temJornada={salva !== null}
+          resumoJornada={resumo}
+          perfil={perfil}
+          criaturas={CRIATURAS}
+          cartas={CARTAS}
+          aoIniciar={() => guardar(novaCampanha())}
+          aoContinuar={() => salva && setC(salva)}
+        />
+      )}
+      {jogo && (
+        <JogoContexto.Provider value={jogo}>
+          {destino ? <Viagem destino={destino} aoChegar={() => setDestino(null)} /> : <Tela fase={jogo.c.fase} />}
+        </JogoContexto.Provider>
+      )}
+      <div className="aviso" role="status">{aviso && <span key={aviso.n}>{aviso.texto}</span>}</div>
+      <div className="girar">
+        <p>Vira o celular de lado para jogar.</p>
+        <Botao onClick={() => void document.documentElement.requestFullscreen?.().catch(() => undefined)}>Tela cheia</Botao>
+      </div>
+    </>
+  )
+}
+
+function Tela({ fase }: { fase: Campanha['fase'] }) {
+  switch (fase) {
+    case 'acampamento': return <Acampamento />
+    case 'mapa': return <Mapa />
+    case 'evento': return <EventoTela />
+    case 'consequencia': return <ConsequenciaTela />
+    case 'preparacao': return <Preparacao />
+    case 'batalha': return <BatalhaTela />
+    case 'recompensa': return <Recompensa />
+    case 'final': return <FinalTela />
+  }
+}

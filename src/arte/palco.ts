@@ -185,6 +185,7 @@ export class Palco {
   private texturas = new Map<string, THREE.Texture>()
   readonly roupas = new Map<string, { textura: THREE.Texture; medida: Medida }>()
   private inteira = false
+  private calma = false
   private animados: ((t: number, dt: number) => void)[] = []
   private pontos: Pontos[] = []
   private tropa: Tropeiro[] = []
@@ -279,6 +280,7 @@ export class Palco {
     if (this.chave !== chave || !this.vivo) return
     this.limpar()
     this.inteira = !!conf.inteira
+    this.calma = !!conf.calma
     this.ajustar()
     let ordem = 0
     const por1 = (o: THREE.Object3D) => {
@@ -371,7 +373,7 @@ export class Palco {
       const [r, g, b] = c.cor ?? [1, 1, 1]
       m.uniforms.cor!.value.setRGB(r * k, g * k, b * k)
     })
-    return quadro(m, 960, 540, LARGURA * folga, ALTURA * folga, c.prof)
+    return quadro(m, 960 + (c.dx ?? 0), 540, LARGURA * folga, ALTURA * folga, c.prof)
   }
 
   private fogo(f: { x: number; y: number; w: number; h: number; prof: number; brilho?: number }, por1: (o: THREE.Object3D) => void) {
@@ -473,7 +475,7 @@ export class Palco {
     this.olhar.x += (this.alvo.x - this.olhar.x) * e
     this.olhar.y += (this.alvo.y - this.olhar.y) * e
     this.zoom += (this.zoomAlvo - this.zoom) * (1 - Math.exp(-dt * 1.6))
-    const parado = this.reduzir || this.inteira
+    const parado = this.reduzir || this.inteira || this.calma
     this.camera.position.x = parado ? 0 : this.olhar.x * 0.14 + Math.sin(t * 0.23) * 0.05
     this.camera.position.y = parado ? 0 : -this.olhar.y * 0.06 + Math.sin(t * 0.31) * 0.025
     this.camera.zoom = parado ? 1 : Math.max(1, this.zoom)
