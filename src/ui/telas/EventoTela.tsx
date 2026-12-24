@@ -1,0 +1,96 @@
+import { useEffect, useState } from 'react'
+import { som } from '../../arte/som'
+import { PERSONAGENS } from '../../engine'
+import type { Integrante } from '../../engine/tipos'
+import { Botao, CartaVisual } from '../comum'
+import { ativos, usarJogo } from './jogo'
+import { imagemArte, Retrato, retratoPintado } from './Retrato'
+import { Topo } from './Topo'
+
+/** O sargento dos lanceiros não é da Ronda: o rosto dele é só daqui. */
+const DAMIAO: Pick<Integrante, 'classe' | 'aparencia'> = {
+  classe: 'lanceiro',
+  aparencia: { corpo: 'homem', cabelo: 'curto', barba: 'cheia', cobertura: 'chapeu', pele: 5, corCabelo: 0, roupa: 3 },
+}
+
+function Falante({ quem }: { quem: string }) {
+  const { c } = usarJogo()
+  if (/tom[aá]s/i.test(quem)) return retratoPintado('tomas') ? <Retrato id="tomas" classe="lanceiro" className="falante" /> : <img className="falante" src={imagemArte('tomas')} alt="" />
+  if (/dami[aã]o/i.test(quem)) return <Retrato id="damiao" de={DAMIAO} classe="lanceiro" className="falante" />
+  const i = ativos(c).find((x) => x.nome === quem || x.id === quem)
+  const p = PERSONAGENS.find((x) => x.nome === quem || x.id === quem)
+  const classe = i?.classe ?? p?.classe
+  return classe ? <Retrato id={i?.id ?? p?.id} de={i} classe={classe} className="falante" /> : null
+}
+
+export function EventoTela() {
+  const { c, fazer } = usarJogo()
+  const e = c.evento!
+  const [saindo, setSaindo] = useState<string | null>(null)
+  const escolher = (id: string) => {
+    if (saindo) return
+    som.tocar('carta')
+    setSaindo(id)
+    setTimeout(() => {
+      if (!fazer({ tipo: 'escolherCarta', cartaId: id })) setSaindo(null)
+    }, 420)
+  }
+  useEffect(() => {
+    const tecla = (k: KeyboardEvent) => {
+      const carta = e.escolhas[Number(k.key) - 1]
+      if (carta && !carta.bloqueada) escolher(carta.id)
+    }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  })
+  return (
+    <main className="tela evento">
+      <Topo mostrar={['comida', 'municao', 'erva']} />
+      <section className="evento-texto">
+        <h1>{e.titulo}</h1>
+        <p>{e.texto}</p>
+      </section>
+      <section className="evento-baixo">
+        <div className="conversa">
+          {e.fala && (
+            <>
+              <Falante quem={e.fala.quem} />
+              <div>
+                <strong>{e.fala.quem}</strong>
+                <p>{e.fala.texto}</p>
+              </div>
+            </>
+          )}
+        </div>
+        <div className="mao" role="group" aria-label="Escolhe uma carta">
+          {e.escolhas.map((carta) => (
+            <div key={carta.id} className={`mao-carta ${saindo ? (saindo === carta.id ? 'mao-escolhida' : 'mao-descartada') : ''}`}>
+              <CartaVisual carta={carta} desativada={!!carta.bloqueada} aviso={carta.bloqueada ?? ([carta.ajuda, carta.desagrada].filter(Boolean).join('. ') || undefined)} onClick={() => escolher(carta.id)} />
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
+  )
+}
+
+export function ConsequenciaTela() {
+  const { c, fazer } = usarJogo()
+  const q = c.consequencia!
+  return (
+    <main className="tela consequencia">
+      <Topo />
+      <section className="folha">
+        <h1>{q.titulo}</h1>
+        <p>{q.texto}</p>
+        {q.motivo && <p className="porque">{q.motivo}</p>}
+        {q.mudancas.length > 0 && (
+          <ul className="mudancas">
+            {q.mudancas.map((m) => <li key={m.texto} className={m.bom ? 'bom' : 'ruim'}>{m.texto}</li>)}
+          </ul>
+        )}
+        <Botao tipo="principal" autoFocus onClick={() => fazer({ tipo: 'continuar' })}>Seguir</Botao>
+      </section>
+    </main>
+  )
+}

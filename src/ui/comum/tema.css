@@ -1,0 +1,175 @@
+/* Peças comuns da interface. 1rem = 10 pontos do desenho de 1920x1080. */
+:root {
+  --carvao: #0c0a10;
+  --noite: #0d1a33;
+  --brasa: #a92b1c;
+  --brasa-clara: #c83a26;
+  --fogo: #f08a2c;
+  --dourado: #e2b35a;
+  --dourado-claro: #ffcf73;
+  --couro: #4a2f1c;
+  --pergaminho: #f1e3c2;
+  --pergaminho-suave: #d9c9a4;
+  --tinta: #2a1610;
+  --tinta-suave: #46281a;
+
+  --titulo: 'Grenze Gotisch Variable', 'Grenze Gotisch', Georgia, serif;
+  --corpo: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+
+  /* Mudada nas Configurações. Só o texto corrido usa. */
+  --escala-texto: 1;
+  --t-pequeno: calc(2.1rem * var(--escala-texto));
+  --t-corpo: calc(2.5rem * var(--escala-texto));
+  --t-fala: calc(3.4rem * var(--escala-texto));
+  /* Alvo de toque: nunca menor que 44 pontos reais. */
+  --toque: max(6.4rem, 44px);
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  min-height: var(--toque);
+  min-width: var(--toque);
+  box-sizing: border-box;
+  padding: 0 3rem .4rem;
+  border: 0;
+  border-radius: .6rem;
+  background: none;
+  color: var(--pergaminho);
+  font: 500 3.4rem/1 var(--titulo);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s, color .15s;
+}
+.botao-principal { background: var(--brasa); font-weight: 700; }
+.botao-simples { background: rgba(12, 10, 16, .55); }
+@media (hover: hover) { .botao-principal:hover { background: var(--brasa-clara); } }
+@media (hover: hover) { .botao-simples:hover { background: rgba(74, 47, 28, .85); } }
+.botao:active { transform: translateY(1px); }
+.botao:disabled { color: #8f8678; background: rgba(12, 10, 16, .45); cursor: default; transform: none; }
+.botao .icone { color: var(--dourado-claro); }
+
+.botao:focus-visible, .carta:focus-visible, .controle:focus-visible {
+  outline: 3px solid var(--dourado-claro);
+  outline-offset: 3px;
+}
+
+.icone { display: block; flex: none; fill: currentColor; }
+
+/* ---------- painel e confirmação */
+.janela {
+  box-sizing: border-box;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: #17121a;
+  color: var(--pergaminho);
+  font: 500 var(--t-corpo)/1.35 var(--corpo);
+  box-shadow: 0 3rem 8rem rgba(0, 0, 0, .8);
+}
+.janela::backdrop { background: rgba(5, 4, 8, .72); }
+.janela[open] { animation: abrir .18s ease-out; }
+.painel { width: min(150rem, 94vw); height: min(92rem, 94vh); max-width: none; max-height: none; overflow: hidden; }
+.painel-dentro { display: flex; flex-direction: column; height: 100%; }
+.painel-topo { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 1.6rem 2rem 1.2rem 4rem; }
+.painel-topo h2, .confirmar h2 { margin: 0; font: 700 5.2rem/1 var(--titulo); }
+.painel-corpo { flex: 1; min-height: 0; overflow: auto; padding: 1rem 4rem 3.2rem; overscroll-behavior: contain; scrollbar-color: var(--couro) transparent; }
+.confirmar { width: min(76rem, 90vw); }
+.confirmar-dentro { padding: 3.6rem 4rem 3.2rem; }
+.confirmar p { margin: 1.6rem 0 3rem; text-wrap: pretty; }
+.confirmar-botoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1.6rem; }
+@keyframes abrir { from { opacity: 0; transform: translateY(1.2rem); } }
+
+/* ---------- carta */
+.carta {
+  --borda: #cdb98a;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .8rem;
+  box-sizing: border-box;
+  width: 29rem;
+  min-height: 38rem;
+  margin: 0;
+  padding: 1.5rem 1.7rem 1.8rem;
+  border: .7rem solid var(--borda);
+  border-radius: 1.2rem;
+  background: #dcc896 url('/arte/carta.webp') center / 100% 100%;
+  color: var(--tinta);
+  font: 500 var(--t-pequeno)/1.2 var(--corpo);
+  text-align: center;
+  box-shadow: 0 1.8rem 3.6rem rgba(0, 0, 0, .6);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button.carta { cursor: pointer; transition: transform .16s ease-out, box-shadow .16s; }
+.carta-categoria { font-weight: 700; color: var(--tinta-suave); }
+.carta-nome { font: 700 3.6rem/1 var(--titulo); text-wrap: balance; }
+.carta-linhas { display: flex; flex-direction: column; gap: .5rem; margin: 0; padding: 0; list-style: none; color: var(--tinta-suave); }
+.carta-aviso { margin-top: auto; padding-top: .8rem; font-weight: 700; color: #7d2115; }
+.carta-pequena { width: 23rem; min-height: 29rem; padding: 1.1rem 1.2rem 1.3rem; gap: .5rem; border-width: .6rem; }
+.carta-pequena .carta-nome { font-size: 3rem; }
+.carta-incomum { --borda: #5f8a45; }
+.carta-rara { --borda: #3f6fa3; }
+.carta-epica { --borda: #7d4aa6; }
+.carta-lendaria { --borda: #dba63a; }
+.carta-amaldicoada { --borda: #7e1a14; background: #261b1c url('/arte/carta-escura.webp') center / 100% 100%; color: var(--pergaminho); }
+.carta-amaldicoada .carta-categoria, .carta-amaldicoada .carta-linhas { color: #e6d3a8; }
+.carta-amaldicoada .carta-aviso { color: #ffb08a; }
+.carta-amaldicoada::after {
+  content: '';
+  position: absolute;
+  inset: -.7rem;
+  border-radius: 1.2rem;
+  box-shadow: 0 0 2.6rem .4rem rgba(214, 44, 28, .85);
+  pointer-events: none;
+  animation: pulsar 2.4s ease-in-out infinite;
+}
+@keyframes pulsar { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@media (hover: hover) { button.carta:hover:not(:disabled) { transform: translateY(-.8rem); } }
+.carta-selecionada { transform: translateY(-1.6rem); box-shadow: 0 0 0 .4rem var(--dourado-claro), 0 2.4rem 4.4rem rgba(0, 0, 0, .7); }
+@media (hover: hover) { button.carta-selecionada:hover:not(:disabled) { transform: translateY(-1.6rem); } }
+.carta:disabled { filter: grayscale(.7) brightness(.6); cursor: default; }
+
+/* ---------- atributos */
+.atributo { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; font: 700 var(--t-pequeno)/1.1 var(--corpo); }
+.atributo-trilho { height: 1.2rem; min-width: 6rem; border-radius: .3rem; overflow: hidden; background: rgba(0, 0, 0, .55); }
+.atributo-cheio { height: 100%; transition: width .3s; }
+.atributo-numero { min-width: 3.6rem; text-align: right; font-variant-numeric: tabular-nums; }
+
+.reduzir-movimento .janela[open], .reduzir-movimento .carta-amaldicoada::after { animation: none; }
+.reduzir-movimento .carta-amaldicoada::after { opacity: .7; }
+.reduzir-movimento .carta, .reduzir-movimento .botao, .reduzir-movimento .atributo-cheio { transition: none; }
+
+/* ---------- fala com retrato */
+.fala {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  color: var(--pergaminho);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: end;
+  gap: 5rem;
+  padding: 0 max(9rem, env(safe-area-inset-right)) 0 0;
+  background: linear-gradient(90deg, rgba(6, 5, 10, .72), rgba(6, 5, 10, .9));
+  animation: escurecer .7s ease-out;
+}
+.fala-retrato { width: 100%; height: 88vh; object-fit: contain; object-position: left bottom; animation: chegar 1.1s cubic-bezier(.2, .7, .3, 1); }
+.fala-texto { align-self: center; max-width: 82rem; }
+.fala-texto h1 { margin: 0 0 2rem; color: var(--dourado); font: 700 6.4rem/1 var(--titulo); }
+.fala-texto p { margin: 0 0 1.8rem; font: 500 calc(4rem * var(--escala-texto))/1.25 var(--corpo); text-wrap: pretty; }
+.fala-botoes { display: flex; flex-wrap: wrap; gap: 1.6rem; margin-top: 4rem; width: fit-content; }
+@keyframes escurecer { from { opacity: 0; } }
+@keyframes chegar { from { opacity: 0; transform: translateY(5rem); } }
+.reduzir-movimento .fala, .reduzir-movimento .fala-retrato { animation: none; }
+
+.compacto .fala { gap: 3rem; padding-right: max(4rem, env(safe-area-inset-right)); }
+.compacto .fala-texto h1 { margin-bottom: 1rem; font-size: 4.4rem; }
+.compacto .fala-texto p { margin-bottom: 1rem; font-size: calc(2.9rem * var(--escala-texto)); }
+.compacto .fala-botoes { margin-top: 2rem; }

@@ -1,0 +1,164 @@
+{
+ "classe-lanceiro": {
+  "w": 629,
+  "h": 603,
+  "pe": 0.273,
+  "escala": 3.1
+ },
+ "classe-benzedeira": {
+  "w": 356,
+  "h": 592,
+  "pe": 0.329,
+  "escala": 3.1
+ },
+ "classe-payador": {
+  "w": 435,
+  "h": 501,
+  "pe": 0.428,
+  "escala": 3.1
+ },
+ "classe-domador": {
+  "w": 529,
+  "h": 655,
+  "pe": 0.422,
+  "escala": 3.1
+ },
+ "classe-rastreador": {
+  "w": 538,
+  "h": 503,
+  "pe": 0.346,
+  "escala": 3.1
+ },
+ "classe-missioneiro": {
+  "w": 364,
+  "h": 663,
+  "pe": 0.305,
+  "escala": 3.1
+ },
+ "classe-mascate": {
+  "w": 416,
+  "h": 607,
+  "pe": 0.481,
+  "escala": 3.1
+ },
+ "classe-guerrilheiro": {
+  "w": 551,
+  "h": 574,
+  "pe": 0.26,
+  "escala": 3.1
+ },
+ "classe-atirador": {
+  "w": 608,
+  "h": 483,
+  "pe": 0.327,
+  "escala": 3.1
+ },
+ "classe-tropeiro": {
+  "w": 561,
+  "h": 610,
+  "pe": 0.255,
+  "escala": 3.1
+ },
+ "classe-desertor": {
+  "w": 456,
+  "h": 590,
+  "pe": 0.27,
+  "escala": 3.1
+ },
+ "classe-ocultista": {
+  "w": 506,
+  "h": 670,
+  "pe": 0.391,
+  "escala": 3.1
+ },
+ "classe-lanceiro-montado": {
+  "w": 672,
+  "h": 638,
+  "pe": 0.443,
+  "escala": 2.8
+ },
+ "criatura-lobisomem": {
+  "w": 919,
+  "h": 894,
+  "pe": 0.4,
+  "escala": 3.921
+ },
+ "criatura-boitata": {
+  "w": 795,
+  "h": 761,
+  "pe": 0.523,
+  "escala": 3.2
+ },
+ "criatura-corpo-seco": {
+  "w": 353,
+  "h": 617,
+  "pe": 0.195,
+  "escala": 3.2
+ },
+ "criatura-bruxa": {
+  "w": 458,
+  "h": 710,
+  "pe": 0.36,
+  "escala": 3.2
+ },
+ "criatura-cavaleiro-sem-rosto": {
+  "w": 596,
+  "h": 841,
+  "pe": 0.435,
+  "escala": 3
+ },
+ "criatura-esquecidos": {
+  "w": 434,
+  "h": 651,
+  "pe": 0.212,
+  "escala": 3.2
+ },
+ "criatura-general-morto": {
+  "w": 412,
+  "h": 728,
+  "pe": 0.303,
+  "escala": 3.2
+ },
+ "criatura-soldado": {
+  "w": 534,
+  "h": 717,
+  "pe": 0.191,
+  "escala": 3.2
+ },
+ "criatura-cacador": {
+  "w": 492,
+  "h": 626,
+  "pe": 0.368,
+  "escala": 3.2
+ },
+ "criatura-transformado": {
+  "w": 510,
+  "h": 728,
+  "pe": 0.343,
+  "escala": 3.2
+ },
+ "criatura-salamanca": {
+  "w": 710,
+  "h": 699,
+  "pe": 0.551,
+  "escala": 3.2
+ },
+ "criatura-homem-do-lampiao": {
+  "w": 553,
+  "h": 720,
+  "pe": 0.212,
+  "escala": 3.2
+ },
+ "criatura-mula-sem-cabeca": {
+  "w": 837,
+  "h": 524,
+  "pe": 0.618,
+  "escala": 3.6
+ },
+ "lanceiro-negro": {
+  "w": 672,
+  "h": 638,
+  "pe": 0.443,
+  "escala": 2.8
+ }
+}
