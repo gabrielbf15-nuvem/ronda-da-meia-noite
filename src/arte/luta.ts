@@ -87,6 +87,7 @@ export class Luta {
     const roupa = c.integranteId && !c.criatura && !c.montado ? this.palco.roupas.get(c.integranteId) : undefined
     void (roupa ? Promise.resolve(roupa.textura) : this.palco.textura(img)).then((t) => {
       mat.uniforms.mapa!.value = t
+      mat.uniforms.nitido!.value = t.userData.pintura ? 1 : 0
       mat.uniforms.op!.value = 1
     })
     const simples = (cor: string, op = 1) =>

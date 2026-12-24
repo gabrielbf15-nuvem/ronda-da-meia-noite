@@ -165,7 +165,8 @@ const fogueiraPintada = (tipo: 'menu' | 'acampamento') => (o: OpcoesCena): Cena 
   const img = 'pintura-acampamento'
   // a gente ainda vem do desenho antigo: contra o fogo, fica como vulto e combina com a pintura
   const vulto: Camada['cor'] = noite ? [0.3, 0.26, 0.3] : [0.5, 0.4, 0.36]
-  const gente = tipo === 'menu' ? 4 : Math.min(4, o.cavaleiros ?? 4)
+  // no menu, só o fogo: os vultos esperam a pintura deles
+  const gente = tipo === 'menu' ? 0 : Math.min(4, o.cavaleiros ?? 4)
   const senta = (n: number, prof: number): Camada[] => (gente >= n ? [{ img: `campo-lugar-${n}`, prof, cor: vulto, treme: true, dx: 966 - 1240, dy: -60 }] : [])
   const lampioes = LAMPIOES.filter(([nome]) => o.campo?.includes(nome))
   return {
