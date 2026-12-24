@@ -213,6 +213,7 @@ export class Palco {
   /** 0 é tudo ligado. Cada degrau tira primeiro o que menos se nota; a nitidez é a última a cair. */
   private degrau = 0
   private medida = { soma: 0, n: 0, desde: 0 }
+  private anterior = 0
   private folga = 0
   private voltas = 0
   private pulo = 0
@@ -262,37 +263,50 @@ export class Palco {
     this.camera.updateProjectionMatrix()
   }
 
+  /** A densidade da tela. Telas muito grandes param perto de 2880x1800. */
+  private cheia(w: number, h: number) {
+    const tela = window.devicePixelRatio
+    return Math.max(Math.min(tela, 1), Math.min(tela, 3, Math.sqrt(5_200_000 / (w * h))))
+  }
+
   /** Pontos de desenho por ponto de tela. Só cai abaixo da própria tela se nada mais resolver. */
   private densidade(w: number, h: number) {
-    const tela = window.devicePixelRatio
-    // telas muito grandes param perto de 2880x1800
-    const cheia = Math.max(Math.min(tela, 1), Math.min(tela, 3, Math.sqrt(5_200_000 / (w * h))))
+    const cheia = this.cheia(w, h)
     if (this.degrau < 2) return cheia
     const basta = Math.min(cheia, Math.max(1, 1080 / h))
     return this.degrau < 4 ? basta : basta * 0.75
   }
 
-  /** Aparelho lento, medido em média: um engasgo ao abrir uma tela não conta. */
+  /** Aparelho lento, medido em média: um engasgo sozinho, ao abrir uma tela, não conta. */
   private medir(bruto: number) {
     const m = this.medida
-    if (this.tempo < m.desde || bruto > 0.4) return
+    const sozinho = bruto > 0.25 && this.anterior < 0.1
+    this.anterior = bruto
+    if (this.antes < m.desde || sozinho) return
     m.soma += bruto
-    if (++m.n < 50) return
+    // fecha por contagem ou por tempo: a 4 quadros por segundo, esperar 50 seria esperar 12 segundos
+    if (++m.n < 50 && (m.soma < 1.2 || m.n < 3)) return
     const media = m.soma / m.n
-    this.medida = { soma: 0, n: 0, desde: this.tempo + 0.5 }
-    // no degrau 3 o palco já anda a meio passo: só perde nitidez quem nem assim acompanha
-    if (this.degrau < 4 && media > (this.degrau === 3 ? 0.12 : 0.045)) {
-      this.degrau++
+    this.medida = { soma: 0, n: 0, desde: this.antes + 800 }
+    if (this.degrau < 4 && media > (this.degrau === 3 ? 0.07 : 0.045)) {
       this.folga = 0
-      this.ajustar()
+      // muito longe do ritmo, desce dois de uma vez
+      this.mudarDegrau(media > 0.12 ? 2 : 1)
     } else if (this.degrau > 0 && media < 0.021) {
-      // folgado por uns segundos: sobe um degrau. Depois de três voltas, fica onde está, para não oscilar.
-      if (++this.folga < 5 || this.voltas >= 3) return
-      this.degrau--
+      // folgado por uns segundos: sobe um degrau. Depois de quatro voltas, fica onde está, para não oscilar.
+      if (++this.folga < 5 || this.voltas >= 4) return
       this.folga = 0
       this.voltas++
-      this.ajustar()
+      this.mudarDegrau(-1)
     } else this.folga = 0
+  }
+
+  private mudarDegrau(passo: number) {
+    this.degrau = Math.min(4, Math.max(0, this.degrau + passo))
+    const { innerWidth: w, innerHeight: h } = window
+    // o degrau 2 só baixa a resolução que passa da tela; onde não sobra nada, ele não alivia
+    if (this.degrau === 2 && Math.abs(passo) === 1 && Math.abs(this.densidade(w, h) - this.cheia(w, h)) < 0.01) this.degrau += Math.sign(passo)
+    this.ajustar()
   }
 
   private mover = (e: PointerEvent) => {
@@ -409,7 +423,7 @@ export class Palco {
       por1(quadro(m, 960, 540, 2100, 1200, 8))
     }
     if (conf.raios) this.raios(por1)
-    this.medida = { soma: 0, n: 0, desde: this.tempo + 1.5 }
+    this.medida = { soma: 0, n: 0, desde: this.antes + 1500 }
     this.zoom = this.reduzir ? 1 : 1.035
     this.zoomAlvo = 1
     this.aoTrocar?.(false)
@@ -447,7 +461,8 @@ export class Palco {
   private camada(c: Camada, t: THREE.Texture) {
     const m = materialFigura(t)
     if (c.cor) m.uniforms.cor!.value.setRGB(...c.cor)
-    m.uniforms.nitido!.value = t.userData.pintura ? 1 : 0
+    // o filtro fino lê a pintura 13 vezes por ponto: é dos primeiros a sair em aparelho lento
+    if (t.userData.pintura) this.animados.push(() => (m.uniforms.nitido!.value = this.degrau < 1 ? 1 : 0))
     if (c.vento) m.uniforms.vento!.value.set(...c.vento)
     const folga = c.horizonte ? 1.04 : c.prof < FOCO ? 1.03 : 1.005
     if (c.vento) this.animados.push((x) => (m.uniforms.t!.value = this.reduzir ? 0 : x))
