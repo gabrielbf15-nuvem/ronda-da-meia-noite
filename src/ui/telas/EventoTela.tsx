@@ -38,6 +38,7 @@ export function EventoTela() {
   }
   useEffect(() => {
     const tecla = (k: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return
       const carta = e.escolhas[Number(k.key) - 1]
       if (carta && !carta.bloqueada) escolher(carta.id)
     }

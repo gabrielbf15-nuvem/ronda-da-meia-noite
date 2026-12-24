@@ -3,7 +3,8 @@ import type { Flutuante } from '../../arte/luta'
 import { som } from '../../arte/som'
 import { avancarBatalha, CARTAS, CRIATURAS, DUPLAS, jogarCarta, motivoParaNaoJogar } from '../../engine'
 import type { Batalha, Combatente, EventoBatalha } from '../../engine/tipos'
-import { Botao, CartaVisual, Icone } from '../comum'
+import { Botao, CartaVisual, Confirmar, Icone } from '../comum'
+import { Configuracoes } from '../menu/Configuracoes'
 import { ATRIBUTOS, usarJogo } from './jogo'
 
 const VELOCIDADES = [1, 2, 4] as const
@@ -41,11 +42,12 @@ function Linha({ m }: { m: Combatente }) {
 }
 
 export function BatalhaTela() {
-  const { c, palco, fazer } = usarJogo()
+  const { c, palco, fazer, sair } = usarJogo()
   const viva = useRef<Batalha>(c.batalha!)
   const [b, setB] = useState<Batalha>(c.batalha!)
   const [vel, setVel] = useState<number>(guardada)
   const [pausada, setPausada] = useState(false)
+  const [janela, setJanela] = useState<'ajustes' | 'sair' | null>(null)
   const [subindo, setSubindo] = useState<(Flutuante & { n: number })[]>([])
   const [dito, setDito] = useState<{ titulo?: string; texto: string; n: number } | null>(null)
   const conta = useRef(0)
@@ -101,7 +103,9 @@ export function BatalhaTela() {
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return
       if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) setPausada((p) => !p)
+      if (ritmo.current.pausada) return
       const carta = viva.current.escolha?.cartas[Number(e.key) - 1]
       if (carta && !motivoParaNaoJogar(viva.current, carta)) jogar(carta.id)
     }
@@ -157,7 +161,7 @@ export function BatalhaTela() {
           <span
             key={f.n}
             className={`numero numero-${f.cor}`}
-            style={{ left: `${f.x / 19.2}%`, top: `${f.y / 10.8}%` }}
+            style={{ left: `${f.x / 19.2}%`, top: `max(${f.y / 10.8}%, 20rem)` }}
             onAnimationEnd={() => setSubindo((s) => s.filter((x) => x.n !== f.n))}
           >
             {f.texto}
@@ -166,7 +170,27 @@ export function BatalhaTela() {
       </div>
 
       {dito && <p className="batalha-dito" key={dito.n}>{dito.titulo && <strong>{dito.titulo}</strong>}{dito.texto}</p>}
-      {pausada && !fim && <p className="batalha-pausa">Pausado</p>}
+      {pausada && !fim && (
+        <section className="batalha-pausa">
+          <h2>Pausado</h2>
+          <div>
+            <Botao onClick={() => setJanela('sair')}>Voltar ao menu</Botao>
+            <Botao onClick={() => setJanela('ajustes')}>Configurações</Botao>
+            <Botao tipo="principal" onClick={() => setPausada(false)}>Seguir</Botao>
+          </div>
+        </section>
+      )}
+      {janela === 'ajustes' && <Configuracoes aoFechar={() => setJanela(null)} />}
+      {janela === 'sair' && (
+        <Confirmar
+          titulo="Voltar ao menu?"
+          texto="A Ronda está salva no começo desta batalha. Quando voltares, a luta recomeça."
+          sim="Voltar ao menu"
+          nao="Ficar"
+          aoSim={sair}
+          aoNao={() => setJanela(null)}
+        />
+      )}
 
       <section className="batalha-baixo">
         <table className="batalha-ronda">

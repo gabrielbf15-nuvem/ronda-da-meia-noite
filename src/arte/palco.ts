@@ -48,15 +48,25 @@ export function materialFigura(mapa: THREE.Texture | null): THREE.ShaderMaterial
       quadro: { value: new THREE.Vector4(0, 0, 1, 1) },
       vento: { value: new THREE.Vector3(0, 0, 1) },
       relevo: { value: new THREE.Vector3(0, 0, 0) },
+      nitido: { value: 0 },
       t: { value: 0 },
     },
     vertexShader: VERT,
     fragmentShader: /* glsl */ `
-uniform sampler2D mapa;uniform vec3 cor;uniform vec4 clarao;uniform float op,t;uniform vec4 quadro;uniform vec3 vento,relevo;varying vec2 vUv;
+uniform sampler2D mapa;uniform vec3 cor;uniform vec4 clarao;uniform float op,t,nitido;uniform vec4 quadro;uniform vec3 vento,relevo;varying vec2 vUv;
+// Catmull-Rom em 9 leituras, com um pouco de realce: ampliar a pintura não deixa degrau nem borrão
+vec4 ampliar(vec2 u,vec2 n){vec2 p=u*n,c=floor(p-.5)+.5,f=p-c;
+vec2 a=f*(-.5+f*(1.-.5*f)),b=1.+f*f*(-2.5+1.5*f),d=f*(.5+f*(2.-1.5*f)),e=f*f*(-.5+.5*f),m=b+d;
+vec2 x0=(c-1.)/n,x1=(c+d/m)/n,x2=(c+2.)/n;
+vec4 s=(textureLod(mapa,vec2(x0.x,x0.y),0.)*a.x+textureLod(mapa,vec2(x1.x,x0.y),0.)*m.x+textureLod(mapa,vec2(x2.x,x0.y),0.)*e.x)*a.y
++(textureLod(mapa,vec2(x0.x,x1.y),0.)*a.x+textureLod(mapa,vec2(x1.x,x1.y),0.)*m.x+textureLod(mapa,vec2(x2.x,x1.y),0.)*e.x)*m.y
++(textureLod(mapa,vec2(x0.x,x2.y),0.)*a.x+textureLod(mapa,vec2(x1.x,x2.y),0.)*m.x+textureLod(mapa,vec2(x2.x,x2.y),0.)*e.x)*e.y;
+vec2 o=1.1/n;vec4 v=(textureLod(mapa,u+vec2(o.x,0.),0.)+textureLod(mapa,u-vec2(o.x,0.),0.)+textureLod(mapa,u+vec2(0.,o.y),0.)+textureLod(mapa,u-vec2(0.,o.y),0.))*.25;
+s.a=clamp(s.a,0.,1.);s.rgb=clamp(s.rgb+(s.rgb-v.rgb)*.35,0.,s.a);return s;}
 void main(){vec2 u=vUv;if(vento.x>0.){float h=clamp((u.y-vento.y)/vento.z,0.,1.);
 u.x+=vento.x*h*h*(sin(t*1.25+u.x*17.)*.6+sin(t*2.6+u.x*43.)*.3+.5);}
 if(relevo.z>0.)u+=relevo.xy*(1.-smoothstep(0.,relevo.z,u.y));
-vec4 c=texture2D(mapa,quadro.xy+u*quadro.zw);c.rgb*=cor;c.rgb=mix(c.rgb,clarao.rgb*c.a,clarao.a);gl_FragColor=c*op;}`,
+vec2 q=quadro.xy+u*quadro.zw,n=vec2(textureSize(mapa,0));vec4 c=texture2D(mapa,q);float l=length(fwidth(q)*n);if(nitido>0.&&l<1.5)c=ampliar(q,n);c.rgb*=cor;c.rgb=mix(c.rgb,clarao.rgb*c.a,clarao.a);gl_FragColor=c*op;}`,
   })
 }
 
@@ -200,8 +210,12 @@ export class Palco {
   private tempo = 0
   private antes = 0
   private quadroId = 0
-  private lento = 0
-  private qualidade = 1
+  /** 0 é tudo ligado. Cada degrau tira primeiro o que menos se nota; a nitidez é a última a cair. */
+  private degrau = 0
+  private medida = { soma: 0, n: 0, desde: 0 }
+  private folga = 0
+  private voltas = 0
+  private pulo = 0
   private flash = 0
   private susto = { ate: 0, some: false }
   private vivo = true
@@ -239,13 +253,46 @@ export class Palco {
 
   private ajustar = () => {
     const w = window.innerWidth, h = window.innerHeight
-    this.renderer?.setPixelRatio(Math.min(window.devicePixelRatio, 2) * this.qualidade)
+    this.renderer?.setPixelRatio(this.densidade(w, h))
     this.renderer?.setSize(w, h, false)
     this.camera.aspect = w / h
     const [a, b] = [ALTURA / 200, LARGURA / 200 / this.camera.aspect]
     const meia = this.inteira ? Math.max(a, b) : Math.min(a, b) * SOBRA
     this.camera.fov = (2 * Math.atan(meia / FOCO) * 180) / Math.PI
     this.camera.updateProjectionMatrix()
+  }
+
+  /** Pontos de desenho por ponto de tela. Só cai abaixo da própria tela se nada mais resolver. */
+  private densidade(w: number, h: number) {
+    const tela = window.devicePixelRatio
+    // telas muito grandes param perto de 2880x1800
+    const cheia = Math.max(Math.min(tela, 1), Math.min(tela, 3, Math.sqrt(5_200_000 / (w * h))))
+    if (this.degrau < 2) return cheia
+    const basta = Math.min(cheia, Math.max(1, 1080 / h))
+    return this.degrau < 4 ? basta : basta * 0.75
+  }
+
+  /** Aparelho lento, medido em média: um engasgo ao abrir uma tela não conta. */
+  private medir(bruto: number) {
+    const m = this.medida
+    if (this.tempo < m.desde || bruto > 0.4) return
+    m.soma += bruto
+    if (++m.n < 50) return
+    const media = m.soma / m.n
+    this.medida = { soma: 0, n: 0, desde: this.tempo + 0.5 }
+    // no degrau 3 o palco já anda a meio passo: só perde nitidez quem nem assim acompanha
+    if (this.degrau < 4 && media > (this.degrau === 3 ? 0.12 : 0.045)) {
+      this.degrau++
+      this.folga = 0
+      this.ajustar()
+    } else if (this.degrau > 0 && media < 0.021) {
+      // folgado por uns segundos: sobe um degrau. Depois de três voltas, fica onde está, para não oscilar.
+      if (++this.folga < 5 || this.voltas >= 3) return
+      this.degrau--
+      this.folga = 0
+      this.voltas++
+      this.ajustar()
+    } else this.folga = 0
   }
 
   private mover = (e: PointerEvent) => {
@@ -268,6 +315,7 @@ export class Palco {
       t.minFilter = THREE.LinearMipmapLinearFilter
       t.wrapS = THREE.MirroredRepeatWrapping
       t.anisotropy = 4
+      t.userData.pintura = /^(pintura-|criatura-lobisomem)/.test(nome)
       this.texturas.set(nome, t)
       return t
     })
@@ -296,14 +344,29 @@ export class Palco {
       this.cena.add(o)
       return o
     }
+    if (conf.inteira)
+      // tela mais larga que o desenho: as tábuas da mesa correm deitadas, então a beirada esticada continua a mesa
+      for (const [lado, u] of [[-1, 0.002], [1, 0.99]] as const) {
+        const m = materialFigura(texturas[0]!)
+        m.uniforms.quadro!.value.set(u, 0, 0.008, 1)
+        por1(quadro(m, 960 + lado * (LARGURA / 2 + 395), 540, 800, ALTURA * 1.005, conf.camadas[0]!.prof))
+        if (lado > 0) continue
+        // o prato da vela encosta na beirada: a tábua de cima cobre o risco que ele deixaria
+        const tabua = materialFigura(texturas[0]!)
+        tabua.uniforms.quadro!.value.set(u, 0.674, 0.008, 0.008)
+        por1(quadro(tabua, -412, 384, 800, 62, conf.camadas[0]!.prof))
+      }
     conf.camadas.forEach((c, i) => {
       por1(this.camada(c, texturas[i]!))
       for (const f of conf.fogos ?? []) if (f.depois === c.img) this.fogo(f, por1)
       for (const n of conf.nevoas ?? [])
         if (n.depois === c.img) {
           const m = materialNevoa(n.cor, n.forca)
-          this.animados.push((t) => (m.uniforms.t!.value = t))
-          por1(quadro(m, 960, n.y, 2300, n.h, n.prof))
+          const faixa = por1(quadro(m, 960, n.y, 2300, n.h, n.prof))
+          this.animados.push((t) => {
+            m.uniforms.t!.value = t
+            faixa.visible = this.degrau < 1
+          })
         }
       for (const o of conf.olhos ?? [])
         if (o.depois === c.img)
@@ -346,6 +409,7 @@ export class Palco {
       por1(quadro(m, 960, 540, 2100, 1200, 8))
     }
     if (conf.raios) this.raios(por1)
+    this.medida = { soma: 0, n: 0, desde: this.tempo + 1.5 }
     this.zoom = this.reduzir ? 1 : 1.035
     this.zoomAlvo = 1
     this.aoTrocar?.(false)
@@ -383,6 +447,7 @@ export class Palco {
   private camada(c: Camada, t: THREE.Texture) {
     const m = materialFigura(t)
     if (c.cor) m.uniforms.cor!.value.setRGB(...c.cor)
+    m.uniforms.nitido!.value = t.userData.pintura ? 1 : 0
     if (c.vento) m.uniforms.vento!.value.set(...c.vento)
     const folga = c.horizonte ? 1.04 : c.prof < FOCO ? 1.03 : 1.005
     if (c.vento) this.animados.push((x) => (m.uniforms.t!.value = this.reduzir ? 0 : x))
@@ -477,18 +542,12 @@ export class Palco {
     if (document.hidden || bruto <= 0) return
     const dt = Math.min(bruto, 0.1)
     this.tempo += dt
-    // aparelho lento: baixa a resolução antes de deixar o jogo travar
-    this.lento = bruto > 0.034 ? this.lento + 1 : Math.max(0, this.lento - 2)
-    if (this.lento > 45 && this.qualidade > 0.5) {
-      this.qualidade -= 0.17
-      this.lento = 0
-      this.ajustar()
-    }
+    this.medir(bruto)
     const t = this.tempo
     for (const f of this.animados) f(t, dt)
     const px = (this.renderer!.domElement.height / ALTURA) * 1.05
     for (const p of this.pontos) {
-      p.obj.visible = !this.reduzir && this.qualidade > 0.55
+      p.obj.visible = !this.reduzir && this.degrau < 4
       p.passo(t, px)
     }
     for (const c of this.tropa) {
@@ -502,9 +561,13 @@ export class Palco {
     this.zoom += (this.zoomAlvo - this.zoom) * (1 - Math.exp(-dt * 1.6))
     const parado = this.reduzir || this.inteira || this.calma
     this.camera.position.x = parado ? 0 : this.olhar.x * 0.14 + Math.sin(t * 0.23) * 0.05
-    this.camera.position.y = parado ? 0 : -this.olhar.y * 0.06 + Math.sin(t * 0.31) * 0.025
+    // celular deitado corta em cima e embaixo: na luta, a sobra vai toda para o chão, para as cartas não taparem os pés
+    const chao = this.luta ? Math.max(0, ALTURA / 200 - LARGURA / 200 / this.camera.aspect) * 0.95 : 0
+    this.camera.position.y = parado ? 0 : -chao - this.olhar.y * 0.06 + Math.sin(t * 0.31) * 0.025
     this.camera.zoom = parado ? 1 : Math.max(1, this.zoom)
     this.camera.updateProjectionMatrix()
+    // muito lento: desenha um quadro sim, outro não, em vez de borrar a imagem
+    if (this.degrau >= 3 && ++this.pulo % 2) return
     this.renderer!.setClearColor('#0a0709')
     this.renderer!.render(this.cena, this.camera)
     this.tela.style.filter = this.flash > 0.02 ? `brightness(${1 + this.flash * 0.7})` : ''
