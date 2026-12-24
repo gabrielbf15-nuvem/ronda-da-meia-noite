@@ -1,6 +1,7 @@
 import type { Campanha, NivelId, Perfil } from './tipos'
 import { CARTAS } from './dados/cartas'
 import { FINAIS } from './dados/mundo'
+import { epilogo } from './campanha'
 import { trocarNomesAntigos } from './nomesAntigos'
 
 /*
@@ -81,11 +82,22 @@ export function campanhaValida(valor: unknown): valor is Campanha {
   return !!c && c.versao === 1 && typeof c.fase === 'string' && Array.isArray(c.integrantes) && !!c.recursos
 }
 
+/** Põe os personagens de hoje no lugar dos antigos. */
+function atualizar(salva: Campanha): Campanha {
+  const c = trocarNomesAntigos(salva, salva.integrantes.find((i) => i.protagonista)?.nome)
+  // Os epílogos chamam cada um pelo primeiro nome, então são escritos de novo.
+  for (const e of c.final?.epilogos ?? []) {
+    const i = c.integrantes.find((x) => x.nome === e.nome)
+    if (i) e.texto = epilogo(i)
+  }
+  return c
+}
+
 /** A campanha salva, ou a cópia anterior se a última estiver estragada, ou null. */
 export async function carregar(): Promise<Campanha | null> {
   for (const chave of [ATUAL, ANTERIOR]) {
     const valor = await transacao<unknown>('readonly', (loja) => loja.get(chave))
-    if (campanhaValida(valor)) return trocarNomesAntigos(valor, valor.integrantes.find((i) => i.protagonista)?.nome)
+    if (campanhaValida(valor)) return atualizar(valor)
   }
   return null
 }

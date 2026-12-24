@@ -50,10 +50,11 @@ describe('salvamento', () => {
       lacos: [{ a: 'chico', b: 'ibere', motivo: '' }], juntos: { 'bento+chico': 2, 'chico+ibere': 1 },
       usadasHoje: ['conversa:chico'], caidos: [{ nome: 'Jango Trovador', classe: 'payador', causa: '' }],
       diario: [{ dia: 1, hora: 1, texto: 'Dona Cota viu Chico Laço chegar.' }],
-      final: { id: 'guardiao', nome: '', texto: '', epilogos: [] },
+      final: { id: 'guardiao', nome: '', texto: '', epilogos: [{ nome: 'Chico Laço', texto: 'Chico abriu uma mangueira de doma.' }, { nome: 'Os Lanceiros', texto: 'Ficam.' }] },
     })
     const lida = (await carregar())!
     expect(lida.integrantes.map((i) => [i.id, i.nome])).toEqual([['protagonista', 'Dona Cota'], ['firmina', 'Firmina'], ['sete', 'Sete'], ['bento', 'Bento Ferraz']])
+    expect(lida.final!.epilogos).toEqual([{ nome: 'Firmina', texto: expect.stringMatching(/^Firmina abriu/) }, { nome: 'Os Lanceiros', texto: 'Ficam.' }])
     expect(lida.lacos[0]).toMatchObject({ a: 'firmina', b: 'sete' })
     expect(lida.juntos).toEqual({ 'bento+firmina': 2, 'firmina+sete': 1 })
     expect(lida.usadasHoje).toEqual(['conversa:firmina'])

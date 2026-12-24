@@ -15,7 +15,14 @@ const INTERVALO_DE_ESCOLHA = 5000
 const TEMPO_PARA_ESCOLHER = 12000
 const CAMERA_LENTA = 0.1
 /** A partir daqui todos batem cada vez mais forte, para nenhuma batalha travar. */
-const CANSACO_MS = 90000
+const CANSACO_MS = 150000
+/*
+ * Ritmo: a luta dura perto de 50 segundos, com umas seis cartas jogadas. Mais lenta para os dois lados,
+ * com inimigos que aguentam mais e batem menos, para a chance de vencer ficar parecida.
+ */
+const PAUSA_ENTRE_ATAQUES = 1.25
+const VIDA_DOS_INIMIGOS = 2
+const DANO_DOS_INIMIGOS = 0.62
 
 const X_DA_FILEIRA: Record<Fileira, number> = { frente: 0.32, meio: 0.2, retaguarda: 0.08 }
 
@@ -119,13 +126,13 @@ function criarAliado(m: Integrante, fileira: Fileira, faixa: number, destino: st
 
 function criarInimigo(id: CriaturaId, uid: string, x: number, faixa: number, escala: number): Combatente {
   const k = CRIATURAS[id]
-  const vida = Math.round(k.vitalidade * escala)
+  const vida = Math.round(k.vitalidade * escala * VIDA_DOS_INIMIGOS)
   return {
     id: uid, nome: k.nome, lado: 'inimigo', classe: null, criatura: id, integranteId: null, chefe: k.tipo === 'chefe',
     vida, vidaMax: vida, escudo: 0, energia: 100, coragem: 100, sanidade: 100, corrupcao: 0,
     x, faixa, estado: 'lutando', acao: 'parado', montado: id === 'cavaleiroSemRosto', alvoId: null,
     i: {
-      dano: k.dano * (1 + (escala - 1) * 0.6), alcance: k.alcance, intervaloMs: k.intervaloMs, velocidade: k.velocidade,
+      dano: k.dano * (1 + (escala - 1) * 0.6) * DANO_DOS_INIMIGOS, alcance: k.alcance, intervaloMs: k.intervaloMs, velocidade: k.velocidade,
       tipoDano: k.tipoDano, medo: k.medo, firmeza: 0, investida: 1, usaMunicao: false, sobrenatural: k.sobrenatural,
       proximoAtaque: 500 + faixa * 200, proximaHabilidade: 5000, proximoPoder: 0, imobilizadoAte: 0, protetorAte: 0, focoAte: 0,
       levantou: false, golpes: 0, traumas: [], fileira: 'frente', recuando: false, ultimoFogo: 0, mods: [],
@@ -233,7 +240,7 @@ function escolherAlvo(b: Batalha, c: Combatente): Combatente | undefined {
 // ---------------------------------------------------------------- ataques e dano
 
 function atacar(b: Batalha, c: Combatente, alvoOriginal: Combatente) {
-  c.i.proximoAtaque = b.tempoMs + c.i.intervaloMs
+  c.i.proximoAtaque = b.tempoMs + c.i.intervaloMs * PAUSA_ENTRE_ATAQUES
   c.acao = 'atacando'
   let alvo = alvoOriginal
   if (c.lado === 'ronda') {
@@ -391,9 +398,9 @@ function transformar(b: Batalha, c: Combatente) {
   c.lado = 'inimigo'
   c.criatura = 'transformado'
   c.chefe = true
-  c.vidaMax = Math.round(k.vitalidade * 0.6)
+  c.vidaMax = Math.round(k.vitalidade * 0.6 * VIDA_DOS_INIMIGOS)
   c.vida = c.vidaMax
-  Object.assign(c.i, { dano: k.dano, medo: k.medo, sobrenatural: true, tipoDano: k.tipoDano, usaMunicao: false, mods: [] })
+  Object.assign(c.i, { dano: k.dano * DANO_DOS_INIMIGOS, medo: k.medo, sobrenatural: true, tipoDano: k.tipoDano, usaMunicao: false, mods: [] })
   b.eventos.push({ tipo: 'transformou', alvo: c.id })
   for (const o of ativos(b, 'ronda')) assustar(b, o, 15)
 }
