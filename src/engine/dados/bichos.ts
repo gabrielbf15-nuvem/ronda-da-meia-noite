@@ -4,7 +4,7 @@ import { ameaca, atr, batalha, carta, conf, d, item, op, rec, rep, tempo } from 
 /*
  * Os bichos da Ronda e os cavalos raros.
  *
- * O cachorro é um ovelheiro, como o ovelheiro-gaúcho, animal símbolo do Rio Grande do Sul (Lei 15.531, de 2020).
+ * O cachorro é um ovelheiro, como o ovelheiro-gaúcho, animal símbolo do Rio Grande do Sul (Lei 15.531, de 22/09/2020, que veio do PL 536/2019).
  * A raça só foi reconhecida muito depois de 1835, então os textos dizem apenas "ovelheiro", cachorro de lida.
  * O cavalo crioulo é símbolo do estado pela Lei 11.826, de 2002.
  * O dito do gateado vem da resistência do pelo, contada por Emilio Solanet ("Gateado morre antes de cansar-se").
@@ -74,7 +74,7 @@ export const EVENTOS_DOS_BICHOS: Evento[] = [
           d(1, 'Alguém tinha armado um curral no fim da várzea, com a cerca coberta de pele. Vocês põem abaixo. À noite, a tropilha passa por fora do acampamento, em volta, fazendo guarda.', [tempo(1), ameaca(-6), atr('todos', 'coragem', 10), rep('povo', 5)]),
         ]),
     ] },
-  { id: 'canchaReta', titulo: 'Carreira em Cancha Reta', tipo: 'aleatorio', areas: ['campos', 'ruinas'], peso: 2,
+  { id: 'canchaReta', titulo: 'Carreira em Cancha Reta', tipo: 'aleatorio', areas: ['campos', 'ruinas'], se: [{ tipo: 'noite', valor: false }], peso: 2,
     texto: 'Duas raias riscadas na terra, meia vila gritando aposta. Um estancieiro alisa o pescoço de um tordilho claro como neblina. Faz dois anos que ninguém ganha dele. Ele olha o cavalo de vocês e tem a delicadeza de não rir.',
     fala: { quem: 'O estancieiro', texto: '— Se ganharem, levam o tordilho. Se perderem, me pagam o susto que dei nele à toa.' },
     escolhas: [
@@ -92,7 +92,7 @@ export const EVENTOS_DOS_BICHOS: Evento[] = [
         ['Alguém corre ali de noite', 'O povo escuta'], [
           d(1, 'Entre as marcas de casco há outras, de pé descalço, mais fundas e mais largas. A carreira acaba cedo. O estancieiro, que não é de agradecer, manda um quarto de rês.', [rec('comida', 6), rep('povo', 10)]),
         ]),
-      op('soVerACarreira', 'Só assistir', 'sobrevivencia', 'comum', 'eyeball',
+      op('soVerACarreira', 'Só assistir', 'sobrevivencia', 'comum', 'rocking-chair',
         ['Uma tarde normal', 'Faz tempo que não tinha uma'], [
           d(1, 'Alguém vende pastel. Alguém briga por meia cabeça de diferença. Por uma tarde inteira o assunto é cavalo.', [tempo(2), atr('todos', 'sanidade', 12), atr('todos', 'coragem', 6)]),
         ]),

@@ -5,11 +5,12 @@ import { ameaca, atr, conf, confDe, d, dizendo, marca, op, pista, rec, rep, semB
  * Uma história para cada companheiro. Acontece na estrada, com quem já confia no jogador.
  * Quem é ouvido até o fim ganha outro epílogo (marca `honrou:<id>`).
  */
-const historia = (id: string, titulo: string, texto: string, fala: Fala, escolhas: Evento['escolhas']): Evento =>
+const historia = (id: string, titulo: string, texto: string, fala: Fala, escolhas: Evento['escolhas'], hora?: number): Evento =>
   ({
     id: `historia-${id}`, titulo, tipo: 'historia', se: [{ tipo: 'presente', personagem: id }], texto, fala,
     // Ouvir alguém até o fim não é motivo de briga.
     escolhas: escolhas.map((o) => (o.desfechos.some((x) => x.efeitos.some((e) => e.tipo === 'marca')) ? semBriga(o) : o)),
+    ...(hora === undefined ? {} : { hora }),
   })
 const honrou = (id: string) => [marca(`honrou:${id}`), confDe(id, 20)]
 
@@ -61,7 +62,7 @@ export const HISTORIAS: Evento[] = [
         ['Ninguém dorme', 'Ele vai saber'], [
           d(1, 'Nada acontece. É o que vocês dizem a ele. Sete olha o chão em volta do acampamento, lê o que está escrito ali e agradece a mentira.', [atr('todos', 'energia', -8), confDe('sete', 4)]),
         ]),
-    ]),
+    ], 18),
   historia('cirilo', 'A Milonga que Ele não Canta',
     'Cirilo afina o violão duas vezes e não toca. Depois pergunta se vocês querem ouvir a milonga que ele não canta. Pergunta como quem pede que digam que não.',
     dizendo('Cirilo', 'cirilo')('— Fiz para o meu irmão. Cantei na beira do poço, e ele cantou junto. Só que ele já tinha morrido.'), [

@@ -255,6 +255,8 @@ export interface Evento {
   tipo: 'missao' | 'aleatorio' | 'consequencia' | 'secundaria' | 'historia' | 'sonho'
   texto: string
   fala?: Fala
+  /** Hora em que a cena acontece (0 a 23), quando o texto diz a hora. O relógio anda até ela. */
+  hora?: number
   se?: Condicao[]
   areas?: AreaId[]
   peso?: number

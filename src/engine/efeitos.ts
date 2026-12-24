@@ -49,9 +49,20 @@ export function motivoDoBloqueio(se: Condicao): string {
   }
 }
 
+const AMEACA_POR_DIA = 2
+
 /** Na Primeira Ronda a ameaça sobe pela metade até o terceiro dia. */
 export function subirAmeaca(c: Campanha, valor: number) {
   c.ameaca = limitar(c.ameaca + (c.nivel === 1 && c.dia <= 3 ? valor / 2 : valor))
+}
+
+/** Leva o relógio até a hora em que a cena acontece. A espera não desgasta ninguém, mas um dia a mais ainda conta. */
+export function irAteAHora(c: Campanha, hora: number) {
+  if (hora < c.hora) {
+    c.dia += 1
+    subirAmeaca(c, AMEACA_POR_DIA)
+  }
+  c.hora = hora
 }
 
 /** Passa o tempo. Cada hora de noite tira coragem e corrompe quem está com pouca sanidade; cada dia aumenta a ameaça. */
@@ -66,7 +77,7 @@ export function passarHoras(c: Campanha, horas: number) {
     if (c.hora === 24) {
       c.hora = 0
       c.dia += 1
-      subirAmeaca(c, 2)
+      subirAmeaca(c, AMEACA_POR_DIA)
     }
     if (!eNoite(c.hora, c.nivel)) continue
     for (const i of ativosDe(c)) {

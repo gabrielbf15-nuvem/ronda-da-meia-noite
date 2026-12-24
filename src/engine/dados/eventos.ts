@@ -721,7 +721,7 @@ const aleatorios: Evento[] = [
           d(1, 'Ele perde e parece encantado com a novidade. "Leva. Faz tempo que ninguém me ganhava."', [carta('juramentoDaRonda')], { com: ['mascate', 1] }),
           d(1, '"Não precisa me pagar agora", ele diz, tirando um fio de cabelo do teu ombro.', [atr('todos', 'corrupcao', 7), agendar('precoDaSalamanca', 1)]),
         ]),
-      op('soOlhar', 'Só assistir', 'sobrevivencia', 'comum', 'eyeball',
+      op('soOlhar', 'Só assistir', 'sobrevivencia', 'comum', 'rocking-chair',
         ['Descansa um pouco', 'Aprende alguma coisa'], [d(1, 'O osso nunca cai do mesmo jeito para quem não tem sombra. Bom saber.', [tempo(1), atr('todos', 'energia', 10), atr('todos', 'coragem', 5)])]),
     ] },
   { id: 'procissaoDasAlmas', titulo: 'Procissão das Almas', tipo: 'aleatorio', se: [{ tipo: 'noite', valor: true }],
