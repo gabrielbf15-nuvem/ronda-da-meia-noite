@@ -54,7 +54,7 @@ export function jogarCampanha(opcoes: OpcoesDeCampanha & { semente: number }, ao
         c = cuidarDoAcampamento(c)
         c = agir(agir(c, { tipo: 'abrirMapa' }), { tipo: 'viajar', regiaoId: escolherUm(acaso, destinosPossiveis(c)) })
         break
-      case 'evento': c = agir(c, { tipo: 'escolherCarta', cartaId: escolherUm(acaso, c.evento!.escolhas).id }); break
+      case 'evento': c = agir(c, { tipo: 'escolherCarta', cartaId: escolherUm(acaso, c.evento!.escolhas.filter((e) => !e.bloqueada)).id }); break
       case 'recompensa': c = agir(c, { tipo: 'escolherCarta', cartaId: escolherUm(acaso, c.recompensa!.cartas).id }); break
       case 'preparacao': {
         const grupo = ativosDe(c).sort((a, z) => z.atributos.vitalidade - a.atributos.vitalidade).slice(0, 5)

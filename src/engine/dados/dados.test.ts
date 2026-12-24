@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest'
+import type { Efeito } from '../tipos'
+import { CARTAS, CARTAS_DE_DESTINO, CARTAS_INICIAIS } from './cartas'
+import { CRIATURAS, ENCONTROS } from './criaturas'
+import { EVENTOS, EVENTOS_ALEATORIOS } from './eventos'
+import { ITENS, REGIOES } from './mundo'
+import { CLASSES, PERSONAGENS } from './personagens'
+
+const criaturas = (tipo: string) => Object.values(CRIATURAS).filter((c) => c.tipo === tipo)
+const todosOsEfeitos: Efeito[] = [
+  ...Object.values(EVENTOS).flatMap((e) => e.escolhas.flatMap((o) => o.desfechos.flatMap((d) => d.efeitos))),
+  ...Object.values(CARTAS).flatMap((c) => c.efeitos ?? []),
+]
+
+describe('quantidades da primeira versão (seção 14 do texto do jogo)', () => {
+  it('tem o que foi pedido', () => {
+    expect(Object.keys(CARTAS)).toHaveLength(50)
+    expect(Object.keys(PERSONAGENS)).toHaveLength(8)
+    expect(EVENTOS_ALEATORIOS).toHaveLength(20)
+    expect(new Set(Object.values(REGIOES).map((r) => r.area)).size).toBe(3)
+    expect(criaturas('criatura').length).toBeGreaterThanOrEqual(6)
+    expect(criaturas('chefe').map((c) => c.id)).toEqual(expect.arrayContaining(['mula', 'general']))
+    expect(Object.keys(CLASSES)).toHaveLength(12)
+  })
+
+  it('usa as oito categorias e as seis raridades', () => {
+    expect(new Set(Object.values(CARTAS).map((c) => c.categoria)).size).toBe(8)
+    expect(new Set(Object.values(CARTAS).map((c) => c.raridade)).size).toBe(6)
+  })
+
+  it('todo caminho do mapa passa por cinco missões e termina no Jarau', () => {
+    const caminhos = (id: keyof typeof REGIOES): string[][] =>
+      REGIOES[id].ligacoes.length ? REGIOES[id].ligacoes.flatMap((x) => caminhos(x).map((r) => [id, ...r])) : [[id]]
+    const todos = caminhos('estancia')
+    expect(todos).toHaveLength(3)
+    for (const c of todos) {
+      expect(c).toHaveLength(5)
+      expect(c.at(-1)).toBe('cerro')
+    }
+  })
+})
+
+describe('referências entre os dados', () => {
+  it('todo efeito aponta para algo que existe', () => {
+    for (const e of todosOsEfeitos) {
+      if (e.tipo === 'carta') expect(CARTAS, e.carta).toHaveProperty(e.carta)
+      if (e.tipo === 'batalha') expect(ENCONTROS, e.encontro).toHaveProperty(e.encontro)
+      if (e.tipo === 'agendar') expect(EVENTOS, e.evento).toHaveProperty(e.evento)
+      if (e.tipo === 'item') expect(ITENS, e.item).toHaveProperty(e.item)
+      if (e.tipo === 'recrutar' && e.personagem !== 'qualquer') expect(PERSONAGENS, e.personagem).toHaveProperty(e.personagem)
+    }
+    for (const r of Object.values(REGIOES)) expect(EVENTOS).toHaveProperty(r.missao)
+    for (const id of CARTAS_INICIAIS) expect(CARTAS).toHaveProperty(id)
+  })
+
+  it('as oito cartas de destino podem ser ganhas e todas as consequências acontecem', () => {
+    const dadas = new Set(todosOsEfeitos.flatMap((e) => (e.tipo === 'carta' ? [e.carta] : [])))
+    expect(CARTAS_DE_DESTINO).toHaveLength(8)
+    for (const id of CARTAS_DE_DESTINO) expect(dadas, id).toContain(id)
+    const agendados = new Set([...todosOsEfeitos.flatMap((e) => (e.tipo === 'agendar' ? [e.evento] : [])), 'umRostoConhecido'])
+    for (const e of Object.values(EVENTOS)) if (e.tipo === 'consequencia') expect(agendados, e.id).toContain(e.id)
+  })
+
+  it('todo evento oferece três cartas mesmo sem nenhuma condição cumprida', () => {
+    for (const e of Object.values(EVENTOS)) {
+      expect(new Set(e.escolhas.map((o) => o.id)).size).toBe(e.escolhas.length)
+      expect(e.escolhas.filter((o) => !o.se).length, e.id).toBeGreaterThanOrEqual(2)
+      expect(e.escolhas.length, e.id).toBeGreaterThanOrEqual(3)
+    }
+  })
+})

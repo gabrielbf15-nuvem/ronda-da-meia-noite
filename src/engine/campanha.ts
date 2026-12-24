@@ -1,7 +1,7 @@
 import type {
   Acao, Batalha, Campanha, Carta, EventoAberto, FinalId, Integrante, LocalId, Perfil, Raridade, RecursoId,
 } from './tipos'
-import { APARENCIA_INICIAL, type NovoPersonagem, problemaDoPersonagem } from './protagonista'
+import { APARENCIA_INICIAL, ID_PROTAGONISTA, type NovoPersonagem, problemaDoPersonagem } from './protagonista'
 import {
   embaralhar, eNoite, ErroDeRegra, escolherPorPeso, limitar, sorte, vitalidadeTotal,
 } from './base'
@@ -11,7 +11,7 @@ import { ENCONTROS } from './dados/criaturas'
 import { EVENTOS, EVENTOS_ALEATORIOS } from './dados/eventos'
 import { FINAIS, ITENS, MELHORIAS, RECURSOS, REGIOES } from './dados/mundo'
 import { CLASSES, PERSONAGENS, TRAUMAS } from './dados/personagens'
-import { anotar, aplicar, ganharCarta, type Mudancas, passarHoras, valeCondicao } from './efeitos'
+import { anotar, aplicar, ganharCarta, type Mudancas, motivoDoBloqueio, passarHoras, valeCondicao } from './efeitos'
 import {
   acharAtivo, ativosDe, companheirosDe, criarProtagonista, mudarAtributo, mudarConfianca, traumatizar,
 } from './integrantes'
@@ -126,7 +126,8 @@ function descansar(c: Campanha) {
   for (const i of gente) {
     mudarAtributo(i, 'energia', comeu ? 65 : 25)
     mudarAtributo(i, 'coragem', comeu ? 18 : 5)
-    mudarAtributo(i, 'sanidade', i.traumas.includes('pesadelos') ? 5 : 12)
+    // Dos 21% em diante, os sussurros não deixam dormir direito.
+    mudarAtributo(i, 'sanidade', i.traumas.includes('pesadelos') ? 5 : i.atributos.corrupcao > 20 ? 8 : 12)
     if (comeu) mudarAtributo(i, 'vitalidade', 28 + c.melhorias.barraca * 12)
     else mudarConfianca(c, i, -6)
   }
@@ -308,10 +309,11 @@ function abrirProximo(c: Campanha) {
     const validas = evento.escolhas.filter((e) => !e.se || valeCondicao(c, e.se))
     // Escolhas que dependem de algo que o jogador fez têm preferência nas três vagas.
     const especiais = validas.filter((e) => e.se)
-    const sorteadas = [...especiais, ...embaralhar(c, validas.filter((e) => !e.se))].slice(0, 3)
+    const sorteadas = [...especiais, ...embaralhar(c, validas.filter((e) => !e.se)), ...evento.escolhas.filter((e) => !validas.includes(e))].slice(0, 3)
     const aberto: EventoAberto = {
       id: evento.id, titulo: evento.titulo, tipo: evento.tipo, texto: evento.texto, fala: evento.fala ?? null,
-      escolhas: validas.filter((e) => sorteadas.includes(e)).map(({ desfechos, se: _, ...carta }) => {
+      escolhas: evento.escolhas.filter((e) => sorteadas.includes(e)).map(({ desfechos, se, ...carta }) => {
+        if (se && !valeCondicao(c, se)) return { ...carta, bloqueada: motivoDoBloqueio(se) }
         const classe = desfechos.map((d) => d.bonusClasse?.classe).find((k) => k && ativosDe(c).some((i) => i.classe === k))
         return classe ? { ...carta, ajuda: `${CLASSES[classe].nome} melhora as chances` } : carta
       }),
@@ -325,7 +327,9 @@ function abrirProximo(c: Campanha) {
 
 function decidir(c: Campanha, escolhaId: string) {
   const aberto = c.evento!
-  if (!aberto.escolhas.some((e) => e.id === escolhaId)) throw new ErroDeRegra('Essa carta não está na mesa')
+  const naMesa = aberto.escolhas.find((e) => e.id === escolhaId)
+  if (!naMesa) throw new ErroDeRegra('Essa carta não está na mesa')
+  if (naMesa.bloqueada) throw new ErroDeRegra(naMesa.bloqueada)
   const escolha = EVENTOS[aberto.id]!.escolhas.find((e) => e.id === escolhaId)!
   const temClasse = (k: string) => ativosDe(c).some((i) => i.classe === k)
   const possiveis = escolha.desfechos.filter((d) => !d.se || valeCondicao(c, d.se))
@@ -395,7 +399,7 @@ function iniciarBatalha(c: Campanha, a: PedidoDeInicio) {
 
 /** Mais longe e mais tarde, mais difícil. Grupo menor enfrenta inimigos mais fracos, mas levar gente sempre compensa. */
 const escalaDosInimigos = (c: Campanha, quantos: number) =>
-  (0.85 + Math.max(0, c.percurso.length - 1) * 0.1 + c.ameaca / 300) * (0.4 + quantos * 0.12)
+  (1.08 + Math.max(0, c.percurso.length - 1) * 0.1 + c.ameaca / 260) * (0.42 + quantos * 0.17)
 
 function terminarBatalha(c: Campanha, b: Batalha) {
   if (!b.fim) throw new ErroDeRegra('A batalha ainda não acabou')
@@ -482,7 +486,9 @@ const rondaAcabou = (c: Campanha, b: Batalha) =>
 
 /** Quem cai pode morrer. O personagem do jogador sempre volta, ferido e marcado. */
 function cair(c: Campanha, i: Integrante, b: Batalha, mudancas: Mudancas) {
-  const chance = { vitoria: 0.28, fuga: 0.35, derrota: 0.5 }[b.fim!] * (b.formacao === 'retirada' ? 0.5 : 1)
+  const sobrouSo = b.encontro === 'general' && b.combatentes.every((f) => f.lado !== 'ronda' || f.estado !== 'lutando' || f.id === ID_PROTAGONISTA)
+  // Dentro do Jarau, se só o jogador ficou de pé, ninguém mais sai de lá.
+  const chance = sobrouSo ? 1 : { vitoria: 0.28, fuga: 0.35, derrota: 0.5 }[b.fim!] * (b.formacao === 'retirada' ? 0.5 : 1)
   if (!i.protagonista && sorte(c) < chance) {
     morrer(c, i, `Caiu em "${ENCONTROS[b.encontro]!.titulo}"`, mudancas)
     return
