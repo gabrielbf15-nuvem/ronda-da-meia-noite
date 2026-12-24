@@ -1,1 +1,0 @@
-export { PainelConta } from './PainelConta'
