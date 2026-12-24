@@ -1,6 +1,6 @@
 import ARTE from 'virtual:arte'
 import { useState } from 'react'
-import { CARTAS, CRIATURAS, faixaDeCorrupcao, falasDaFogueira, ITENS, MELHORIAS, NIVEIS, NOTA_HISTORICA, PERSONAGENS, precoDeRecrutar, precoDoItem, precoDoRecurso, RECURSOS, TRAUMAS, vitalidadeTotal } from '../../engine'
+import { BICHOS, CARTAS, CRIATURAS, faixaDeCorrupcao, falasDaFogueira, ITENS, MELHORIAS, NIVEIS, NOTA_HISTORICA, PERSONAGENS, precoDeRecrutar, precoDoItem, precoDoRecurso, RECURSOS, TRAUMAS, vitalidadeTotal } from '../../engine'
 import type { Acao, Encaixe, FaixaCorrupcao, Integrante, RecursoId } from '../../engine/tipos'
 import { BarraAtributo, Botao, CartaVisual, Icone, Painel } from '../comum'
 import { ativos, ATRIBUTOS, impedimento, noite, oficio, relacoes, usarJogo } from './jogo'
@@ -193,6 +193,25 @@ function Equipar({ encaixes }: { encaixes: Encaixe[] }) {
   )
 }
 
+/** Quem anda com a Ronda sobre quatro patas e não leva sela. */
+function Bichos() {
+  const { c } = usarJogo()
+  if (!c.bichos.length) return null
+  return (
+    <section className="bichos">
+      <h3>Bichos da Ronda</h3>
+      <ul className="lista">
+        {c.bichos.map((b) => (
+          <li key={b.id}>
+            <Icone nome={BICHOS[b.id].icone} tamanho={5} />
+            <span><strong>{b.nome}</strong>{BICHOS[b.id].descricao}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 function Comercio({ encaixes, recursos }: { encaixes: Encaixe[]; recursos?: boolean }) {
   const { c } = usarJogo()
   return (
@@ -207,7 +226,7 @@ function Comercio({ encaixes, recursos }: { encaixes: Encaixe[]; recursos?: bool
             <Fazer calado={noite(c)} acao={{ tipo: 'comprarRecurso', recurso: r as Exclude<RecursoId, 'moedas'> }}>{precoDoRecurso(c, r)} moedas</Fazer>
           </li>
         ))}
-        {ITENS.filter((x) => encaixes.includes(x.encaixe)).map((x) => (
+        {ITENS.filter((x) => !x.raro && encaixes.includes(x.encaixe)).map((x) => (
           <li key={x.id}>
             <Icone nome={x.icone} tamanho={5} />
             <span><strong>{x.nome}</strong>{x.descricao}</span>
@@ -347,7 +366,7 @@ export function Acampamento() {
             <p className="bolso"><Icone nome="two-coins" tamanho={3.4} /> {c.recursos.moedas} moedas</p>
             {aberto === 'fogueira' && <Fogueira fechar={fechar} />}
             {aberto === 'mate' && <Mate />}
-            {aberto === 'cavalos' && <div className="colunas"><div><Equipar encaixes={['montaria']} /></div><Comercio encaixes={['montaria']} /></div>}
+            {aberto === 'cavalos' && <div className="colunas"><div><Bichos /><Equipar encaixes={['montaria']} /></div><Comercio encaixes={['montaria']} /></div>}
             {aberto === 'barraca' && <div className="colunas"><div><Equipar encaixes={['arma', 'acessorio']} /></div><Comercio encaixes={['arma', 'acessorio']} recursos /></div>}
             {aberto === 'diario' && <Diario />}
             {aberto === 'altar' && <Altar />}

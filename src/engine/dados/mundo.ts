@@ -41,6 +41,19 @@ const itens: Item[] = [
   { id: 'poncho', nome: 'Poncho bento', encaixe: 'acessorio', descricao: 'Perde 25% menos coragem e sanidade', icone: 'poncho', preco: 40, firmeza: 0.25 },
   { id: 'patua', nome: 'Patuá', encaixe: 'acessorio', descricao: 'Perde 40% menos coragem e sanidade', icone: 'gem-pendant', preco: 75, firmeza: 0.4 },
   { id: 'couraca', nome: 'Couraça de couro', encaixe: 'acessorio', descricao: 'Mais 25 de vitalidade', icone: 'leather-armor', preco: 50, vitalidade: 25 },
+
+  // só na história
+  { id: 'sabreDoValerio', nome: 'Sabre do Valério', encaixe: 'arma', descricao: 'Mais 6 de dano e 10 de vitalidade', icone: 'saber-slash', preco: 0, raro: true, dano: 6, vitalidade: 10 },
+  { id: 'paDaEulalia', nome: 'Pá da Eulália', encaixe: 'arma', descricao: 'Mais 4 de dano, do tipo sagrado', icone: 'spade', preco: 0, raro: true, dano: 4, tipoDano: 'sagrado' },
+  { id: 'lampiaoDaZulmira', nome: 'Lampião da Zulmira', encaixe: 'acessorio', descricao: 'Perde 35% menos coragem e sanidade, e mais 15 de vitalidade', icone: 'old-lantern', preco: 0, raro: true, firmeza: 0.35, vitalidade: 15 },
+  { id: 'mantaLavada', nome: 'Manta das Lavadeiras', encaixe: 'acessorio', descricao: 'Perde 55% menos coragem e sanidade', icone: 'rolled-cloth', preco: 0, raro: true, firmeza: 0.55 },
+
+  // cavalos raros, cada um com a sua história
+  { id: 'gateado', nome: 'Gateado', encaixe: 'montaria', descricao: 'Investida 60% mais forte e mais 25 de vitalidade. Morre antes de cansar', icone: 'horse-head', preco: 0, raro: true, investida: 1.6, vitalidade: 25 },
+  { id: 'lobuno', nome: 'Lobuno', encaixe: 'montaria', descricao: 'Investida 90% mais forte e perde 25% menos coragem e sanidade', icone: 'horse-head', preco: 0, raro: true, investida: 1.9, firmeza: 0.25 },
+  { id: 'tordilho', nome: 'Tordilho', encaixe: 'montaria', descricao: 'Investida 130% mais forte. Ninguém ganha dele na reta', icone: 'horse-head', preco: 0, raro: true, investida: 2.3 },
+  { id: 'baioDoNegrinho', nome: 'Baio do Negrinho', encaixe: 'montaria', descricao: 'Investida 100% mais forte e mais 15 de vitalidade', icone: 'horse-head', preco: 0, raro: true, investida: 2, vitalidade: 15 },
+  { id: 'picaco', nome: 'Picaço do oficial', encaixe: 'montaria', descricao: 'Investida 80% mais forte e mais 3 de dano', icone: 'horse-head', preco: 0, raro: true, investida: 1.8, dano: 3 },
 ]
 export const ITENS: Record<string, Item> = Object.fromEntries(itens.map((i) => [i.id, i]))
 

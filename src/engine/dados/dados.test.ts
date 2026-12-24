@@ -4,8 +4,10 @@ import { CARTAS, CARTAS_DE_DESTINO, CARTAS_INICIAIS } from './cartas'
 import { CRIATURAS, ENCONTROS } from './criaturas'
 import { DUPLAS } from './duplas'
 import { EVENTOS, EVENTOS_ALEATORIOS } from './eventos'
+import { EPILOGOS_HONRADOS, HISTORIAS } from './historias'
 import { ITENS, REGIOES } from './mundo'
 import { CLASSES, PERSONAGENS } from './personagens'
+import { CENAS_SECUNDARIAS, epilogosDosAjudados, SECUNDARIAS } from './secundarias'
 
 const criaturas = (tipo: string) => Object.values(CRIATURAS).filter((c) => c.tipo === tipo)
 const todosOsEfeitos: Efeito[] = [
@@ -15,9 +17,9 @@ const todosOsEfeitos: Efeito[] = [
 
 describe('quantidades da primeira versão (seção 14 do texto do jogo)', () => {
   it('tem o que foi pedido', () => {
-    expect(Object.values(CARTAS).filter((c) => !c.secreta)).toHaveLength(52)
+    expect(Object.values(CARTAS).filter((c) => !c.secreta && !c.premio)).toHaveLength(52)
     expect(Object.keys(PERSONAGENS)).toHaveLength(9)
-    expect(EVENTOS_ALEATORIOS).toHaveLength(22)
+    expect(EVENTOS_ALEATORIOS).toHaveLength(27)
     expect(new Set(Object.values(REGIOES).map((r) => r.area)).size).toBe(3)
     expect(criaturas('criatura').length).toBeGreaterThanOrEqual(6)
     expect(criaturas('chefe').map((c) => c.id)).toEqual(expect.arrayContaining(['mula', 'general']))
@@ -87,5 +89,31 @@ describe('referências entre os dados', () => {
       expect(e.escolhas.filter((o) => !o.se).length, e.id).toBeGreaterThanOrEqual(2)
       expect(e.escolhas.length, e.id).toBeGreaterThanOrEqual(3)
     }
+  })
+
+  it('toda parada antes do Jarau tem uma missão secundária, e toda cena dela pode acontecer', () => {
+    for (const r of Object.values(REGIOES)) expect(!!SECUNDARIAS[r.id], r.id).toBe(r.id !== 'cerro')
+    const alcancadas = new Set<string>([...Object.values(SECUNDARIAS), 'osQueVieram'])
+    for (const e of todosOsEfeitos) if (e.tipo === 'agendar') alcancadas.add(e.evento)
+    for (const e of CENAS_SECUNDARIAS) expect(alcancadas, e.id).toContain(e.id)
+  })
+
+  it('toda missão secundária pode acabar bem ou mal, e o final conta as duas coisas', () => {
+    const marcas = new Set(todosOsEfeitos.flatMap((e) => (e.tipo === 'marca' && /^(bem|mal):/.test(e.marca) ? [e.marca] : [])))
+    expect(marcas.size).toBe(16)
+    for (const m of marcas) expect(epilogosDosAjudados({ marcas: [m] }), m).toHaveLength(1)
+  })
+
+  it('cada pessoa da Ronda tem a sua história e um epílogo para quem a ouviu', () => {
+    expect(HISTORIAS.map((h) => h.id).sort()).toEqual(Object.keys(PERSONAGENS).map((id) => `historia-${id}`).sort())
+    const honradas = todosOsEfeitos.flatMap((e) => (e.tipo === 'marca' && e.marca.startsWith('honrou:') ? [e.marca.slice(7)] : []))
+    expect([...new Set(honradas)].sort()).toEqual(Object.keys(EPILOGOS_HONRADOS).sort())
+  })
+
+  it('todo prêmio exclusivo pode ser ganho na história', () => {
+    const itens = new Set(todosOsEfeitos.flatMap((e) => (e.tipo === 'item' ? [e.item] : [])))
+    const cartas = new Set(todosOsEfeitos.flatMap((e) => (e.tipo === 'carta' ? [e.carta] : [])))
+    for (const i of Object.values(ITENS)) if (i.raro) expect(itens, i.id).toContain(i.id)
+    for (const c of Object.values(CARTAS)) if (c.premio) expect(cartas, c.id).toContain(c.id)
   })
 })
