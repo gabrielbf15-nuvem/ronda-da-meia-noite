@@ -78,7 +78,7 @@
 
 /* ---------- escolha da noite */
 .niveis { display: flex; flex-direction: column; gap: 2rem; min-height: 100%; }
-.niveis-lista { display: flex; flex-direction: column; gap: 1rem; }
+.niveis-lista { display: flex; flex-direction: column; gap: 1rem; padding-bottom: 1.2rem; }
 .nivel {
   position: relative;
   display: grid;
@@ -98,6 +98,8 @@
 .nivel:has(:focus-visible) { outline: 3px solid var(--dourado-claro); outline-offset: 3px; }
 .nivel:has(:disabled) { background: none; color: #a2968e; cursor: default; }
 .niveis-pe { position: sticky; bottom: -3.2rem; display: flex; align-items: center; justify-content: space-between; gap: 3rem; margin-top: auto; padding: 1.6rem 0 3.2rem; background: #17121a; }
+/* Se a lista não couber, a última linha some aos poucos: há mais abaixo. */
+.niveis-pe::before { content: ''; position: absolute; inset: auto 0 100%; height: 3.6rem; background: linear-gradient(transparent, #17121a); pointer-events: none; }
 .niveis-pe p { margin: 0; color: var(--pergaminho-suave); font-size: var(--t-pequeno); }
 .niveis-pe .botao { flex: none; }
 
@@ -150,6 +152,8 @@
 .compacto .bestiario { grid-template-columns: 26rem minmax(0, 1fr); gap: 3rem; }
 .compacto .bestiario-ficha { gap: 2rem; }
 .compacto .bestiario-ficha h3 { font-size: 3.8rem; }
-.compacto .nivel { grid-template-columns: 26rem minmax(0, 1fr); gap: 2rem; padding: .6rem 2rem; }
+.compacto .niveis { gap: .6rem; }
+.compacto .niveis-lista { gap: .5rem; }
+.compacto .nivel { grid-template-columns: 26rem minmax(0, 1fr); gap: 2rem; min-height: 44px; padding: .2rem 2rem; line-height: 1.15; }
 .compacto .nivel-nome { font-size: 3.2rem; }
-.compacto .niveis-pe { padding: 1rem 0 1.4rem; bottom: -3.2rem; }
+.compacto .niveis-pe { bottom: -2rem; margin-bottom: -2rem; padding: .4rem 0 .6rem; }

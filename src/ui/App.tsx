@@ -150,9 +150,13 @@ export function App() {
   const tocarOlhos = useCallback(() => {
     toques.current++
     palco?.encarar(toques.current >= 3)
-    if (toques.current === 3) som.tocar('medo')
-    if (toques.current === 3) void descobrirSegredo('lugarVago').then(carregarPerfil).then(setPerfil).catch(() => undefined)
-  }, [palco])
+    if (toques.current !== 3 || perfil.segredos.includes('lugarVago')) return
+    void descobrirSegredo('lugarVago').then(carregarPerfil).then((p) => {
+      setPerfil(p)
+      som.tocar('carta')
+      setAviso({ texto: 'Os olhos piscaram de volta. A carta Lugar Vago agora está no teu Baralho.', n: Date.now() })
+    }).catch(() => undefined)
+  }, [palco, perfil.segredos])
 
   const sair = useCallback(() => {
     if (c?.fase === 'final') void apagar().catch(() => undefined)
