@@ -78,10 +78,10 @@
   "escala": 2.8
  },
  "criatura-lobisomem": {
-  "w": 510,
-  "h": 728,
-  "pe": 0.343,
-  "escala": 3.2
+  "w": 919,
+  "h": 894,
+  "pe": 0.4,
+  "escala": 3.921
  },
  "criatura-boitata": {
   "w": 795,
