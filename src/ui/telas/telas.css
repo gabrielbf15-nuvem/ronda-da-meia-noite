@@ -92,7 +92,8 @@ ul, ol { list-style: none; }
 .bolso .icone { color: var(--dourado); }
 .colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
 .colunas p { margin-bottom: 1.8rem; text-wrap: pretty; }
-.retrato-pintado { object-fit: cover; object-position: 50% 14%; }
+.retrato-pintado img { width: 160%; left: -30%; top: -24%; }
+.retrato-pintado.falante img { width: 100%; left: 0; top: 0; }
 .retrato-pintado.falante { height: auto; aspect-ratio: 5 / 7; }
 .laco, .rixa { display: block; margin: .4rem 0 0; font-size: var(--t-pequeno); font-style: normal; font-weight: 700; }
 .laco { color: #b9d987; }
