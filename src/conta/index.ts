@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { CONFIG, CONTATO, EMULADOR } from './config'
+import { CONFIG, EMULADOR } from './config'
 import { Conta, type EstadoDaConta } from './conta'
 
 export { CONTATO } from './config'
@@ -9,8 +9,8 @@ export type { Conflito, EstadoDaConta } from './conta'
 /** A prévia dentro do Claude não deixa a página falar com outros endereços. */
 const naPrevia = typeof location !== 'undefined' && /(^|\.)claude/.test(location.hostname)
 
-/** null enquanto o projeto não tiver Firebase e contato configurados: o jogo segue sem contas. */
-export const conta: Conta | null = CONFIG && CONTATO && !naPrevia
+/** null enquanto as contas estiverem desligadas em config.ts: o jogo segue sem elas. */
+export const conta: Conta | null = CONFIG && !naPrevia
   ? new Conta(async () => (await import('./firebase')).servicoFirebase(CONFIG!, EMULADOR), localStorage)
   : null
 
