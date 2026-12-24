@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { imagemCriatura } from '../../arte/luta'
 import type { Criatura, CriaturaId } from '../../engine/tipos'
 import { Painel } from '../comum'
 
@@ -26,7 +27,7 @@ export function Bestiario({ criaturas, vistas, aoFechar }: { criaturas: Criatura
         </div>
         {atual && (
           <article className="bestiario-ficha" aria-live="polite">
-            <img key={atual.id} className={conhecida ? '' : 'bestiario-vulto'} src={`${BASE}arte/criatura-${atual.id}.webp`} alt="" />
+            <img key={atual.id} className={conhecida ? '' : 'bestiario-vulto'} src={`${BASE}arte/${imagemCriatura(atual.id)}.webp`} alt="" />
             {conhecida ? (
               <div>
                 <h3>{atual.nome}</h3>

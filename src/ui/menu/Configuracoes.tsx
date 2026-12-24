@@ -50,7 +50,6 @@ export function Configuracoes({ aoFechar }: { aoFechar: () => void }) {
       </div>
       <section className="creditos">
         <h3>Créditos</h3>
-        <p>Ronda da Meia-Noite, Caçadores em Segredo. Universo e história de Gabriel e da mesa da Ronda.</p>
         <p>
           Ícones de <a href="https://game-icons.net" target="_blank" rel="noreferrer">game-icons.net</a>, de seus vários autores, sob a
           licença <a href="https://creativecommons.org/licenses/by/3.0/deed.pt-br" target="_blank" rel="noreferrer">CC BY 3.0</a>, com cores adaptadas.

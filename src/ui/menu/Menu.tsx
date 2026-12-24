@@ -1,10 +1,10 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { OLHOS_FOGUEIRA } from '../../arte/cenas'
 import type { Carta, Criatura, Perfil } from '../../engine/tipos'
 import { Confirmar, Icone } from '../comum'
 import { Baralho } from './Baralho'
 import { Bestiario } from './Bestiario'
 import { Configuracoes } from './Configuracoes'
-import { FalaDeTomas } from './FalaDeTomas'
 import './menu.css'
 
 interface Props {
@@ -14,35 +14,54 @@ interface Props {
   perfil: Perfil
   criaturas: Criatura[]
   cartas: Carta[]
-  /** O que Tomás diz da campanha anterior, antes da fala de abertura. */
-  lembranca?: string
   aoIniciar: () => void
   aoContinuar: () => void
+  /** Um toque nos olhos que brilham no escuro da cena. */
+  aoTocarOlhos?: () => void
 }
 
-type Aberto = 'apagar' | 'tomas' | 'bestiario' | 'baralho' | 'configuracoes' | null
+/** A cena cobre a janela inteira, centralizada: desfaz essa conta para achar o ponto do desenho. */
+function perto(x: number, y: number) {
+  const k = Math.max(innerWidth / 1920, innerHeight / 1080)
+  return OLHOS_FOGUEIRA.some((o) => Math.hypot(innerWidth / 2 + (o.x - 960) * k - x, innerHeight / 2 + (o.y - 540) * k - y) < Math.max(26, 40 * k))
+}
 
-export function Menu({ temJornada, resumoJornada, perfil, criaturas, cartas, lembranca, aoIniciar, aoContinuar }: Props) {
+type Aberto = 'apagar' | 'bestiario' | 'baralho' | 'configuracoes' | null
+
+export function Menu({ temJornada, resumoJornada, perfil, criaturas, cartas, aoIniciar, aoContinuar, aoTocarOlhos }: Props) {
   const [aberto, setAberto] = useState<Aberto>(null)
   const nav = useRef<HTMLElement>(null)
   const fechar = () => setAberto(null)
 
-  // Setas sobem e descem pelas opções, como em qualquer menu de jogo.
-  const teclas = (e: KeyboardEvent) => {
-    const passo = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
-    if (!passo || !nav.current) return
-    e.preventDefault()
-    const botoes = [...nav.current.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
-    const atual = botoes.findIndex((b) => b === document.activeElement)
-    const proximo = atual < 0 ? 0 : (atual + passo + botoes.length) % botoes.length
-    botoes[proximo]?.focus()
-  }
+  useEffect(() => {
+    if (aberto || !aoTocarOlhos) return
+    const tocou = (e: PointerEvent) => {
+      if (e.target instanceof Element && e.target.closest('button, dialog')) return
+      if (perto(e.clientX, e.clientY)) aoTocarOlhos()
+    }
+    addEventListener('pointerdown', tocou)
+    return () => removeEventListener('pointerdown', tocou)
+  }, [aberto, aoTocarOlhos])
 
-  if (aberto === 'tomas') return <FalaDeTomas lembranca={lembranca} aoTerminar={aoIniciar} aoVoltar={fechar} />
+  // Setas sobem e descem pelas opções, como em qualquer menu de jogo, mesmo sem nada focado.
+  useEffect(() => {
+    if (aberto) return
+    const teclas = (e: KeyboardEvent) => {
+      const passo = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+      if (!passo || !nav.current) return
+      e.preventDefault()
+      const botoes = [...nav.current.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
+      const atual = botoes.findIndex((b) => b === document.activeElement)
+      const proximo = atual < 0 ? (passo > 0 ? 0 : botoes.length - 1) : (atual + passo + botoes.length) % botoes.length
+      botoes[proximo]?.focus()
+    }
+    addEventListener('keydown', teclas)
+    return () => removeEventListener('keydown', teclas)
+  }, [aberto])
 
   // Quem tem jornada guardada quase sempre quer continuar: essa opção vem destacada.
   const opcoes = [
-    { nome: 'Iniciar uma ronda', destaque: !temJornada, acao: () => setAberto(temJornada ? 'apagar' : 'tomas') },
+    { nome: 'Iniciar uma ronda', destaque: !temJornada, acao: () => (temJornada ? setAberto('apagar') : aoIniciar()) },
     { nome: 'Continuar jornada', destaque: temJornada, acao: aoContinuar, parado: !temJornada, detalhe: temJornada ? resumoJornada : undefined },
     { nome: 'Bestiário', acao: () => setAberto('bestiario') },
     { nome: 'Baralho', acao: () => setAberto('baralho') },
@@ -55,7 +74,7 @@ export function Menu({ temJornada, resumoJornada, perfil, criaturas, cartas, lem
         <h1>Ronda da <span>Meia-Noite</span></h1>
         <p>Caçadores em Segredo</p>
       </header>
-      <nav ref={nav} className="menu-opcoes" aria-label="Menu principal" onKeyDown={teclas}>
+      <nav ref={nav} className="menu-opcoes" aria-label="Menu principal">
         {opcoes.map((o) => (
           <button
             key={o.nome}
@@ -78,7 +97,7 @@ export function Menu({ temJornada, resumoJornada, perfil, criaturas, cartas, lem
           texto="A jornada guardada será apagada. O Bestiário e o Baralho continuam contigo."
           sim="Começar outra"
           nao="Manter a jornada"
-          aoSim={() => setAberto('tomas')}
+          aoSim={aoIniciar}
           aoNao={fechar}
         />
       )}

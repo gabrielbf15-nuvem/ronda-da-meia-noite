@@ -1,13 +1,12 @@
 /* A cena da fogueira fica atrás e recebe os toques fora dos botões. */
-.menu, .fala {
+.menu {
   position: fixed;
   inset: 0;
   box-sizing: border-box;
   color: var(--pergaminho);
   pointer-events: none;
 }
-.menu > *, .fala-botoes { pointer-events: auto; }
-.menu > header, .menu > .menu-lema { pointer-events: none; }
+.menu-opcao, .menu .janela { pointer-events: auto; }
 
 .menu {
   display: flex;
@@ -39,32 +38,13 @@
   -webkit-tap-highlight-color: transparent;
   transition: background-color .15s;
 }
-.menu-opcao:hover { background: rgba(169, 43, 28, .4); }
+@media (hover: hover) { .menu-opcao:hover { background: rgba(169, 43, 28, .4); } }
 .menu-opcao-destaque, .menu-opcao-destaque:hover { margin-left: 0; background: var(--brasa); font-weight: 700; }
-.menu-opcao-destaque:hover { background: var(--brasa-clara); }
+@media (hover: hover) { .menu-opcao-destaque:hover { background: var(--brasa-clara); } }
 .menu-opcao .icone { color: #ffd27a; }
 .menu-opcao small { font: 500 var(--t-pequeno)/1.1 var(--corpo); }
 .menu-opcao:disabled { background: none; color: #928a86; cursor: default; }
 .menu-lema { margin: 0; color: var(--pergaminho-suave); font: italic 400 var(--t-corpo)/1.2 var(--corpo); }
-
-/* ---------- fala de Tomás */
-.fala {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  align-items: end;
-  gap: 5rem;
-  padding: 0 max(9rem, env(safe-area-inset-right)) 0 max(6rem, env(safe-area-inset-left));
-  background: linear-gradient(90deg, rgba(6, 5, 10, .72), rgba(6, 5, 10, .9));
-  animation: escurecer .7s ease-out;
-}
-.fala-retrato { width: 100%; height: 88vh; object-fit: contain; object-position: center bottom; animation: chegar 1.1s cubic-bezier(.2, .7, .3, 1); }
-.fala-texto { align-self: center; max-width: 82rem; }
-.fala-texto h1 { margin: 0 0 2rem; color: var(--dourado); font: 700 6.4rem/1 var(--titulo); }
-.fala-texto p { margin: 0 0 1.8rem; font: 500 calc(4rem * var(--escala-texto))/1.25 var(--corpo); text-wrap: pretty; }
-.fala-botoes { display: flex; flex-wrap: wrap; gap: 1.6rem; margin-top: 4rem; width: fit-content; }
-@keyframes escurecer { from { opacity: 0; } }
-@keyframes chegar { from { opacity: 0; transform: translateY(5rem); } }
-.reduzir-movimento .fala, .reduzir-movimento .fala-retrato { animation: none; }
 
 /* ---------- bestiário */
 .bestiario { display: grid; grid-template-columns: 34rem minmax(0, 1fr); gap: 5rem; align-items: start; }
@@ -81,7 +61,7 @@
   text-align: left;
   cursor: pointer;
 }
-.bestiario-item:hover { background: rgba(74, 47, 28, .5); }
+@media (hover: hover) { .bestiario-item:hover { background: rgba(74, 47, 28, .5); } }
 .bestiario-item[aria-pressed='true'] { background: var(--brasa); font-weight: 700; }
 .bestiario-ficha { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; align-items: center; }
 .bestiario-ficha img { width: 100%; height: min(70rem, 62vh); object-fit: contain; }
@@ -104,7 +84,7 @@
   font: 700 var(--t-pequeno)/1 var(--corpo);
   cursor: pointer;
 }
-.filtro:hover { background: rgba(241, 227, 194, .2); }
+@media (hover: hover) { .filtro:hover { background: rgba(241, 227, 194, .2); } }
 .filtro[aria-pressed='true'] { background: var(--pergaminho); color: var(--tinta); }
 .baralho-cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(23rem, 1fr)); justify-items: center; gap: 2.8rem 2rem; margin-top: 2.8rem; }
 .baralho-faltam { margin: 3rem 0 0; color: var(--pergaminho-suave); }
@@ -133,10 +113,6 @@
 .compacto .menu-opcoes { gap: .3rem; }
 .compacto .menu-opcao { font-size: 3.6rem; }
 .compacto .menu-lema { display: none; }
-.compacto .fala { gap: 3rem; padding-right: max(4rem, env(safe-area-inset-right)); }
-.compacto .fala-texto h1 { margin-bottom: 1rem; font-size: 4.4rem; }
-.compacto .fala-texto p { margin-bottom: 1rem; font-size: calc(2.9rem * var(--escala-texto)); }
-.compacto .fala-botoes { margin-top: 2rem; }
 .compacto .painel { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; }
 .compacto .painel-topo { padding: .8rem max(1.6rem, env(safe-area-inset-right)) .6rem max(3rem, env(safe-area-inset-left)); }
 .compacto .painel-topo h2 { font-size: 4rem; }
