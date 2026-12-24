@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { Batalha } from '../engine/tipos'
 import { Luta, type Flutuante } from './luta'
-import { CENAS, type Camada, type NomeCena } from './cenas'
+import { CENAS, type Camada, type NomeCena, type OpcoesCena } from './cenas'
 
 THREE.ColorManagement.enabled = false
 
@@ -172,6 +172,9 @@ export function por(m: THREE.Mesh, x: number, y: number, w: number, h: number, p
   m.scale.set(w * p.k, h * p.k, 1)
 }
 
+export interface Medida { w: number; h: number; pe: number; escala: number }
+/** Figura pronta: `pe` é a posição do pé em fração da largura. */
+export interface Roupa { canvas: HTMLCanvasElement; pe: number; escala: number }
 interface Tropeiro { malha: THREE.Mesh; fase: number; passo: boolean }
 
 /** O palco único, atrás de todas as telas. */
@@ -180,6 +183,8 @@ export class Palco {
   private cena = new THREE.Scene()
   private camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 100)
   private texturas = new Map<string, THREE.Texture>()
+  readonly roupas = new Map<string, { textura: THREE.Texture; medida: Medida }>()
+  private inteira = false
   private animados: ((t: number, dt: number) => void)[] = []
   private pontos: Pontos[] = []
   private tropa: Tropeiro[] = []
@@ -233,7 +238,8 @@ export class Palco {
     this.renderer?.setPixelRatio(Math.min(window.devicePixelRatio, 2) * this.qualidade)
     this.renderer?.setSize(w, h, false)
     this.camera.aspect = w / h
-    const meia = Math.min(ALTURA / 200, LARGURA / 200 / this.camera.aspect) * SOBRA
+    const [a, b] = [ALTURA / 200, LARGURA / 200 / this.camera.aspect]
+    const meia = this.inteira ? Math.max(a, b) : Math.min(a, b) * SOBRA
     this.camera.fov = (2 * Math.atan(meia / FOCO) * 180) / Math.PI
     this.camera.updateProjectionMatrix()
   }
@@ -259,7 +265,7 @@ export class Palco {
   }
 
   /** Troca o cenário. Repetir a mesma chamada não faz nada. */
-  async definir(nome: NomeCena, op: { noite?: boolean; quinto?: boolean; cavaleiros?: number; fogo?: boolean; chuva?: boolean } = {}) {
+  async definir(nome: NomeCena, op: OpcoesCena = {}) {
     if (!this.renderer) return
     const chave = JSON.stringify([nome, op])
     if (chave === this.chave) return
@@ -272,6 +278,8 @@ export class Palco {
     ])
     if (this.chave !== chave || !this.vivo) return
     this.limpar()
+    this.inteira = !!conf.inteira
+    this.ajustar()
     let ordem = 0
     const por1 = (o: THREE.Object3D) => {
       o.renderOrder = ordem++
@@ -301,23 +309,12 @@ export class Palco {
         const { x, y, passo, escala = 1, espaco = 215 } = conf.tropa
         const quem = ['tropa-lanca', 'tropa-lampiao', 'tropa-verde', 'tropa-lanca', 'tropa-verde']
         const n = Math.min(5, Math.max(1, op.cavaleiros ?? 3))
-        const total = n + (op.quinto ? 1 : 0)
-        for (let k = total - 1; k >= 0; k--) {
-          const fantasma = k >= n
-          const m = materialFigura(null)
-          void this.textura(quem[k % 5]!).then((t) => (m.uniforms.mapa!.value = t))
-          m.uniforms.quadro!.value.set(0, 0, 1 / 8, 1)
-          if (fantasma) {
-            m.uniforms.cor!.value.setRGB(0.12, 0.12, 0.17)
-            m.uniforms.op!.value = 0.8
-          }
-          const s = escala * (fantasma ? 0.72 : 1) * (k % 2 ? 1.03 : 1)
-          const px = fantasma ? x - n * espaco * 0.86 - 60 : x - k * espaco
-          const malha = quadro(m, px, y + (fantasma ? -16 : (k % 2) * 10), 360 * s, 400 * s, c.prof, 0.5, 0.95)
-          this.tropa.push({ malha, fase: k * 0.37, passo })
-          por1(malha)
-        }
+        if (op.quinto) por1(this.cavaleiro('tropa-verde', x - n * espaco * 0.86 - 60, y - 16, escala * 0.72, c.prof, passo, 0.6, true))
+        for (let k = n - 1; k >= 0; k--)
+          por1(this.cavaleiro(quem[k]!, x - k * espaco, y + (k % 2) * 10, escala * (k % 2 ? 1.03 : 1), c.prof, passo, k * 0.37))
       }
+      if (conf.quinto?.depois === c.img)
+        por1(this.cavaleiro('tropa-verde', conf.quinto.x, conf.quinto.y, conf.quinto.escala, c.prof, false, 0, true))
       if (conf.luta?.depois === c.img) {
         this.luta = new Luta(this, conf.luta.prof)
         por1(this.luta.grupo)
@@ -339,6 +336,27 @@ export class Palco {
     this.zoom = this.reduzir ? 1 : 1.035
     this.zoomAlvo = 1
     this.aoTrocar?.(false)
+  }
+
+  private cavaleiro(img: string, x: number, y: number, s: number, prof: number, passo: boolean, fase: number, silhueta = false) {
+    const m = materialFigura(null)
+    m.uniforms.op!.value = 0
+    void this.textura(img).then((t) => {
+      m.uniforms.mapa!.value = t
+      m.uniforms.op!.value = silhueta ? 0.85 : 1
+    })
+    m.uniforms.quadro!.value.set(0.125, 0, 1 / 8, 1)
+    if (silhueta) m.uniforms.cor!.value.setRGB(0.1, 0.1, 0.14)
+    const malha = quadro(m, x, y, 360 * s, 400 * s, prof, 0.5, 0.95)
+    this.tropa.push({ malha, fase, passo })
+    return malha
+  }
+
+  /** Troca a figura de um integrante na batalha pela que o jogador montou. */
+  vestir(integranteId: string, f: Roupa) {
+    const t = new THREE.CanvasTexture(f.canvas)
+    t.premultiplyAlpha = true
+    this.roupas.set(integranteId, { textura: t, medida: { w: f.canvas.width, h: f.canvas.height, pe: f.pe, escala: f.escala } })
   }
 
   private camada(c: Camada, t: THREE.Texture) {
@@ -455,7 +473,7 @@ export class Palco {
     this.olhar.x += (this.alvo.x - this.olhar.x) * e
     this.olhar.y += (this.alvo.y - this.olhar.y) * e
     this.zoom += (this.zoomAlvo - this.zoom) * (1 - Math.exp(-dt * 1.6))
-    const parado = this.reduzir || this.chave.startsWith('["mapa')
+    const parado = this.reduzir || this.inteira
     this.camera.position.x = parado ? 0 : this.olhar.x * 0.14 + Math.sin(t * 0.23) * 0.05
     this.camera.position.y = parado ? 0 : -this.olhar.y * 0.06 + Math.sin(t * 0.31) * 0.025
     this.camera.zoom = parado ? 1 : Math.max(1, this.zoom)
