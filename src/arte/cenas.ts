@@ -172,7 +172,7 @@ const batalhaPintada = (id: Lugar) => (o: OpcoesCena): Cena => {
 }
 
 /** A pintura já traz barraca, carroça e cavalos: cada melhoria comprada acende um lampião no seu canto. */
-const LAMPIOES: [string, number, number][] = [['barraca', 300, 800], ['curral', 1640, 520], ['altar', 800, 640], ['paiol', 1390, 745], ['cozinha', 1120, 985]]
+const LAMPIOES: [string, number, number][] = [['barraca', 300, 800], ['curral', 1640, 520], ['altar', 690, 610], ['paiol', 1390, 745], ['cozinha', 1120, 985]]
 
 /** Lugares em volta do fogo do acampamento pintado, na ordem em que se ocupam. */
 const BANCOS = [
