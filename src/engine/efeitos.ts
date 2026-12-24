@@ -34,7 +34,18 @@ export function valeCondicao(c: Campanha, se: Condicao): boolean {
   }
 }
 
-/** Passa o tempo. Cada hora de noite tira um pouco de coragem; cada dia aumenta a ameaça. */
+/** Por que uma escolha está fechada, sem entregar segredo. */
+export function motivoDoBloqueio(se: Condicao): string {
+  switch (se.tipo) {
+    case 'recurso': return `Precisa de ${se.minimo} de ${RECURSOS[se.recurso].nome.toLowerCase()}`
+    case 'classe': return `Precisa de ${CLASSES[se.classe].nome}`
+    case 'pistas': return se.sobre === 'tomas' ? 'Tu ainda sabes pouco sobre Tomás' : 'Tu ainda sabes pouco sobre o General'
+    case 'cartaDestino': return `Precisa da carta ${CARTAS[se.carta]!.nome}`
+    default: return 'Ainda não'
+  }
+}
+
+/** Passa o tempo. Cada hora de noite tira coragem e corrompe quem está com pouca sanidade; cada dia aumenta a ameaça. */
 export function passarHoras(c: Campanha, horas: number) {
   if (horas < 0) {
     // O atalho do Homem do Lampião só encurta a viagem; não volta para o dia anterior.
@@ -48,7 +59,12 @@ export function passarHoras(c: Campanha, horas: number) {
       c.dia += 1
       c.ameaca = limitar(c.ameaca + 3)
     }
-    if (eNoite(c.hora)) for (const i of ativosDe(c)) mudarAtributo(i, 'coragem', -0.8)
+    if (!eNoite(c.hora)) continue
+    for (const i of ativosDe(c)) {
+      mudarAtributo(i, 'coragem', -0.8)
+      // Cabeça fraca é porta aberta para o que anda de noite.
+      if (i.atributos.sanidade < 45) mudarAtributo(i, 'corrupcao', 0.6)
+    }
   }
 }
 

@@ -84,7 +84,7 @@ function criarAliado(m: Integrante, fileira: Fileira, faixa: number, destino: st
       dano: (classe.dano + eq.dano) * (destino.includes('marcaDoJarau') ? 1.2 : 1),
       alcance: classe.alcance, intervaloMs: classe.intervaloMs, velocidade: 0.1, tipoDano: eq.tipoDano ?? classe.tipoDano,
       medo: 0, firmeza: Math.min(0.7, eq.firmeza), investida: eq.investida, usaMunicao: classe.usaMunicao, sobrenatural: false,
-      proximoAtaque: 300 + faixa * 150, proximaHabilidade: 3000 + faixa * 700, imobilizadoAte: 0, protetorAte: 0, focoAte: 0,
+      proximoAtaque: 300 + faixa * 150, proximaHabilidade: 3000 + faixa * 700, proximoPoder: 5000 + faixa * 900, imobilizadoAte: 0, protetorAte: 0, focoAte: 0,
       levantou: false, golpes: 0, traumas: [...m.traumas], fileira, recuando: false, ultimoFogo: 0, mods: [],
     },
   }
@@ -100,7 +100,7 @@ function criarInimigo(id: CriaturaId, uid: string, x: number, faixa: number, esc
     i: {
       dano: k.dano * (1 + (escala - 1) * 0.6), alcance: k.alcance, intervaloMs: k.intervaloMs, velocidade: k.velocidade,
       tipoDano: k.tipoDano, medo: k.medo, firmeza: 0, investida: 1, usaMunicao: false, sobrenatural: k.sobrenatural,
-      proximoAtaque: 500 + faixa * 200, proximaHabilidade: 5000, imobilizadoAte: 0, protetorAte: 0, focoAte: 0,
+      proximoAtaque: 500 + faixa * 200, proximaHabilidade: 5000, proximoPoder: 0, imobilizadoAte: 0, protetorAte: 0, focoAte: 0,
       levantou: false, golpes: 0, traumas: [], fileira: 'frente', recuando: false, ultimoFogo: 0, mods: [],
     },
   }
@@ -160,7 +160,10 @@ function agirCombatente(b: Batalha, c: Combatente) {
     c.acao = 'imobilizado'
     return
   }
-  if (c.classe && c.lado === 'ronda') usarHabilidade(b, c)
+  if (c.classe && c.lado === 'ronda') {
+    usarHabilidade(b, c)
+    if (c.corrupcao > 40) usarPoderSombrio(b, c)
+  }
   if (c.criatura) mecanicaDaCriatura(b, c)
   if (c.i.recuando) return recuar(b, c)
 
@@ -234,11 +237,12 @@ function atacar(b: Batalha, c: Combatente, alvoOriginal: Combatente) {
       if (b.municao > 0) b.municao -= 1
       else valor *= 0.45
     }
-    if (c.lado === 'ronda' && c.corrupcao > 40) valor *= 1.15
+    if (c.lado === 'ronda' && c.corrupcao > 60) valor *= 1.25
     valor *= forcaDe(c, alvo)
     c.i.golpes += 1
     causarDano(b, alvo, valor, tipoDano, sorte(b) < 0.08, c)
     if (alvo.lado === 'ronda' && c.i.medo > 0) assustar(b, alvo, c.i.medo)
+    if (tipoDano === 'sombrio' && alvo.lado === 'ronda' && c.lado === 'inimigo') alvo.corrupcao = limitar(alvo.corrupcao + 4)
     if (c.criatura === 'bruxa' && alvo.lado === 'ronda') {
       alvo.corrupcao = limitar(alvo.corrupcao + 2.5)
       alvo.sanidade = limitar(alvo.sanidade - 3)
@@ -398,6 +402,15 @@ function usarHabilidade(b: Batalha, c: Combatente) {
   c.i.proximaHabilidade = b.tempoMs + h.recargaMs
   b.eventos.push({ tipo: 'habilidade', de: c.id, nome: h.nome })
   for (const e of h.efeitos) aplicarEfeito(b, e, { quem: c })
+}
+
+/** Acima de 40% de corrupção a entidade empresta força. E cobra um pouco mais a cada vez. */
+function usarPoderSombrio(b: Batalha, c: Combatente) {
+  if (b.tempoMs < c.i.proximoPoder || inimigosDe(b, c).length === 0) return
+  c.i.proximoPoder = b.tempoMs + 9000
+  b.eventos.push({ tipo: 'habilidade', de: c.id, nome: 'Garra do Jarau' })
+  aplicarEfeito(b, { tipo: 'dano', alvo: 'inimigoFoco', valor: 28, tipoDano: 'sombrio' }, { quem: c })
+  c.corrupcao = limitar(c.corrupcao + 2)
 }
 
 function aplicarEfeito(b: Batalha, e: EfeitoBatalha, por: { quem?: Combatente; alvoId?: string }) {

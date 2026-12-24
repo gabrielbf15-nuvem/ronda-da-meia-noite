@@ -224,8 +224,11 @@ export interface EventoAberto {
   tipo: Evento['tipo']
   texto: string
   fala: { quem: string; texto: string } | null
-  /** `ajuda` diz qual classe presente melhora as chances. */
-  escolhas: (Omit<Escolha, 'desfechos' | 'se'> & { ajuda?: string })[]
+  /**
+   * Sempre três. `ajuda` diz qual classe presente melhora as chances;
+   * `bloqueada` diz por que a carta aparece apagada e não pode ser escolhida.
+   */
+  escolhas: (Omit<Escolha, 'desfechos' | 'se'> & { ajuda?: string; bloqueada?: string })[]
 }
 
 /** O que aconteceu depois da escolha. Mostrar na fase 'consequencia'. */
@@ -321,7 +324,7 @@ export interface Combatente {
   i: {
     dano: number; alcance: number; intervaloMs: number; velocidade: number; tipoDano: TipoDano
     medo: number; firmeza: number; investida: number; usaMunicao: boolean; sobrenatural: boolean
-    proximoAtaque: number; proximaHabilidade: number; imobilizadoAte: number
+    proximoAtaque: number; proximaHabilidade: number; proximoPoder: number; imobilizadoAte: number
     protetorAte: number; focoAte: number; levantou: boolean; golpes: number
     traumas: TraumaId[]
     fileira: Fileira; recuando: boolean; ultimoFogo: number
