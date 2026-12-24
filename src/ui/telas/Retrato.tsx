@@ -2,7 +2,7 @@ import RETRATOS from 'virtual:arte'
 import { useEffect, useRef } from 'react'
 import FIGURAS from '../../arte/figuras.json'
 import type { Medida } from '../../arte/palco'
-import type { ClasseInicial } from '../../engine/protagonista'
+import type { Aparencia, ClasseInicial } from '../../engine/protagonista'
 import type { ClasseId, Integrante } from '../../engine/tipos'
 import { desenharRetrato } from '../criacao'
 
@@ -16,13 +16,19 @@ const ROSTO: Record<ClasseId, [number, number]> = {
 /** Lado do quadrado mostrado, nas mesmas unidades. */
 const JANELA = 72
 
+/** Companheiras cuja classe só tem desenho de homem: usam a figura de montar até a pintura delas chegar. */
+export const FEICAO: Record<string, { classe: ClasseInicial; aparencia: Aparencia }> = {
+  firmina: { classe: 'domador', aparencia: { corpo: 'mulher', cabelo: 'tranca', barba: 'nenhuma', cobertura: 'nada', pele: 4, corCabelo: 0, roupa: 5 } },
+}
+
 /** Um `retrato-<id>.webp` em public/arte, na proporção 5:7, entra no lugar do desenho sem mexer nas telas. */
 export const retratoPintado = (id: string | undefined) => (id && RETRATOS.includes(`retrato-${id}`) ? imagemArte(`retrato-${id}`) : null)
 
 /** Busto de alguém. O protagonista usa o rosto que o jogador montou; os outros, o retrato pintado se existir. */
 export function Retrato({ classe, id, de, className = '' }: { classe: ClasseId; id?: string; de?: Pick<Integrante, 'aparencia' | 'classe'>; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
-  const chave = de?.aparencia ? JSON.stringify(de.aparencia) : ''
+  const aparencia = de?.aparencia ?? (id ? FEICAO[id]?.aparencia : undefined)
+  const chave = aparencia ? JSON.stringify(aparencia) : ''
   useEffect(() => {
     if (!chave || !ref.current) return
     ref.current.replaceChildren(desenharRetrato(classe as ClasseInicial, JSON.parse(chave), 320))
