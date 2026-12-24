@@ -16,7 +16,7 @@ import { FINAIS, ITENS, MELHORIAS, RECURSOS, REGIOES } from './dados/mundo'
 import { CLASSES, PERSONAGENS, TRAUMAS } from './dados/personagens'
 import { epilogosDosAjudados, quantosAjudou, SECUNDARIAS } from './dados/secundarias'
 import { SONHOS } from './dados/sonhos'
-import { anotar, aplicar, ganharCarta, type Mudancas, motivoDoBloqueio, partir, passarHoras, subirAmeaca, valeCondicao } from './efeitos'
+import { anotar, aplicar, ganharCarta, irAteAHora, type Mudancas, motivoDoBloqueio, partir, passarHoras, subirAmeaca, valeCondicao } from './efeitos'
 import {
   acharAtivo, ativosDe, companheirosDe, criarProtagonista, desequipar, mudarAtributo, mudarConfianca, traumatizar,
 } from './integrantes'
@@ -359,6 +359,7 @@ function abrirProximo(c: Campanha) {
     if (evento.id === 'umRostoConhecido' && !c.integrantes.some((i) => i.estado === 'transformado')) continue
     if (!(evento.se ?? []).every((x) => valeCondicao(c, x))) continue
     if (!c.vistos.includes(evento.id)) c.vistos.push(evento.id)
+    if (evento.hora !== undefined) irAteAHora(c, evento.hora)
 
     const validas = evento.escolhas.filter((e) => !e.se || valeCondicao(c, e.se))
     // Escolhas que dependem de algo que o jogador fez têm preferência nas três vagas.

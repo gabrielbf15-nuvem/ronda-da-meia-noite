@@ -50,7 +50,7 @@ const sonhos: Evento[] = [
         ['Foi o que ele fez', 'Pesa em quem vê'], [
           d(1, 'A mão que não é tua fecha a janela bem devagar, para não fazer barulho. É a coisa mais triste que tu já viste alguém fazer. De manhã, tu serves o mate de Tomás primeiro.', [atr('todos', 'coragem', -5), conf(7)]),
         ]),
-      op('contarOsSoldados', 'Contar quantos são', 'estrategia', 'rara', 'eyeball',
+      op('contarOsSoldados', 'Contar quantos são', 'estrategia', 'rara', 'spyglass',
         ['Revela uma pista do General', 'Custa sanidade'], [
           d(1, 'Tu perdes a conta em setecentos. Na frente vai um general a cavalo, de barba feita, que olha o relógio e depois a estrada. Ele está esperando alguém.', [pista('general'), atr('todos', 'sanidade', -5)]),
         ]),

@@ -63,6 +63,21 @@ describe('missões secundárias', () => {
   })
 })
 
+describe('a hora da cena', () => {
+  it('o relógio anda até a hora que o texto diz, sem desgastar ninguém', () => {
+    const c = naEstancia({ local: 'cemiterio', percurso: ['estancia', 'vila', 'mata', 'cemiterio'], hora: 15 })
+    const noite = fazer(c, abrirMapa, escolher('contarCovas'), seguir)
+    expect([noite.evento!.id, noite.dia, noite.hora]).toEqual(['quemCava', c.dia + 1, 2])
+    expect(noite.integrantes[1]!.atributos).toEqual(c.integrantes[1]!.atributos)
+  })
+
+  it('carreira de cavalo é de dia', () => {
+    const c = naEstancia({ fase: 'consequencia', fila: ['canchaReta'] })
+    expect(fazer({ ...c, hora: 10 }, seguir).evento!.id).toBe('canchaReta')
+    expect(fazer({ ...c, hora: 22 }, seguir).fase).toBe('acampamento')
+  })
+})
+
 describe('sonhos e histórias', () => {
   it('a primeira noite em cada parada traz um sonho, em ordem', () => {
     let c = agir(naEstancia(), { tipo: 'descansar' })

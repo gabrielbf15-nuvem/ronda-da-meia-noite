@@ -46,7 +46,7 @@ const cenas: Evento[] = [
           d(1, 'Vocês montam. Ele fica no portão, cada vez menor. Quando a estrada faz a curva, ainda está sentado.', [agendar('cachorroVoltou', 1)]),
         ]),
     ] },
-  { id: 'oPosteiro', titulo: 'O Posteiro', tipo: 'secundaria',
+  { id: 'oPosteiro', titulo: 'O Posteiro', tipo: 'secundaria', hora: 17,
     texto: 'Na sanga, um velho está encostado num salso, com a perna presa debaixo do cavalo morto. É Anselmo, posteiro da estância. Ele coça a orelha do cachorro e olha o sol, que está baixo.',
     fala: { quem: 'Anselmo', texto: '— Faz dois dias que ele traz gente até aqui. Os outros que vieram já não estavam vivos. E voltam quando escurece.' },
     escolhas: [
@@ -316,7 +316,7 @@ const cenas: Evento[] = [
     ] },
 
   // -------------------------------------------------------------- campo de batalha
-  { id: 'treguaDeUmaNoite', titulo: 'Trégua de uma Noite', tipo: 'secundaria',
+  { id: 'treguaDeUmaNoite', titulo: 'Trégua de uma Noite', tipo: 'secundaria', hora: 22,
     texto: 'Um soldado imperial e um farrapo cavam a mesma cova sem trocar palavra. A pá é uma só, e eles se revezam. Em volta, esperando a vez, há quarenta mortos dos dois lados.',
     fala: soldado('— A gente combinou uma noite. De manhã voltamos a ser inimigos, se der tempo.'),
     escolhas: [
@@ -333,7 +333,7 @@ const cenas: Evento[] = [
           d(1, 'Um tiro de cada lado do campo, quase juntos. A pá fica de pé, fincada na terra, até alguém roubar.', [rec('moedas', 45), rep('imperiais', 8), rep('farroupilhas', 8), conf(-14), mal('tregua')]),
         ]),
     ] },
-  { id: 'cavaloSemDono', titulo: 'O Picaço do Oficial', tipo: 'secundaria',
+  { id: 'cavaloSemDono', titulo: 'O Picaço do Oficial', tipo: 'secundaria', hora: 3,
     texto: 'De madrugada, um cavalo sai da cerração. É picaço, preto de cara branca, e ainda traz a sela de um oficial. Atrás dele, os mortos que faltava enterrar começam a se sentar.',
     escolhas: [
       op('segurarALinha', 'Segurar a linha', 'combate', 'incomum', 'crossed-swords',
@@ -350,7 +350,7 @@ const cenas: Evento[] = [
           d(1, 'O soldado lê os botões das fardas, o farrapo lê os lenços bordados. Cada nome deita um morto. Quando clareia faltam três, e esses três deitam sozinhos.', [tempo(3), atr('todos', 'sanidade', -7), bem('tregua'), agendar('quarentaCruzes', 0)]),
         ]),
     ] },
-  { id: 'quarentaCruzes', titulo: 'Quarenta Cruzes Iguais', tipo: 'secundaria',
+  { id: 'quarentaCruzes', titulo: 'Quarenta Cruzes Iguais', tipo: 'secundaria', hora: 6,
     texto: 'Clareia. São quarenta cruzes, todas iguais. O soldado e o farrapo limpam a terra das mãos e olham para as armas encostadas na cerca. Nenhum dos dois quer ser o primeiro a pegar.',
     escolhas: [
       op('mandarParaCasa', 'Mandar os dois para casa', 'narrativa', 'rara', 'crossroad',
@@ -374,7 +374,7 @@ const cenas: Evento[] = [
     escolhas: [
       op('contarCovas', 'Passar a noite contando', 'estrategia', 'comum', 'night-sleep',
         ['Consome tempo', 'Para ver quem cava'], [
-          d(1, 'Cento e dez, cento e onze, cento e doze. No escuro, uma pá começa a trabalhar. Quem cava não respira fundo nem uma vez.', [tempo(4), agendar('quemCava', 0)]),
+          d(1, 'Cento e dez, cento e onze, cento e doze. No escuro, uma pá começa a trabalhar. Quem cava não respira fundo nem uma vez.', [agendar('quemCava', 0)]),
         ]),
       op('deitarNaCova', 'Deitar na cova dela', 'sobrenatural', 'epica', 'coffin',
         ['Mais rápido', 'Custa coragem', 'A medida não vai bater'], [
@@ -385,7 +385,7 @@ const cenas: Evento[] = [
           d(1, 'Ela tranca o portão e não sabe a quem entregar a chave. Da estrada, vocês escutam a pá recomeçar. Agora ela tem a noite toda.', [rep('povo', 4), ameaca(8), mal('eulalia')]),
         ]),
     ] },
-  { id: 'quemCava', titulo: 'O Homem da Fita', tipo: 'secundaria',
+  { id: 'quemCava', titulo: 'O Homem da Fita', tipo: 'secundaria', hora: 2,
     texto: 'Quem cava é um homem de avental, sem rosto, com uma fita de medir no pescoço. Trabalha bem. A terra que ele joga para fora já sai com um nome escrito.',
     escolhas: [
       op('cortarFita', 'Cortar a fita de medir', 'estrategia', 'rara', 'bowie-knife',
@@ -402,7 +402,7 @@ const cenas: Evento[] = [
           d(1, 'Vocês põem a prata na borda da cova e dizem que o serviço está encerrado. Ele confere o peso, faz que sim com a cabeça que não tem e tapa o buraco vazio.', [rec('prata', -1), bem('eulalia'), agendar('centoEDoze', 0)]),
         ], { tipo: 'recurso', recurso: 'prata', minimo: 1 }),
     ] },
-  { id: 'centoEDoze', titulo: 'Cento e Doze', tipo: 'secundaria',
+  { id: 'centoEDoze', titulo: 'Cento e Doze', tipo: 'secundaria', hora: 7,
     texto: 'De manhã, Eulália conta em voz alta. Cento e doze. Conta de novo, só para ouvir. Depois senta na primeira lápide e ri até tossir.',
     fala: eulalia('— Levem alguma coisa. Os mortos não usam, e eu não tenho troco.'),
     escolhas: [
@@ -421,7 +421,7 @@ const cenas: Evento[] = [
     ] },
 
   // -------------------------------------------------------------- passo do rio
-  { id: 'lavadeirasDaNoite', titulo: 'As Lavadeiras da Noite', tipo: 'secundaria',
+  { id: 'lavadeirasDaNoite', titulo: 'As Lavadeiras da Noite', tipo: 'secundaria', hora: 4,
     texto: 'Três mulheres batem roupa na pedra do rio, muito antes de clarear. São fardas. A água desce vermelha, e a mancha não sai. Nenhuma levanta a cabeça quando vocês chegam.',
     fala: { quem: 'A mais velha', texto: '— Torce aqui comigo, que o dia está vindo. Mas torce para o mesmo lado que eu.' },
     escolhas: [
@@ -455,7 +455,7 @@ const cenas: Evento[] = [
           d(1, 'Tu empurras a camisa para a outra pilha. O bordado se desfaz e começa a escrever um nome que não é o teu. — Alguém veste — diz a mais velha.', [trauma, conf(-10), rec('ervasMedicinais', 2), mal('lavadeiras')]),
         ]),
     ] },
-  { id: 'roupaSeca', titulo: 'Roupa Seca', tipo: 'secundaria',
+  { id: 'roupaSeca', titulo: 'Roupa Seca', tipo: 'secundaria', hora: 6,
     texto: 'Clareia, e o rio corre limpo. As três sumiram. Na pedra ficou uma pilha de roupa dobrada, seca e cheirando a sol, embora ainda não tenha feito sol.',
     escolhas: [
       op('levarAManta', 'Levar a manta de cima', 'equipamento', 'epica', 'rolled-cloth',
