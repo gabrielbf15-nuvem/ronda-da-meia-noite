@@ -115,7 +115,7 @@ export async function descobrirSegredo(cartaId: string): Promise<void> {
   })
 }
 
-/** Tudo o que este navegador guarda do jogador. É isto que a conta leva de um aparelho a outro. */
+/** Tudo o que este navegador guarda do jogador. É isto que o código da jornada leva de um aparelho a outro. */
 export interface Guardado { campanha: Campanha | null; perfil: Perfil }
 
 export async function lerGuardado(): Promise<Guardado> {

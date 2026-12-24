@@ -1,9 +1,9 @@
 rules_version = '2';
-// Cada jogador só enxerga e só muda a própria ficha. Todo o resto é negado.
+// Quem tem o código tem a jornada. Não dá para listar, então ninguém descobre o código de outro.
 service cloud.firestore {
   match /databases/{banco}/documents {
-    match /jogadores/{uid} {
-      function dono() { return request.auth != null && request.auth.uid == uid; }
+    match /jornadas/{codigo} {
+      function codigoCerto() { return codigo.matches('^[0-9A-HJKMNP-TV-Z]{12}$'); }
       function fichaCerta() {
         let d = request.resource.data;
         return d.keys().hasOnly(['revisao', 'campanha', 'perfil', 'quando'])
@@ -13,9 +13,9 @@ service cloud.firestore {
           && d.perfil is string && d.perfil.size() < 100000
           && d.quando == request.time;
       }
-      allow get, delete: if dono();
-      allow create: if dono() && fichaCerta() && request.resource.data.revisao == 1;
-      allow update: if dono() && fichaCerta() && request.resource.data.revisao == resource.data.revisao + 1;
+      allow get, delete: if codigoCerto();
+      allow create: if codigoCerto() && fichaCerta() && request.resource.data.revisao == 1;
+      allow update: if codigoCerto() && fichaCerta() && request.resource.data.revisao == resource.data.revisao + 1;
     }
   }
 }

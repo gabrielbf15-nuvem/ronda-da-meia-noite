@@ -1,0 +1,38 @@
+.nuvem { display: flex; flex-direction: column; gap: 2rem; max-width: 104rem; }
+.nuvem p { margin: 0; text-wrap: pretty; }
+.nuvem-botoes { display: flex; flex-wrap: wrap; gap: 1.6rem; }
+.nuvem-usar { display: flex; flex-direction: column; gap: .8rem; }
+.nuvem-usar label { font-weight: 700; }
+.nuvem-usar span { display: flex; gap: 1.2rem; }
+.nuvem-campo {
+  box-sizing: border-box;
+  width: min(48rem, 60vw);
+  min-height: var(--toque);
+  padding: 0 1.8rem;
+  border: 2px solid #8f8068;
+  border-radius: .6rem;
+  background: #0c0a10;
+  color: var(--pergaminho);
+  /* Abaixo de 16px o iPhone amplia a página ao tocar no campo. */
+  font: 700 max(2.8rem, 16px)/1.2 var(--corpo);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.nuvem-campo::placeholder { color: #8f8678; }
+.nuvem-codigo { display: flex; flex-wrap: wrap; align-items: center; gap: 2.4rem; }
+.nuvem-codigo strong { color: var(--dourado-claro); font: 700 calc(5.4rem * var(--escala-texto))/1 var(--corpo); letter-spacing: .06em; user-select: all; }
+.nuvem .nuvem-erro { color: #ffb08a; font-weight: 700; }
+.nuvem-erro:empty { display: none; }
+.nuvem a { color: var(--dourado); }
+.nuvem-dados { color: var(--pergaminho-suave); }
+.nuvem-dados summary { display: flex; align-items: center; min-height: var(--toque); width: fit-content; color: var(--dourado); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.nuvem-dados p + p { margin-top: 1.2rem; }
+.nuvem-jornadas { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.nuvem-jornada { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding: 2.4rem; border-radius: .6rem; background: rgba(241, 227, 194, .08); }
+.nuvem-jornada h3 { margin: 0; color: var(--dourado); font: 600 3.6rem/1 var(--titulo); }
+.nuvem-jornada .botao { margin-top: auto; }
+
+.menu-nuvem { position: absolute; top: max(4rem, env(safe-area-inset-top)); right: max(5rem, env(safe-area-inset-right)); pointer-events: auto; }
+.compacto .menu-nuvem { top: max(1.6rem, env(safe-area-inset-top)); right: max(2rem, env(safe-area-inset-right)); }
+.compacto .nuvem { gap: 1.4rem; }
+.compacto .nuvem-jornada { padding: 1.6rem 2rem; }

@@ -1,0 +1,1 @@
+export { PainelNuvem } from './PainelNuvem'
