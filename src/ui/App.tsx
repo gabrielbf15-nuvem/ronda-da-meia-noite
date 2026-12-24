@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Palco } from '../arte/palco'
 import type { NomeCena, OpcoesCena } from '../arte/cenas'
 import { som } from '../arte/som'
-import { agir, apagar, CARTAS, carregar, carregarPerfil, CRIATURAS, novaCampanha, REGIOES, salvar } from '../engine'
+import { agir, apagar, CARTAS, carregar, carregarPerfil, CRIATURAS, novaCampanha, PERFIL_VAZIO, REGIOES, salvar } from '../engine'
 import type { Acao, Campanha, LocalId, Perfil } from '../engine/tipos'
 import { Botao, usarConfiguracoes } from './comum'
 import { Menu } from './menu'
@@ -67,7 +67,7 @@ export function App() {
   const [escuro, setEscuro] = useState(true)
   const [c, setC] = useState<Campanha | null>(null)
   const [salva, setSalva] = useState<Campanha | null>(null)
-  const [perfil, setPerfil] = useState<Perfil | null>(null)
+  const [perfil, setPerfil] = useState<Perfil>(PERFIL_VAZIO)
   const [destino, setDestino] = useState<LocalId | null>(null)
   const [aviso, setAviso] = useState<{ texto: string; n: number } | null>(null)
   const { reduzirMovimento } = usarConfiguracoes()
@@ -93,7 +93,7 @@ export function App() {
   useEffect(() => {
     if (!noMenu) return
     void carregar().then(setSalva).catch(() => setSalva(null))
-    void carregarPerfil().then(setPerfil).catch(() => setPerfil(null))
+    void carregarPerfil().then(setPerfil).catch(() => setPerfil(PERFIL_VAZIO))
   }, [noMenu])
 
   const [cena, opcoes] = cenaDe(c, destino !== null)
@@ -151,7 +151,7 @@ export function App() {
           perfil={perfil}
           criaturas={CRIATURAS}
           cartas={CARTAS}
-          aoIniciar={() => guardar(novaCampanha())}
+          aoIniciar={() => guardar(novaCampanha({ perfil }))}
           aoContinuar={() => salva && setC(salva)}
         />
       )}
@@ -172,11 +172,6 @@ export function App() {
 function Tela({ fase }: { fase: Campanha['fase'] }) {
   switch (fase) {
     case 'acampamento': return <Acampamento />
-    case 'evento':
-    case 'consequencia':
-    case 'recompensa':
-      if (noFogo) return ['acampamento', { noite: n, cavaleiros, campo: campoDe(c) }]
-      return [`lugar:${onde}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), quinto: c.quintoCavaleiro }]
     case 'mapa': return <Mapa />
     case 'evento': return <EventoTela />
     case 'consequencia': return <ConsequenciaTela />

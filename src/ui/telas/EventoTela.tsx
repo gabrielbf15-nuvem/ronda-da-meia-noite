@@ -42,13 +42,13 @@ export function EventoTela() {
         <p>{e.texto}</p>
       </section>
       <section className="evento-baixo">
-        <div className="fala">
-          {e.fala && (
+        <div className="conversa">
+          {e.conversa && (
             <>
-              <Falante quem={e.fala.quem} />
+              <Falante quem={e.conversa.quem} />
               <div>
-                <strong>{e.fala.quem}</strong>
-                <p>{e.fala.texto}</p>
+                <strong>{e.conversa.quem}</strong>
+                <p>{e.conversa.texto}</p>
               </div>
             </>
           )}

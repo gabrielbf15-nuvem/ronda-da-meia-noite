@@ -46,10 +46,10 @@ ul, ol { list-style: none; }
 .evento-texto h1 { margin-bottom: 1.6rem; }
 .evento-texto p { font-size: calc(2.8rem * var(--escala-texto)); text-shadow: 0 .2rem 1rem #000, 0 0 2rem #000; text-wrap: pretty; }
 .evento-baixo { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 3rem; }
-.fala { flex: 1; display: flex; align-items: flex-end; gap: 2rem; min-width: 0; margin: 0 0 -3rem -4.5rem; }
-.fala > div { padding-bottom: 5rem; min-width: 0; }
-.fala strong { display: block; margin-bottom: .8rem; font: 700 4.4rem/1 var(--titulo); color: var(--dourado); }
-.fala p { font-size: var(--t-fala); line-height: 1.2; text-shadow: 0 .2rem 1rem #000; text-wrap: pretty; }
+.conversa { flex: 1; display: flex; align-items: flex-end; gap: 2rem; min-width: 0; margin: 0 0 -3rem -4.5rem; }
+.conversa > div { padding-bottom: 5rem; min-width: 0; }
+.conversa strong { display: block; margin-bottom: .8rem; font: 700 4.4rem/1 var(--titulo); color: var(--dourado); }
+.conversa p { font-size: var(--t-fala); line-height: 1.2; text-shadow: 0 .2rem 1rem #000; text-wrap: pretty; }
 .falante { flex: none; width: 46rem; margin-left: -8rem; display: block; }
 .retrato.falante { width: 34rem; height: 40rem; margin-left: 0; background: none; }
 
@@ -242,10 +242,10 @@ ul, ol { list-style: none; }
 .compacto .carta-nome { font-size: 2.8rem; }
 .compacto .falante { width: 21rem; margin-left: -3rem; }
 .compacto .retrato.falante { width: 15rem; height: 18rem; margin-left: 0; }
-.compacto .fala { gap: .8rem; margin: 0 0 -1.2rem -2rem; }
-.compacto .fala > div { padding-bottom: 1.6rem; }
-.compacto .fala strong { font-size: 3rem; margin-bottom: .3rem; }
-.compacto .fala p { font-size: calc(2.3rem * var(--escala-texto)); }
+.compacto .conversa { gap: .8rem; margin: 0 0 -1.2rem -2rem; }
+.compacto .conversa > div { padding-bottom: 1.6rem; }
+.compacto .conversa strong { font-size: 3rem; margin-bottom: .3rem; }
+.compacto .conversa p { font-size: calc(2.3rem * var(--escala-texto)); }
 .compacto .folha { padding: 2.2rem 2.8rem; gap: 1.4rem; width: min(96rem, 100%); }
 .compacto .consequencia .folha { max-height: calc(100% - 8rem); }
 .compacto .folha p { font-size: calc(2.4rem * var(--escala-texto)); }
