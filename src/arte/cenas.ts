@@ -168,8 +168,8 @@ const batalhaPintada = (id: Lugar) => (o: OpcoesCena): Cena => {
   }
 }
 
-/** A pintura já traz barraca, carreta e cavalos: cada melhoria comprada pendura um lampião no seu canto. O ponto é o da alça. */
-const LAMPIOES: [string, number, number][] = [['barraca', 1352, 628], ['curral', 1812, 578], ['altar', 1020, 492], ['paiol', 1696, 632], ['cozinha', 1123, 516]]
+/** A pintura já traz barraca, carreta e cavalos: cada melhoria comprada pendura um lampião no seu canto. O ponto é o da alça; o último número, a altura. */
+const LAMPIOES: [string, number, number, number][] = [['barraca', 1352, 628, 78], ['curral', 1387, 470, 54], ['altar', 1020, 492, 70], ['paiol', 1696, 632, 78], ['cozinha', 1123, 520, 58]]
 
 /** Base do fogo e chama já pintada: as duas pinturas são a mesma cena. Faísca, luz e assentos seguem daqui. */
 const FOGO = { x: 1165, y: 837 }
@@ -204,7 +204,7 @@ const acampamentoPintado = (o: OpcoesCena): Cena => {
   const sentados = sentar(o.sentados ?? []).map((p) => ({ ...p, depois: img, cor }))
   return {
     camadas: [{ ...pintura('acampamento', noite), chama: CHAMA }],
-    lampioes: LAMPIOES.filter(([nome]) => o.campo?.includes(nome)).map(([, x, y]) => ({ depois: img, x, y, h: 78, prof: 12.8 })),
+    lampioes: LAMPIOES.filter(([nome]) => o.campo?.includes(nome)).map(([, x, y, h]) => ({ depois: img, x, y, h, prof: 12.8 })),
     // os de trás primeiro
     sentados: sentados.sort((a, b) => b.prof - a.prof),
     quinto: o.quinto ? { depois: img, x: 300, y: 400, escala: 0.2 } : undefined,
