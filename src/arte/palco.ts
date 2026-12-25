@@ -36,7 +36,7 @@ export interface UniformesFigura {
   [k: string]: THREE.IUniform
 }
 
-/** Imagem com cor, clarão, opacidade, recorte de quadro e vento. */
+/** Imagem com cor, clarão, opacidade, recorte de quadro e vento. O que a cor estoura escurece junto, para fogo e sol não mudarem de tom. */
 export function materialFigura(mapa: THREE.Texture | null): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     ...MISTURA,
@@ -70,7 +70,7 @@ u.x+=vento.x*h*h*(sin(t*1.25+u.x*17.)*.6+sin(t*2.6+u.x*43.)*.3+.5);}
 if(chama.w>0.){vec2 k=(u-chama.xy)/chama.zw;float h=clamp(k.y,0.,1.),m=smoothstep(1.6,.5,abs(k.x))*smoothstep(0.,.35,k.y)*smoothstep(1.35,.8,k.y);
 u+=m*chama.zw*vec2((sin(t*5.1-k.y*7.)*.16+sin(t*8.7-k.y*13.+1.3)*.09)*h,(sin(t*6.3+k.x*3.-k.y*4.)*.05)*h);}
 if(relevo.z>0.)u+=relevo.xy*(1.-smoothstep(0.,relevo.z,u.y));
-vec2 q=quadro.xy+u*quadro.zw,n=vec2(textureSize(mapa,0));vec4 c=texture2D(mapa,q);float l=length(fwidth(q)*n);if(nitido>0.&&l<1.5)c=ampliar(q,n);c.rgb*=cor;c.rgb=mix(c.rgb,clarao.rgb*c.a,clarao.a);gl_FragColor=c*op;}`,
+vec2 q=quadro.xy+u*quadro.zw,n=vec2(textureSize(mapa,0));vec4 c=texture2D(mapa,q);float l=length(fwidth(q)*n);if(nitido>0.&&l<1.5)c=ampliar(q,n);c.rgb*=cor;c.rgb/=max(1.,max(c.r,max(c.g,c.b))/max(c.a,.001));c.rgb=mix(c.rgb,clarao.rgb*c.a,clarao.a);gl_FragColor=c*op;}`,
   })
 }
 
@@ -338,7 +338,7 @@ export class Palco {
       t.premultiplyAlpha = true
       t.generateMipmaps = true
       t.minFilter = THREE.LinearMipmapLinearFilter
-      t.wrapS = THREE.MirroredRepeatWrapping
+      t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping
       t.anisotropy = 4
       t.userData.pintura = /^(pintura-|sentado-|criatura-lobisomem)/.test(nome)
       this.texturas.set(nome, t)
@@ -538,6 +538,7 @@ export class Palco {
         const p = this.camera.position
         m.uniforms.relevo!.value.set(p.x * 0.09, p.y * 0.09, c.horizonte)
       })
+    if (c.sobe) m.uniforms.quadro!.value.y = -c.sobe
     if (c.corre) this.animados.push((x) => (m.uniforms.quadro!.value.x = x * c.corre!))
     if (c.treme) this.animados.push((x) => {
       const k = 1 + (this.reduzir ? 0 : (Math.sin(x * 9) + Math.sin(x * 15.7)) * 0.03)

@@ -15,6 +15,8 @@ export interface Camada {
   dy?: number
   /** Pintura inteira, com céu e chão: altura do horizonte (0 a 1, de baixo para cima), para dar profundidade. */
   horizonte?: number
+  /** Sobe a pintura, em alturas da tela. Embaixo o chão continua espelhado. */
+  sobe?: number
   /** Oscila como luz de fogueira. */
   treme?: boolean
   /** Chama já pintada, que ondula: centro e base, meia largura e altura, de 0 a 1 e de baixo para cima. */
@@ -144,7 +146,8 @@ const lugarPintado = (id: Lugar) => (o: OpcoesCena): Cena => {
   const chuva = o.chuva ?? false
   const img = `pintura-${id}`
   return {
-    camadas: [pintura(id, !!o.noite, chuva)],
+    // no acampamento, a pintura sobe um pouco para os cavalos pisarem na frente do canhão
+    camadas: [{ ...pintura(id, !!o.noite, chuva), sobe: id === 'acampamentoFarroupilha' ? 0.07 : 0 }],
     nevoas: [
       { depois: img, y: 560, h: 200, prof: 12, cor: o.noite ? '#8fa3b6' : '#d9b48a', forca: 0.22 },
       { depois: img, y: 1000, h: 260, prof: 8.6, cor: o.noite ? '#4a5866' : '#a07a58', forca: 0.2 },
@@ -157,11 +160,14 @@ const lugarPintado = (id: Lugar) => (o: OpcoesCena): Cena => {
   }
 }
 
+/** Onde fogueira, lenha e barraca ficariam debaixo dos pés, a pintura sobe na batalha até sobrar chão livre. */
+const SOBE: Partial<Record<Lugar, number>> = { acampamentoFarroupilha: 0.24, vila: 0.2 }
+
 const batalhaPintada = (id: Lugar) => (o: OpcoesCena): Cena => {
   const img = `pintura-${id}`
   const chuva = !!o.chuva && !o.fogo
   return {
-    camadas: [{ ...pintura(id, !!o.noite, chuva), ...(o.fogo ? { cor: [1.9, 0.95, 0.7] as Camada['cor'] } : {}) }],
+    camadas: [{ ...pintura(id, !!o.noite, chuva), sobe: SOBE[id], ...(o.fogo ? { cor: [1.9, 0.95, 0.7] as Camada['cor'] } : {}) }],
     nevoas: [{ depois: img, y: 560, h: 200, prof: 12, cor: o.fogo ? '#ff8a40' : '#8fa3b6', forca: 0.24 }],
     luta: { depois: img, prof: 10 },
     pontos: [{ depois: img, tipo: o.fogo ? 'brasas' : 'vagalumes', n: o.fogo ? 60 : 14, x: 960, y: 560, w: 1900, h: o.fogo ? 800 : 420 }],
