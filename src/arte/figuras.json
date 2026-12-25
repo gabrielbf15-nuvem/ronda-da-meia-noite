@@ -1,51 +1,51 @@
 {
  "classe-lanceiro": {
-  "w": 627,
-  "h": 1400,
-  "pe": 0.447,
-  "escala": 6.667
+  "w": 618,
+  "h": 1398,
+  "pe": 0.335,
+  "escala": 6.606
  },
  "classe-benzedeira": {
-  "w": 540,
-  "h": 1323,
-  "pe": 0.406,
-  "escala": 7.113
+  "w": 452,
+  "h": 1318,
+  "pe": 0.512,
+  "escala": 6.606
  },
  "classe-payador": {
-  "w": 519,
-  "h": 1400,
-  "pe": 0.611,
-  "escala": 7.071
+  "w": 534,
+  "h": 1313,
+  "pe": 0.436,
+  "escala": 6.606
  },
  "classe-domador": {
-  "w": 494,
-  "h": 1400,
-  "pe": 0.438,
-  "escala": 7.254
+  "w": 446,
+  "h": 1330,
+  "pe": 0.509,
+  "escala": 6.606
  },
  "classe-rastreador": {
-  "w": 516,
-  "h": 1400,
-  "pe": 0.573,
-  "escala": 7.0
+  "w": 478,
+  "h": 1310,
+  "pe": 0.539,
+  "escala": 6.606
  },
  "classe-missioneiro": {
-  "w": 593,
-  "h": 1400,
-  "pe": 0.526,
-  "escala": 6.573
+  "w": 514,
+  "h": 1286,
+  "pe": 0.422,
+  "escala": 6.606
  },
  "classe-mascate": {
-  "w": 670,
-  "h": 1400,
-  "pe": 0.537,
-  "escala": 7.0
+  "w": 581,
+  "h": 1308,
+  "pe": 0.379,
+  "escala": 6.606
  },
  "classe-guerrilheiro": {
-  "w": 719,
-  "h": 1400,
-  "pe": 0.526,
-  "escala": 7.216
+  "w": 502,
+  "h": 1312,
+  "pe": 0.552,
+  "escala": 6.606
  },
  "classe-atirador": {
   "w": 608,
@@ -54,10 +54,10 @@
   "escala": 3.1
  },
  "classe-tropeiro": {
-  "w": 744,
-  "h": 1400,
-  "pe": 0.72,
-  "escala": 6.863
+  "w": 504,
+  "h": 1313,
+  "pe": 0.466,
+  "escala": 6.606
  },
  "classe-desertor": {
   "w": 456,
@@ -72,10 +72,10 @@
   "escala": 3.1
  },
  "classe-lanceiro-montado": {
-  "w": 1160,
-  "h": 1100,
-  "pe": 0.459,
-  "escala": 4.365
+  "w": 922,
+  "h": 1240,
+  "pe": 0.501,
+  "escala": 5.03
  },
  "criatura-lobisomem": {
   "w": 919,
@@ -126,10 +126,10 @@
   "escala": 5.631
  },
  "criatura-cacador": {
-  "w": 701,
+  "w": 449,
   "h": 1250,
-  "pe": 0.446,
-  "escala": 5.896
+  "pe": 0.539,
+  "escala": 5.997
  },
  "criatura-transformado": {
   "w": 512,
@@ -156,9 +156,9 @@
   "escala": 5.088
  },
  "lanceiro-negro": {
-  "w": 672,
+  "w": 474,
   "h": 638,
-  "pe": 0.443,
+  "pe": 0.501,
   "escala": 2.8
  },
  "bicho-ovelheiro": {
@@ -168,28 +168,28 @@
   "escala": 7.4
  },
  "sentado-tomas": {
-  "w": 921,
-  "h": 999,
-  "pe": 0.71,
-  "escala": 6.66
+  "w": 790,
+  "h": 1118,
+  "pe": 0.476,
+  "escala": 6.7
  },
  "sentado-sinha": {
-  "w": 799,
-  "h": 999,
-  "pe": 0.58,
-  "escala": 6.66
+  "w": 780,
+  "h": 1038,
+  "pe": 0.474,
+  "escala": 6.7
  },
  "sentado-firmina": {
-  "w": 899,
-  "h": 1000,
-  "pe": 0.391,
-  "escala": 6.667
+  "w": 780,
+  "h": 1052,
+  "pe": 0.474,
+  "escala": 6.7
  },
  "sentado-sete": {
-  "w": 739,
-  "h": 1000,
-  "pe": 0.297,
-  "escala": 6.667
+  "w": 741,
+  "h": 1025,
+  "pe": 0.512,
+  "escala": 6.7
  },
  "lampiao": {
   "w": 373,
@@ -198,39 +198,39 @@
   "escala": 7.0
  },
  "sentado-bento": {
-  "w": 861,
-  "h": 1000,
-  "pe": 0.748,
-  "escala": 6.667
+  "w": 765,
+  "h": 1118,
+  "pe": 0.485,
+  "escala": 6.7
  },
  "sentado-inacio": {
-  "w": 836,
-  "h": 1000,
-  "pe": 0.87,
-  "escala": 6.667
+  "w": 736,
+  "h": 1009,
+  "pe": 0.523,
+  "escala": 6.7
  },
  "sentado-cirilo": {
-  "w": 846,
-  "h": 999,
-  "pe": 0.836,
-  "escala": 6.66
+  "w": 741,
+  "h": 1027,
+  "pe": 0.511,
+  "escala": 6.7
  },
  "sentado-gumercindo": {
-  "w": 892,
-  "h": 999,
-  "pe": 0.785,
-  "escala": 6.66
+  "w": 736,
+  "h": 1025,
+  "pe": 0.516,
+  "escala": 6.7
  },
  "sentado-rosa": {
-  "w": 873,
-  "h": 999,
-  "pe": 0.868,
-  "escala": 6.66
+  "w": 741,
+  "h": 1059,
+  "pe": 0.583,
+  "escala": 6.7
  },
  "sentado-francisco": {
-  "w": 843,
-  "h": 1000,
-  "pe": 0.766,
-  "escala": 6.667
+  "w": 741,
+  "h": 1026,
+  "pe": 0.52,
+  "escala": 6.7
  }
 }

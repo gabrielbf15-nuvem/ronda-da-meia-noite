@@ -194,8 +194,8 @@ const BANCOS = [
 ]
 /** À esquerda da roda, longe dos botões, olhando para o fogo. */
 const CACHORRO = { x: -775, y: 95, s: 2.1, vira: false, prof: 11.7 }
-/** Quem foi pintado à direita do fogo, com a luz vindo da esquerda. Do outro lado, senta espelhado. */
-const PINTADO_A_DIREITA = ['sete', 'firmina']
+/** Quem foi pintado para sentar à direita do fogo: a lança e a arma ficam do lado de fora da roda. Do outro lado, senta espelhado. */
+const PINTADO_A_DIREITA = ['sete', 'firmina', 'tomas', 'bento', 'rosa']
 const temAssento = (id: string) => ARTE.includes(`sentado-${id}`)
 
 /** Cada um fica do lado em que foi pintado, se houver lugar; os da frente se ocupam primeiro. */
