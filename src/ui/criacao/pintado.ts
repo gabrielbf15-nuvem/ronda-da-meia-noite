@@ -178,34 +178,57 @@ export async function pintarRetrato(classe: ClasseInicial, aparencia: Aparencia,
 }
 
 const MONTADO = MEDIDAS.montado as unknown as { montado: Peca; 'montado-lanca': Peca; sobe: readonly number[] }
+const COMPANHEIROS = MEDIDAS.companheiros as Record<string, { w: number; h: number; x: number; y: number; k: number; pano: string; pele: string } | undefined>
 /** Tamanho da cabeça do jogador em cima do cavalo. */
 const CABECA_MONTADA = 0.228
+
+/** Junta uma cabeça ao cavaleiro, quadro a quadro. `rosto` desenha a cabeça com a base do pescoço em (x, y). */
+async function montarFolha(lanca: boolean, cores: readonly Rgb[], rosto: (c: CanvasRenderingContext2D, x: number, y: number) => void) {
+  const nome = lanca ? 'montado-lanca' : 'montado', p = MONTADO[nome]
+  const folha = await pintar(nome, p, cores)
+  const canvas = document.createElement('canvas')
+  canvas.width = p.w
+  canvas.height = p.h
+  const c = canvas.getContext('2d')!
+  c.imageSmoothingQuality = 'high'
+  MONTADO.sobe.forEach((sobe, i) => rosto(c, (i * p.w) / 8 + p.x, p.y + 8 - sobe))
+  // a capa cobre a emenda do pescoço
+  c.drawImage(folha, 0, 0)
+  // a mesma luz de lua das outras tropas
+  c.globalCompositeOperation = 'source-atop'
+  c.fillStyle = 'rgba(8,12,30,0.16)'
+  c.fillRect(0, 0, p.w, p.h)
+  return canvas
+}
 
 /** O personagem a cavalo, em uma folha de 8 quadros de passo como a das outras tropas. Null quando falta a pintura. */
 export async function pintarMontado(classe: ClasseInicial, a: Aparencia): Promise<HTMLCanvasElement | null> {
   try {
-    const nome = classe === 'lanceiro' ? 'montado-lanca' : 'montado', p = MONTADO[nome]
     const r = await pecas(classe, a)
     if (!r) return null
-    // a cabeça vai inteira, com o pescoço, porque a capa cobre a emenda
-    const [folha, telaCabeca] = await Promise.all([pintar(nome, p, coresDe(a)), pintar(nomeCabeca(a), r.cabeca, coresDe(a))])
-    const canvas = document.createElement('canvas')
-    canvas.width = p.w
-    canvas.height = p.h
-    const c = canvas.getContext('2d')!, k = CABECA_MONTADA, { cabeca, barba, telaBarba } = r
-    c.imageSmoothingQuality = 'high'
-    MONTADO.sobe.forEach((sobe, i) => {
-      const x = (i * p.w) / 8 + p.x - cabeca.x * k, y = p.y + 8 - sobe - cabeca.y * k
-      c.drawImage(telaCabeca, x, y, cabeca.w * k, cabeca.h * k)
+    const { cabeca, barba, telaBarba } = r, k = CABECA_MONTADA, cores = coresDe(a)
+    const inteira = await pintar(nomeCabeca(a), cabeca, cores)
+    return await montarFolha(classe === 'lanceiro', cores, (c, px, py) => {
+      const x = px - cabeca.x * k, y = py - cabeca.y * k
+      c.drawImage(inteira, x, y, cabeca.w * k, cabeca.h * k)
       if (telaBarba && barba && cabeca.boca)
         c.drawImage(telaBarba, x + (cabeca.boca.x - barba.x) * k, y + (cabeca.boca.y - barba.y) * k, barba.w * k, barba.h * k)
     })
-    c.drawImage(folha, 0, 0)
-    // a mesma luz de lua das outras tropas
-    c.globalCompositeOperation = 'source-atop'
-    c.fillStyle = 'rgba(8,12,30,0.16)'
-    c.fillRect(0, 0, p.w, p.h)
-    return canvas
+  } catch {
+    return null
+  }
+}
+
+/** Um companheiro a cavalo, com o rosto da figura da classe dele. Null para classe sem pintura. */
+export async function pintarCompanheiro(classe: string): Promise<HTMLCanvasElement | null> {
+  const r = COMPANHEIROS[classe]
+  if (!r) return null
+  try {
+    const img = new Image()
+    img.src = `${PASTA}rosto-${classe}.webp`
+    await img.decode()
+    return await montarFolha(classe === 'lanceiro', [r.pele, r.pano, r.pano].map(rgb), (c, x, y) =>
+      c.drawImage(img, x - r.x * r.k, y - r.y * r.k, r.w * r.k, r.h * r.k))
   } catch {
     return null
   }

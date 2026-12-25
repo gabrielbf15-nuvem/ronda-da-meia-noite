@@ -8,7 +8,7 @@ import type { Acao, Campanha, LocalId, NivelId, Perfil } from '../engine/tipos'
 import { nuvem, usarNuvem } from '../nuvem'
 import { Botao, usarConfiguracoes } from './comum'
 import { CriarPersonagem, desenharMontado, desenharPersonagem } from './criacao'
-import { pintarMontado, pintarPersonagem } from './criacao/pintado'
+import { pintarCompanheiro, pintarMontado, pintarPersonagem } from './criacao/pintado'
 import { Menu } from './menu'
 import { PainelNuvem } from './nuvem'
 import { Acampamento } from './telas/Acampamento'
@@ -38,15 +38,19 @@ const campoDe = (c: Campanha) => Object.entries(c.melhorias).filter(([, v]) => v
 /** Tomás e os companheiros. O jogador não aparece: é ele quem olha. */
 const emVolta = (c: Campanha) => ['tomas', ...ativos(c).filter((i) => !i.protagonista).map((i) => i.id)]
 
+/** O jogador na frente e os companheiros atrás, na ordem do grupo. */
+const tropaDe = (c: Campanha) => ['eu', ...ativos(c).filter((i) => !i.protagonista).map((i) => i.classe)]
+
 function cenaDe(c: Campanha | null, viajando: boolean, criando: boolean): [NomeCena, OpcoesCena] {
   if (!c) return [criando ? 'criacao' : 'menu', {}]
   const n = noite(c)
   const cavaleiros = ativos(c).length
+  const tropa = tropaDe(c)
   // eventos do caminho acontecem em campo aberto; a missão, no próprio lugar
   const missao = c.fila.length === 0 && c.percurso.length > 0
   const onde = missao ? c.local : 'campo'
   const noFogo = c.evento?.id === 'fogueiraDeTomas' || (c.fase === 'consequencia' && !c.evento && c.percurso.length > 0 && !c.encontro && c.fila.length === 0)
-  if (viajando) return ['viagem', { noite: n, cavaleiros, quinto: c.quintoCavaleiro }]
+  if (viajando) return ['viagem', { noite: n, cavaleiros, tropa, quinto: c.quintoCavaleiro }]
   switch (c.fase) {
     case 'acampamento':
       return ['acampamento', { noite: n, cavaleiros, sentados: emVolta(c), quinto: c.quintoCavaleiro, campo: campoDe(c) }]
@@ -56,7 +60,7 @@ function cenaDe(c: Campanha | null, viajando: boolean, criando: boolean): [NomeC
       // quem chega à fogueira de Tomás ainda não tem acampamento: são ele e mais três em volta do fogo
       if (c.evento?.id === 'fogueiraDeTomas') return ['acampamento', { noite: true, cavaleiros: 4, sentados: ['tomas', 'bento', 'sinha', 'sete'], semPouso: true }]
       if (noFogo) return ['acampamento', { noite: n, cavaleiros, sentados: emVolta(c), campo: campoDe(c) }]
-      return [`lugar:${onde}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), quinto: c.quintoCavaleiro }]
+      return [`lugar:${onde}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), tropa, quinto: c.quintoCavaleiro }]
     case 'mapa':
       return ['mapa', {}]
     case 'preparacao':
@@ -110,20 +114,32 @@ export function App() {
     if (!palco || !eu?.aparencia) return
     const { id, aparencia } = eu, classe = eu.classe as ClasseInicial
     palco.vestir(id, desenharPersonagem(classe, aparencia))
-    palco.montar(desenharMontado(classe, aparencia))
+    palco.montar('eu', desenharMontado(classe, aparencia))
     // a pintura demora a baixar: até lá, ou se faltar, vale o desenho
     let vale = true
     void pintarPersonagem(classe, aparencia).then((f) => {
       if (vale && f) palco.vestir(id, f)
     })
     void pintarMontado(classe, aparencia).then((f) => {
-      if (vale && f) palco.montar(f)
+      if (vale && f) palco.montar('eu', f)
     })
     return () => {
       vale = false
     }
     // só refaz quando a figura muda, não a cada ação da campanha
   }, [palco, chaveEu])
+
+  // cada classe do grupo monta a sua folha uma vez
+  const montados = useRef(new Set<string>())
+  const classes = c ? tropaDe(c).slice(1).join() : ''
+  useEffect(() => {
+    if (!palco || !classes) return
+    for (const classe of classes.split(',')) {
+      if (montados.current.has(classe)) continue
+      montados.current.add(classe)
+      void pintarCompanheiro(classe).then((f) => (f ? palco.montar(classe, f) : montados.current.delete(classe)))
+    }
+  }, [palco, classes])
 
   const noMenu = c === null
   const lerProgresso = useCallback(() => {

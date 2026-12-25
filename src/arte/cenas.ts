@@ -49,6 +49,8 @@ export interface OpcoesCena {
   /** Só o fogo e quem está em volta, sem barraca nem mesa. */
   semPouso?: boolean
   cavaleiros?: number
+  /** Quem são os cavaleiros, da frente para trás: `eu` ou a classe do companheiro. */
+  tropa?: string[]
   /** Quem está em volta do fogo, pelo id. */
   sentados?: string[]
   fogo?: boolean
@@ -147,7 +149,7 @@ const lugarPintado = (id: Lugar) => (o: OpcoesCena): Cena => {
       { depois: img, y: 560, h: 200, prof: 12, cor: o.noite ? '#8fa3b6' : '#d9b48a', forca: 0.22 },
       { depois: img, y: 1000, h: 260, prof: 8.6, cor: o.noite ? '#4a5866' : '#a07a58', forca: 0.2 },
     ],
-    tropa: { depois: img, x: 900, y: 745, passo: false, escala: 0.72, espaco: 180, cor: o.noite ? [0.62, 0.66, 0.74] : [0.95, 0.85, 0.78] },
+    tropa: { depois: img, x: 900, y: 745, passo: false, escala: 0.72, espaco: 180, cor: o.noite ? [0.86, 0.9, 1] : [0.95, 0.85, 0.78] },
     olhos: o.noite ? [{ depois: img, x: 1190, y: 500, s: 3.2, fase: 0.2 }, { depois: img, x: 1850, y: 560, s: 3.6, fase: 0.6 }] : [],
     pontos: o.noite && !chuva ? [{ depois: img, tipo: 'vagalumes', n: 16, x: 1200, y: 760, w: 1300, h: 240 }] : [],
     chuva,

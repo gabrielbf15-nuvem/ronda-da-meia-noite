@@ -198,7 +198,7 @@ export function por(m: THREE.Mesh, x: number, y: number, w: number, h: number, p
 export interface Medida { w: number; h: number; pe: number; escala: number }
 /** Figura pronta: `pe` é a posição do pé em fração da largura. */
 export interface Roupa { canvas: HTMLCanvasElement; pe: number; escala: number }
-interface Tropeiro { malha: THREE.Mesh; fase: number; passo: boolean; eu: boolean }
+interface Tropeiro { malha: THREE.Mesh; fase: number; passo: boolean; img: string }
 
 /** O palco único, atrás de todas as telas. */
 export class Palco {
@@ -412,11 +412,15 @@ export class Palco {
           }
       if (conf.tropa?.depois === c.img) {
         const { x, y, passo, escala = 1, espaco = 215, cor } = conf.tropa
-        const quem = ['tropa-lanca', 'tropa-lampiao', 'tropa-verde', 'tropa-lanca', 'tropa-verde']
         const n = Math.min(5, Math.max(1, op.cavaleiros ?? 3))
-        if (op.quinto) por1(this.cavaleiro('tropa-verde', x - n * espaco * 0.86 - 60, y - 16, escala * 0.72, c.prof, passo, 0.6, true))
-        for (let k = n - 1; k >= 0; k--)
-          por1(this.cavaleiro(k === 0 && this.texturas.has('tropa-eu') ? 'tropa-eu' : quem[k]!, x - k * espaco, y + (k % 2) * 10, escala * (k % 2 ? 1.03 : 1), c.prof, passo, k * 0.37, false, cor))
+        if (op.quinto) por1(this.cavaleiro('tropa-verde', x - (n - 1) * espaco - 215 * escala, y - 16, escala * 0.72, c.prof, passo, 0.6, true))
+        for (let k = n - 1; k >= 0; k--) {
+          // quem ainda não tem a folha pintada sai com um cavaleiro qualquer, e a dele entra quando chegar
+          const nome = `tropa-${k === 0 && !op.tropa ? 'eu' : op.tropa?.[k]}`, s = escala * (k % 2 ? 1.03 : 1), cx = x - k * espaco, cy = y + (k % 2) * 10
+          por1(this.cavaleiro(this.texturas.has(nome) ? nome : k % 2 ? 'tropa-verde' : 'tropa-lanca', cx, cy, s, c.prof, passo, k * 0.37, false, cor, nome))
+          // o segundo da fila leva o lampião na mão da rédea
+          if (k === 1) this.lampiao({ x: cx + 56 * s, y: cy - 224 * s, h: 46 * s, prof: c.prof }, por1)
+        }
       }
       if (conf.quinto?.depois === c.img)
         por1(this.cavaleiro('tropa-verde', conf.quinto.x, conf.quinto.y, conf.quinto.escala, c.prof, false, 0, true))
@@ -444,7 +448,7 @@ export class Palco {
     this.aoTrocar?.(false)
   }
 
-  private lampiao({ x, y, h, prof }: NonNullable<Cena['lampioes']>[number], por1: (o: THREE.Object3D) => void) {
+  private lampiao({ x, y, h, prof }: Omit<NonNullable<Cena['lampioes']>[number], 'depois'>, por1: (o: THREE.Object3D) => void) {
     const m = materialFigura(null)
     m.uniforms.op!.value = 0
     void this.textura('lampiao').then((t) => {
@@ -482,7 +486,7 @@ export class Palco {
     por1(quadro(m, x, y, f.w * k, f.h * k, prof, pe, 0.97))
   }
 
-  private cavaleiro(img: string, x: number, y: number, s: number, prof: number, passo: boolean, fase: number, silhueta = false, cor?: [number, number, number]) {
+  private cavaleiro(img: string, x: number, y: number, s: number, prof: number, passo: boolean, fase: number, silhueta = false, cor?: [number, number, number], quem = img) {
     const m = materialFigura(null)
     if (cor) m.uniforms.cor!.value.setRGB(...cor)
     m.uniforms.op!.value = 0
@@ -493,7 +497,7 @@ export class Palco {
     m.uniforms.quadro!.value.set(0.125, 0, 1 / 8, 1)
     if (silhueta) m.uniforms.cor!.value.setRGB(0.1, 0.1, 0.14)
     const malha = quadro(m, x, y, 360 * s, 400 * s, prof, 0.5, 0.95)
-    this.tropa.push({ malha, fase, passo, eu: img === 'tropa-eu' })
+    this.tropa.push({ malha, fase, passo, img: quem })
     return malha
   }
 
@@ -508,14 +512,14 @@ export class Palco {
     velha?.textura.dispose()
   }
 
-  /** O protagonista a cavalo, na mesma folha de 8 quadros das outras tropas. */
-  montar(folha: HTMLCanvasElement) {
-    const t = new THREE.CanvasTexture(folha)
+  /** Alguém da Ronda a cavalo, em folha de 8 quadros. `quem` é `eu` ou a classe do companheiro. */
+  montar(quem: string, folha: HTMLCanvasElement) {
+    const t = new THREE.CanvasTexture(folha), nome = `tropa-${quem}`
     t.premultiplyAlpha = true
     t.anisotropy = 4
-    const velha = this.texturas.get('tropa-eu')
-    this.texturas.set('tropa-eu', t)
-    for (const c of this.tropa) if (c.eu) (c.malha.material as THREE.ShaderMaterial).uniforms.mapa!.value = t
+    const velha = this.texturas.get(nome)
+    this.texturas.set(nome, t)
+    for (const c of this.tropa) if (c.img === nome) (c.malha.material as THREE.ShaderMaterial).uniforms.mapa!.value = t
     velha?.dispose()
   }
 
