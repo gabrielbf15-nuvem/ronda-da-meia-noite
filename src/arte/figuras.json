@@ -12,9 +12,9 @@
   "escala": 7.113
  },
  "classe-payador": {
-  "w": 657,
+  "w": 519,
   "h": 1400,
-  "pe": 0.484,
+  "pe": 0.611,
   "escala": 7.071
  },
  "classe-domador": {
@@ -36,16 +36,16 @@
   "escala": 6.573
  },
  "classe-mascate": {
-  "w": 667,
-  "h": 1399,
+  "w": 670,
+  "h": 1400,
   "pe": 0.537,
-  "escala": 6.995
+  "escala": 7.0
  },
  "classe-guerrilheiro": {
-  "w": 711,
-  "h": 1399,
-  "pe": 0.53,
-  "escala": 7.211
+  "w": 719,
+  "h": 1400,
+  "pe": 0.526,
+  "escala": 7.216
  },
  "classe-atirador": {
   "w": 608,
@@ -54,7 +54,7 @@
   "escala": 3.1
  },
  "classe-tropeiro": {
-  "w": 743,
+  "w": 744,
   "h": 1400,
   "pe": 0.72,
   "escala": 6.863
