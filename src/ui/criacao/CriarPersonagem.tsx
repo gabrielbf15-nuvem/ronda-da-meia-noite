@@ -32,8 +32,8 @@ const LUGARES: Record<ClasseInicial, { x: number; y: number }> = {
   lanceiro: { x: 190, y: 900 },
   benzedeira: { x: 440, y: 878 },
   payador: { x: 690, y: 862 },
-  rastreador: { x: 1230, y: 862 },
-  domador: { x: 1480, y: 878 },
+  rastreador: { x: 1220, y: 862 },
+  domador: { x: 1505, y: 878 },
   missioneiro: { x: 1730, y: 900 },
 }
 const FOGO_X = 960
