@@ -149,8 +149,8 @@ const lugarPintado = (id: Lugar) => (o: OpcoesCena): Cena => {
       { depois: img, y: 560, h: 200, prof: 12, cor: o.noite ? '#8fa3b6' : '#d9b48a', forca: 0.22 },
       { depois: img, y: 1000, h: 260, prof: 8.6, cor: o.noite ? '#4a5866' : '#a07a58', forca: 0.2 },
     ],
-    tropa: { depois: img, x: 900, y: 745, passo: false, escala: 0.72, espaco: 180, cor: o.noite ? [0.86, 0.9, 1] : [0.95, 0.85, 0.78] },
-    olhos: o.noite ? [{ depois: img, x: 1190, y: 500, s: 3.2, fase: 0.2 }, { depois: img, x: 1850, y: 560, s: 3.6, fase: 0.6 }] : [],
+    tropa: { depois: img, x: id === 'acampamentoFarroupilha' ? 900 : 1590, y: 800, passo: false, escala: 0.82, espaco: 205, cor: o.noite ? [1.2, 1.22, 1.3] : [1.35, 1.2, 1.08] },
+    olhos: o.noite ? [{ depois: img, x: 70, y: 690, s: 3.2, fase: 0.2 }, { depois: img, x: 1868, y: 664, s: 3.6, fase: 0.6 }] : [],
     pontos: o.noite && !chuva ? [{ depois: img, tipo: 'vagalumes', n: 16, x: 1200, y: 760, w: 1300, h: 240 }] : [],
     chuva,
     raios: chuva,
@@ -276,9 +276,9 @@ const batalha = (id: Lugar) => (o: OpcoesCena): Cena => {
 
 const viagem = (o: OpcoesCena): Cena => ({
   camadas: [
-    { img: o.noite ? 'ceu-lua' : 'ceu-dia', prof: 34 },
-    { img: 'viagem-chao', prof: 12, corre: 0.02 },
-    { img: 'viagem-capim', prof: 8, corre: 0.13, vento: [0.005, 0.08, 0.14] },
+    { img: o.noite ? 'pintura-viagem' : 'pintura-viagem-dia', prof: 34 },
+    { img: 'viagem-chao', prof: 10.5, corre: 0.06, cor: o.noite ? undefined : [1.35, 1, 0.82] },
+    { img: 'viagem-capim', prof: 8.6, corre: 0.12, vento: [0.004, 0.02, 0.16], cor: o.noite ? undefined : [1.35, 1, 0.82] },
   ],
   nevoas: [{ depois: 'viagem-chao', y: 800, h: 200, prof: 11, cor: o.noite ? '#a7a294' : '#f0b070', forca: 0.3 }],
   tropa: { depois: 'viagem-chao', x: 1420, y: 872, passo: true, escala: 1, espaco: 262 },
@@ -300,6 +300,14 @@ export const CENAS = new Proxy({} as Record<NomeCena, (o: OpcoesCena) => Cena>, 
       })
     if (nome === 'menu' && pintada('menu')) return menuPintado
     if (nome === 'acampamento' && pintada('acampamento')) return acampamentoPintado
+    if (nome === 'criacao' && pintada('criacao'))
+      return (): Cena => ({
+        calma: true,
+        camadas: [{ ...pintura('criacao', true), chama: [0.507, 0.245, 0.04, 0.14] }],
+        fogos: [{ depois: 'pintura-criacao', x: 974, y: 815, w: 150, h: 190, prof: 13, brilho: 7, soLuz: true }],
+        nevoas: [{ depois: 'pintura-criacao', y: 620, h: 200, prof: 12, cor: '#8fa3b6', forca: 0.2 }],
+        pontos: [{ depois: 'pintura-criacao', tipo: 'faiscas', n: 40, x: 974, y: 700, w: 260, h: 520 }],
+      })
     return fogueira(nome === 'criacao' || nome === 'acampamento' ? nome : 'menu')
   },
 })
