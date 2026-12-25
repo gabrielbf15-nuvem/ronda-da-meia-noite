@@ -4,7 +4,7 @@ import { BICHOS, CARTAS, CRIATURAS, faixaDeCorrupcao, falasDaFogueira, ITENS, ME
 import type { Acao, AtributoId, Campanha, Encaixe, FaixaCorrupcao, Integrante, RecursoId } from '../../engine/tipos'
 import { BarraAtributo, Botao, CartaVisual, Icone, Painel } from '../comum'
 import { aprendendo, ativos, ATRIBUTOS, impedimento, noite, oficio, relacoes, usarJogo } from './jogo'
-import { Retrato } from './Retrato'
+import { Retrato, retratoPintado } from './Retrato'
 import { objetivo, Topo } from './Topo'
 
 type Lugar = 'fogueira' | 'mate' | 'cavalos' | 'barraca' | 'diario' | 'altar' | 'cartas' | 'ronda'
@@ -176,14 +176,14 @@ function Equipar({ encaixes }: { encaixes: Encaixe[] }) {
             <ul className="lista">
               {usando && (
                 <li className="usando">
-                  <Icone nome={usando.icone} tamanho={5} />
+                  <Emblema id={usando.id} icone={usando.icone} />
                   <span><strong>{usando.nome}</strong>{usando.descricao}</span>
                   <Botao onClick={() => fazer({ tipo: 'desequipar', personagemId: i.id, encaixe: e })}>Tirar</Botao>
                 </li>
               )}
               {livres.map((x) => (
                 <li key={x!.id}>
-                  <Icone nome={x!.icone} tamanho={5} />
+                  <Emblema id={x!.id} icone={x!.icone} />
                   <span><strong>{x!.nome}</strong>{x!.descricao}</span>
                   <Botao onClick={() => fazer({ tipo: 'equipar', personagemId: i.id, itemId: x!.id })}>Usar</Botao>
                 </li>
@@ -197,6 +197,12 @@ function Equipar({ encaixes }: { encaixes: Encaixe[] }) {
   )
 }
 
+/** O retrato pintado de um bicho ou cavalo raro; sem pintura, fica o ícone. */
+function Emblema({ id, icone }: { id: string; icone: string }) {
+  const pintado = retratoPintado(id)
+  return pintado ? <span className="retrato retrato-bicho" aria-hidden="true"><img src={pintado} alt="" /></span> : <Icone nome={icone} tamanho={5} />
+}
+
 /** Quem anda com a Ronda sobre quatro patas e não leva sela. */
 function Bichos() {
   const { c } = usarJogo()
@@ -207,7 +213,7 @@ function Bichos() {
       <ul className="lista">
         {c.bichos.map((b) => (
           <li key={b.id}>
-            <Icone nome={BICHOS[b.id].icone} tamanho={5} />
+            <Emblema id={b.id} icone={BICHOS[b.id].icone} />
             <span><strong>{b.nome}</strong>{BICHOS[b.id].descricao}</span>
           </li>
         ))}
@@ -230,7 +236,7 @@ function Comercio({ encaixes, recursos }: { encaixes: Encaixe[]; recursos?: bool
         ))}
         {ITENS.filter((x) => !x.raro && encaixes.includes(x.encaixe)).map((x) => (
           <li key={x.id}>
-            <Icone nome={x.icone} tamanho={5} />
+            <Emblema id={x.id} icone={x.icone} />
             <span><strong>{x.nome}</strong>{x.descricao}</span>
             <Fazer acao={{ tipo: 'comprarItem', itemId: x.id }}>{precoDoItem(c, x.id)} moedas</Fazer>
           </li>

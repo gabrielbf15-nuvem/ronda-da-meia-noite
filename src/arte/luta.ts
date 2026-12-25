@@ -344,7 +344,7 @@ export class Luta {
       if (f.chama) {
         const m = f.chama.material as THREE.ShaderMaterial
         m.uniforms.t!.value = t
-        m.uniforms.op!.value = (1 - f.queda) * (1 - f.entrada)
+        m.uniforms.op!.value = (1 - f.queda) * (1 - f.entrada) * 0.4 // o fogo já vem na pintura; este só o faz tremular
         const k = f.tam * (0.94 + c.faixa * 0.035)
         por(f.chama, p.x + dx + 58 * k * lado, p.y + dy - 118 * k, 66 * k, 112 * k, this.prof, 0.5, 1)
         f.chama.renderOrder = f.malha.renderOrder + 1

@@ -15,6 +15,8 @@ export interface Camada {
   dy?: number
   /** Pintura inteira, com céu e chão: altura do horizonte (0 a 1, de baixo para cima), para dar profundidade. */
   horizonte?: number
+  /** Sobe a pintura, em alturas da tela. Embaixo o chão continua espelhado. */
+  sobe?: number
   /** Oscila como luz de fogueira. */
   treme?: boolean
   /** Chama já pintada, que ondula: centro e base, meia largura e altura, de 0 a 1 e de baixo para cima. */
@@ -49,8 +51,12 @@ export interface OpcoesCena {
   /** Só o fogo e quem está em volta, sem barraca nem mesa. */
   semPouso?: boolean
   cavaleiros?: number
+  /** Quem são os cavaleiros, da frente para trás: `eu` ou a classe do companheiro. */
+  tropa?: string[]
   /** Quem está em volta do fogo, pelo id. */
   sentados?: string[]
+  /** O ovelheiro da Ronda monta guarda perto do fogo. */
+  cachorro?: boolean
   fogo?: boolean
   chuva?: boolean
   /** Peças do acampamento já construídas. */
@@ -142,24 +148,28 @@ const lugarPintado = (id: Lugar) => (o: OpcoesCena): Cena => {
   const chuva = o.chuva ?? false
   const img = `pintura-${id}`
   return {
-    camadas: [pintura(id, !!o.noite, chuva)],
+    // no acampamento, a pintura sobe um pouco para os cavalos pisarem na frente do canhão
+    camadas: [{ ...pintura(id, !!o.noite, chuva), sobe: id === 'acampamentoFarroupilha' ? 0.07 : 0 }],
     nevoas: [
       { depois: img, y: 560, h: 200, prof: 12, cor: o.noite ? '#8fa3b6' : '#d9b48a', forca: 0.22 },
       { depois: img, y: 1000, h: 260, prof: 8.6, cor: o.noite ? '#4a5866' : '#a07a58', forca: 0.2 },
     ],
-    tropa: { depois: img, x: 850, y: 745, passo: false, escala: 0.72, espaco: 150, cor: o.noite ? [0.62, 0.66, 0.74] : [0.95, 0.85, 0.78] },
-    olhos: o.noite ? [{ depois: img, x: 1190, y: 500, s: 3.2, fase: 0.2 }, { depois: img, x: 1850, y: 560, s: 3.6, fase: 0.6 }] : [],
+    tropa: { depois: img, x: id === 'acampamentoFarroupilha' ? 900 : 1590, y: 800, passo: false, escala: 0.82, espaco: 205, cor: o.noite ? [1.75, 1.78, 1.88] : [2, 1.78, 1.6] },
+    olhos: o.noite ? [{ depois: img, x: 70, y: 690, s: 3.2, fase: 0.2 }, { depois: img, x: 1868, y: 664, s: 3.6, fase: 0.6 }] : [],
     pontos: o.noite && !chuva ? [{ depois: img, tipo: 'vagalumes', n: 16, x: 1200, y: 760, w: 1300, h: 240 }] : [],
     chuva,
     raios: chuva,
   }
 }
 
+/** Onde fogueira, lenha e barraca ficariam debaixo dos pés, a pintura sobe na batalha até sobrar chão livre. */
+const SOBE: Partial<Record<Lugar, number>> = { acampamentoFarroupilha: 0.24, vila: 0.2, mata: 0.1, campoDeBatalha: 0.1 }
+
 const batalhaPintada = (id: Lugar) => (o: OpcoesCena): Cena => {
   const img = `pintura-${id}`
   const chuva = !!o.chuva && !o.fogo
   return {
-    camadas: [{ ...pintura(id, !!o.noite, chuva), ...(o.fogo ? { cor: [1.9, 0.95, 0.7] as Camada['cor'] } : {}) }],
+    camadas: [{ ...pintura(id, !!o.noite, chuva), sobe: SOBE[id], ...(o.fogo ? { cor: [1.9, 0.95, 0.7] as Camada['cor'] } : {}) }],
     nevoas: [{ depois: img, y: 560, h: 200, prof: 12, cor: o.fogo ? '#ff8a40' : '#8fa3b6', forca: 0.24 }],
     luta: { depois: img, prof: 10 },
     pontos: [{ depois: img, tipo: o.fogo ? 'brasas' : 'vagalumes', n: o.fogo ? 60 : 14, x: 960, y: 560, w: 1900, h: o.fogo ? 800 : 420 }],
@@ -182,18 +192,15 @@ const BANCOS = [
   { x: -180, y: -47, s: 1.8, direita: false, prof: 12.2 },
   { x: 265, y: -37, s: 1.8, direita: true, prof: 12.2 },
 ]
-/** Quem foi pintado à direita do fogo, com a luz vindo da esquerda. Do outro lado, senta espelhado. */
-const PINTADO_A_DIREITA = ['sete', 'firmina']
+/** À esquerda da roda, longe dos botões, olhando para o fogo. */
+const CACHORRO = { x: -775, y: 95, s: 2.1, vira: false, prof: 11.7 }
 const temAssento = (id: string) => ARTE.includes(`sentado-${id}`)
 
-/** Cada um fica do lado em que foi pintado, se houver lugar; os da frente se ocupam primeiro. */
+/** Todos foram pintados com os joelhos para a esquerda. Quem senta à esquerda do fogo vira espelhado e fica de frente para ele. */
 function sentar(ids: string[]) {
-  const livres = [...BANCOS]
-  return ids.filter(temAssento).slice(0, BANCOS.length).map((id) => {
-    const direita = PINTADO_A_DIREITA.includes(id)
-    const banco = livres.find((b) => b.direita === direita) ?? livres[0]!
-    livres.splice(livres.indexOf(banco), 1)
-    return { ...banco, img: `sentado-${id}`, x: FOGO.x + banco.x, y: FOGO.y + banco.y, vira: banco.direita !== direita }
+  return ids.filter(temAssento).slice(0, BANCOS.length).map((id, i) => {
+    const banco = BANCOS[i]!
+    return { ...banco, img: `sentado-${id}`, x: FOGO.x + banco.x, y: FOGO.y + banco.y, vira: !banco.direita }
   })
 }
 
@@ -201,7 +208,8 @@ const acampamentoPintado = (o: OpcoesCena): Cena => {
   const noite = o.noite ?? true
   const img = 'pintura-acampamento'
   const cor: [number, number, number] = noite ? [0.92, 0.9, 0.9] : [1.05, 0.95, 0.88]
-  const sentados = sentar(o.sentados ?? []).map((p) => ({ ...p, depois: img, cor }))
+  const sentados: NonNullable<Cena['sentados']> = sentar(o.sentados ?? []).map((p) => ({ ...p, depois: img, cor }))
+  if (o.cachorro) sentados.push({ ...CACHORRO, x: FOGO.x + CACHORRO.x, y: FOGO.y + CACHORRO.y, img: 'bicho-ovelheiro', depois: img, cor })
   return {
     camadas: [{ ...pintura('acampamento', noite), chama: CHAMA }],
     lampioes: LAMPIOES.filter(([nome]) => o.campo?.includes(nome)).map(([, x, y, h]) => ({ depois: img, x, y, h, prof: 12.8 })),
@@ -246,7 +254,7 @@ const lugar = (id: Lugar) => (o: OpcoesCena): Cena => {
       { img: 'capim-frio', prof: 8.6, vento: [0.006, 0.06, 0.16], cor: o.noite ? undefined : [1.9, 1.1, 0.8] },
     ],
     nevoas: [{ depois: img, y: 640, h: 230, prof: 11, cor: o.noite ? '#8fb0b6' : '#e2a068', forca: 0.3 }],
-    tropa: { depois: img, x: 850, y: 712, passo: false, escala: 0.8, espaco: 165 },
+    tropa: { depois: img, x: 900, y: 712, passo: false, escala: 0.8, espaco: 200 },
     olhos: o.noite ? [{ depois: img, x: 1190, y: 632, s: 3.4, fase: 0.2 }, { depois: img, x: 1800, y: 640, s: 3.8, fase: 0.6 }] : [],
     pontos: o.noite && !chuva ? [{ depois: img, tipo: 'vagalumes', n: 16, x: 1200, y: 690, w: 1300, h: 170 }] : [],
     chuva,
@@ -274,12 +282,12 @@ const batalha = (id: Lugar) => (o: OpcoesCena): Cena => {
 
 const viagem = (o: OpcoesCena): Cena => ({
   camadas: [
-    { img: o.noite ? 'ceu-lua' : 'ceu-dia', prof: 34 },
-    { img: 'viagem-chao', prof: 12, corre: 0.02 },
-    { img: 'viagem-capim', prof: 8, corre: 0.13, vento: [0.005, 0.08, 0.14] },
+    { img: o.noite ? 'pintura-viagem' : 'pintura-viagem-dia', prof: 34 },
+    { img: 'viagem-chao', prof: 10.5, corre: 0.06, cor: o.noite ? undefined : [1.35, 1, 0.82] },
+    { img: 'viagem-capim', prof: 8.6, corre: 0.12, vento: [0.004, 0.02, 0.16], cor: o.noite ? undefined : [1.35, 1, 0.82] },
   ],
   nevoas: [{ depois: 'viagem-chao', y: 800, h: 200, prof: 11, cor: o.noite ? '#a7a294' : '#f0b070', forca: 0.3 }],
-  tropa: { depois: 'viagem-chao', x: 1330, y: 872, passo: true, escala: 1, espaco: 235 },
+  tropa: { depois: 'viagem-chao', x: 1420, y: 872, passo: true, escala: 1, espaco: 262 },
 })
 
 export type NomeCena = 'menu' | 'criacao' | 'acampamento' | 'mapa' | 'viagem' | `lugar:${Lugar}` | `batalha:${Lugar}`
@@ -298,6 +306,14 @@ export const CENAS = new Proxy({} as Record<NomeCena, (o: OpcoesCena) => Cena>, 
       })
     if (nome === 'menu' && pintada('menu')) return menuPintado
     if (nome === 'acampamento' && pintada('acampamento')) return acampamentoPintado
+    if (nome === 'criacao' && pintada('criacao'))
+      return (): Cena => ({
+        calma: true,
+        camadas: [{ ...pintura('criacao', true), chama: [0.507, 0.245, 0.04, 0.14] }],
+        fogos: [{ depois: 'pintura-criacao', x: 974, y: 815, w: 150, h: 190, prof: 13, brilho: 7, soLuz: true }],
+        nevoas: [{ depois: 'pintura-criacao', y: 620, h: 200, prof: 12, cor: '#8fa3b6', forca: 0.2 }],
+        pontos: [{ depois: 'pintura-criacao', tipo: 'faiscas', n: 40, x: 974, y: 700, w: 260, h: 520 }],
+      })
     return fogueira(nome === 'criacao' || nome === 'acampamento' ? nome : 'menu')
   },
 })

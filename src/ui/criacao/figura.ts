@@ -27,10 +27,10 @@ export interface Pano extends Cor { escuro: string; barra: string }
 export const ROUPAS: readonly Pano[] = [
   { nome: 'Vermelho farroupilha', cor: '#94291d', escuro: '#4a1511', barra: '#e0b96a' },
   { nome: 'Azul da noite', cor: '#3f5078', escuro: '#1f2942', barra: '#d8c7a4' },
-  { nome: 'Verde de erva-mate', cor: '#4a6a4a', escuro: '#25382a', barra: '#cdbb8a' },
+  { nome: 'Verde de erva-mate', cor: '#475540', escuro: '#25382a', barra: '#cdbb8a' },
   { nome: 'Marrom de couro', cor: '#75502f', escuro: '#3a2617', barra: '#cbbd9c' },
   { nome: 'Cinza de lã', cor: '#6b6570', escuro: '#37333c', barra: '#a92b1c' },
-  { nome: 'Amarelo de barro', cor: '#b1843a', escuro: '#5e421c', barra: '#5e1c14' },
+  { nome: 'Amarelo de barro', cor: '#8c6e40', escuro: '#5e421c', barra: '#5e1c14' },
 ]
 
 export interface Tinta {

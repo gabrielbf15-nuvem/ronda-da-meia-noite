@@ -11,3 +11,7 @@ O alvo do visual é a imagem de referência do Gabriel (24/12/2026): ilustraçã
 - O restante de `public/arte` ainda é o desenho antigo, feito por `pintar.mjs`.
 
 Rodar `blender/lobisomem.py criatura-lobisomem` grava por cima da versão pintada: use outro nome para gerar uma base nova.
+
+## Roupa gaúcha de 1835 (dezembro de 2026)
+
+Os personagens foram refeitos com poncho, pala, chiripá, ceroula com franja, bota de garrão e chapéu de aba curta. Os roteiros terminados em `8` em `arte/pintura` montam as peças a partir das pinturas de corpo inteiro: `poe8` (em pé e sentados), `corpos8` e `chapeus8` (personagem do jogador, com máscaras de cor), `veste8`, `tropa` e `mont8` (cavaleiros), `inimigos8` e `menu8`. Eles usam arquivos de trabalho que não ficam no repositório.

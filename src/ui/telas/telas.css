@@ -84,6 +84,9 @@ ul, ol { list-style: none; }
 .causo { margin-bottom: 1.4rem; }
 .causo strong { display: block; color: var(--dourado); }
 .lista + .nota-historica { margin-top: 2.4rem; }
+.retrato-bicho { width: 10rem; height: 10rem; }
+.compacto .retrato-bicho { width: 8rem; height: 8rem; }
+.retrato-bicho img { width: 108%; left: -4%; top: -12%; }
 .bichos { margin-bottom: 2.4rem; }
 .nota-historica p { margin-bottom: 1.2rem; }
 .nota-historica a { color: var(--dourado); }
