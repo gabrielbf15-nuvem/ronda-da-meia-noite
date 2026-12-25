@@ -190,5 +190,41 @@
   "h": 918,
   "pe": 0.5,
   "escala": 7.0
+ },
+ "sentado-bento": {
+  "w": 861,
+  "h": 1000,
+  "pe": 0.748,
+  "escala": 6.667
+ },
+ "sentado-inacio": {
+  "w": 836,
+  "h": 1000,
+  "pe": 0.87,
+  "escala": 6.667
+ },
+ "sentado-cirilo": {
+  "w": 846,
+  "h": 999,
+  "pe": 0.836,
+  "escala": 6.66
+ },
+ "sentado-gumercindo": {
+  "w": 892,
+  "h": 999,
+  "pe": 0.785,
+  "escala": 6.66
+ },
+ "sentado-rosa": {
+  "w": 873,
+  "h": 999,
+  "pe": 0.868,
+  "escala": 6.66
+ },
+ "sentado-francisco": {
+  "w": 843,
+  "h": 1000,
+  "pe": 0.766,
+  "escala": 6.667
  }
 }
