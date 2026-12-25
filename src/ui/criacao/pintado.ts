@@ -63,13 +63,15 @@ function baixar(arquivo: string) {
 
 /** Escurece a cor da lista até a luz da noite. Cor muito clara escurece mais, senão o brilho estoura em branco. */
 const noite = (cor: Rgb) => Math.min(0.78, 168 / Math.max(...cor))
+/** Uma cor por canal da máscara. Null deixa a cor da pintura. */
+type Cores = readonly (Rgb | null)[]
 /** O que tirar de uma peça: nada, o pescoço marcado na máscara, ou tudo menos a pele do rosto. */
 type Corte = 'inteira' | 'semPescoco' | 'soRosto'
 /** Troca as cores de uma peça e devolve a tela pronta. */
-async function pintar(arquivo: string, { luz }: Peca, cores: readonly Rgb[], corte: Corte = 'inteira'): Promise<HTMLCanvasElement> {
+async function pintar(arquivo: string, { luz }: Peca, cores: Cores, corte: Corte = 'inteira'): Promise<HTMLCanvasElement> {
   const [base, mascara] = await Promise.all([baixar(arquivo), baixar(`${arquivo}-cor`)])
   const saida = new ImageData(new Uint8ClampedArray(base.data), base.width, base.height)
-  const d = saida.data, m = mascara.data, luzes = cores.map(noite)
+  const d = saida.data, m = mascara.data, luzes = cores.map((c) => (c ? noite(c) : 0))
   for (let i = 0; i < d.length; i += 4) {
     if (corte !== 'inteira') d[i + 3]! *= Math.max(0, 1 - (255 - m[i + 3]!) / 127)
     if (corte === 'soRosto') d[i + 3]! *= m[i]! / 255
@@ -78,9 +80,9 @@ async function pintar(arquivo: string, { luz }: Peca, cores: readonly Rgb[], cor
     const claro = 0.3 * r + 0.59 * g + 0.11 * b
     let nr = r, ng = g, nb = b
     for (let k = 0; k < 3; k++) {
-      const q = m[i + k]! / 255
-      if (q < 0.02) continue
-      const t = claro / luz[k]!, cor = cores[k]!
+      const q = m[i + k]! / 255, cor = cores[k]
+      if (q < 0.02 || !cor) continue
+      const t = claro / luz[k]!
       // um pouco mais escuro que a cor da lista, que é a luz da noite; o que passa da média puxa para o branco e guarda o brilho
       const brilho = Math.max(0, t - 1.1) * 0.16, tom = Math.min(t, 1.5) * luzes[k]!
       nr += (cor[0] * tom + (255 - cor[0]) * brilho - nr) * q
@@ -178,12 +180,12 @@ export async function pintarRetrato(classe: ClasseInicial, aparencia: Aparencia,
 }
 
 const MONTADO = MEDIDAS.montado as unknown as { montado: Peca; 'montado-lanca': Peca; sobe: readonly number[] }
-const COMPANHEIROS = MEDIDAS.companheiros as Record<string, { w: number; h: number; x: number; y: number; k: number; pano: string; pele: string } | undefined>
+const COMPANHEIROS = MEDIDAS.companheiros as Record<string, { w: number; h: number; x: number; y: number; k: number; pano: string; pele: string; cavalo?: string } | undefined>
 /** Tamanho da cabeça do jogador em cima do cavalo. */
 const CABECA_MONTADA = 0.228
 
 /** Junta uma cabeça ao cavaleiro, quadro a quadro. `rosto` desenha a cabeça com a base do pescoço em (x, y). */
-async function montarFolha(lanca: boolean, cores: readonly Rgb[], rosto: (c: CanvasRenderingContext2D, x: number, y: number) => void) {
+async function montarFolha(lanca: boolean, cores: Cores, rosto: (c: CanvasRenderingContext2D, x: number, y: number) => void) {
   const nome = lanca ? 'montado-lanca' : 'montado', p = MONTADO[nome]
   const folha = await pintar(nome, p, cores)
   const canvas = document.createElement('canvas')
@@ -208,7 +210,7 @@ export async function pintarMontado(classe: ClasseInicial, a: Aparencia): Promis
     if (!r) return null
     const { cabeca, barba, telaBarba } = r, k = CABECA_MONTADA, cores = coresDe(a)
     const inteira = await pintar(nomeCabeca(a), cabeca, cores)
-    return await montarFolha(classe === 'lanceiro', cores, (c, px, py) => {
+    return await montarFolha(classe === 'lanceiro', [cores[0]!, null, cores[2]!], (c, px, py) => {
       const x = px - cabeca.x * k, y = py - cabeca.y * k
       c.drawImage(inteira, x, y, cabeca.w * k, cabeca.h * k)
       if (telaBarba && barba && cabeca.boca)
@@ -227,7 +229,7 @@ export async function pintarCompanheiro(classe: string): Promise<HTMLCanvasEleme
     const img = new Image()
     img.src = `${PASTA}rosto-${classe}.webp`
     await img.decode()
-    return await montarFolha(classe === 'lanceiro', [r.pele, r.pano, r.pano].map(rgb), (c, x, y) =>
+    return await montarFolha(classe === 'lanceiro', [rgb(r.pele), r.cavalo ? rgb(r.cavalo) : null, rgb(r.pano)], (c, x, y) =>
       c.drawImage(img, x - r.x * r.k, y - r.y * r.k, r.w * r.k, r.h * r.k))
   } catch {
     return null
