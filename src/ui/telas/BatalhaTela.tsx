@@ -75,7 +75,8 @@ export function BatalhaTela() {
         primeiro = false
         contar(velha)
       }
-      if (ritmo.current.pausada || document.hidden) return
+      // com cartas na mão a luta para e espera, sem prazo: o jogador escolhe com calma
+      if (ritmo.current.pausada || document.hidden || velha.escolha) return
       const nova = avancarBatalha(velha, dt, ritmo.current.vel)
       viva.current = nova
       if (nova.eventos.length || nova.combatentes !== velha.combatentes) contar(nova)
@@ -97,7 +98,7 @@ export function BatalhaTela() {
       contar(n)
       setB(n)
     } catch {
-      // o prazo acabou entre o toque e a jogada: a luta segue
+      // toque repetido numa carta que já saiu: a luta segue
     }
   }, [contar])
 
@@ -214,8 +215,8 @@ export function BatalhaTela() {
         <div className="batalha-vez">
           {b.escolha ? (
             <>
-              <h2><Icone nome="sands-of-time" tamanho={5} /> O tempo desacelera</h2>
-              <span className="medidor"><i style={{ width: `${(b.escolha.restanteMs / b.escolha.totalMs) * 100}%`, background: '#e2b35a' }} /></span>
+              <h2><Icone nome="sands-of-time" tamanho={5} /> A luta espera</h2>
+              <p>Escolhe com calma.</p>
               <Botao onClick={() => jogar(null)} disabled={pausada}>Guardar as cartas</Botao>
             </>
           ) : (
