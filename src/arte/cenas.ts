@@ -161,7 +161,7 @@ const lugarPintado = (id: Lugar) => (o: OpcoesCena): Cena => {
 }
 
 /** Onde fogueira, lenha e barraca ficariam debaixo dos pés, a pintura sobe na batalha até sobrar chão livre. */
-const SOBE: Partial<Record<Lugar, number>> = { acampamentoFarroupilha: 0.24, vila: 0.2 }
+const SOBE: Partial<Record<Lugar, number>> = { acampamentoFarroupilha: 0.24, vila: 0.2, mata: 0.1, campoDeBatalha: 0.1 }
 
 const batalhaPintada = (id: Lugar) => (o: OpcoesCena): Cena => {
   const img = `pintura-${id}`
