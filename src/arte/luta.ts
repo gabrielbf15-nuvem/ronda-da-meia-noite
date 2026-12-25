@@ -58,6 +58,8 @@ export class Luta {
   private figuras = new Map<string, Figura>()
   private efeitos: { malha: THREE.Mesh; ate: number; vida: number }[] = []
   private chamas: THREE.Mesh[] = []
+  /** Cartas na mão: a luta espera, e ninguém marcha no lugar. */
+  private parada = false
   private carga: { malha: THREE.Mesh; mat: THREE.ShaderMaterial; y: number; sai: number }[] = []
   private t = 0
 
@@ -125,6 +127,7 @@ export class Luta {
   }
 
   receber(b: Batalha): Flutuante[] {
+    this.parada = !!b.escolha
     for (const c of b.combatentes) {
       const f = this.figuras.get(c.id) ?? this.nova(c)
       f.c = c
@@ -294,7 +297,7 @@ export class Luta {
       const { w, h, pe } = f.medida
       const s = (f.tam / f.medida.escala) * (0.94 + c.faixa * 0.035)
       const p = Luta.pes({ x: f.x, faixa: c.faixa })
-      const andando = c.acao === 'andando' && !fora
+      const andando = c.acao === 'andando' && !fora && !this.parada
       const medo = c.acao === 'apavorado' || f.tremor > 0
       const dx = Math.sin(f.bote * Math.PI) * 46 * lado - Math.sin(f.golpe * Math.PI) * 14 * lado + (medo && !fora ? Math.sin(t * 38) * 3 : 0)
       const dy = andando ? -Math.abs(Math.sin(t * 7 + c.faixa)) * 7 : 0
@@ -309,7 +312,8 @@ export class Luta {
         f.malha.position.x -= lado * f.queda * h * s * 0.0035
       }
       const u = f.mat.uniforms
-      const claro = 1.35
+      // as figuras chapadas nasceram escuras; as pintadas já trazem a própria luz
+      const claro = f.medida.h > 1000 ? 1.12 : 1.35
       const preso = c.acao === 'imobilizado'
       const corrupto = c.lado === 'ronda' ? Math.max(0, (c.corrupcao - 40) / 100) : 0
       u.cor!.value.setRGB(claro * (preso ? 0.7 : 1), claro * (1 - corrupto * 0.6) * (preso ? 0.8 : 1), claro * (preso ? 1.1 : 1 - corrupto * 0.2))

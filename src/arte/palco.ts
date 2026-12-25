@@ -386,6 +386,7 @@ export class Palco {
       for (const f of conf.fogos ?? []) if (f.depois === c.img) this.fogo(f, por1)
       if (conf.sol?.depois === c.img)
         for (const [lado, forca] of [[170, 1.5], [760, 0.3]] as const) por1(quadro(materialBrilho('#ffd9a0', forca), conf.sol.x, conf.sol.y, lado, lado, c.prof))
+      for (const p of conf.lampioes ?? []) if (p.depois === c.img) this.lampiao(p, por1)
       for (const p of conf.sentados ?? []) if (p.depois === c.img) this.sentado(p, por1)
       for (const n of conf.nevoas ?? [])
         if (n.depois === c.img) {
@@ -441,6 +442,23 @@ export class Palco {
     this.zoom = this.reduzir ? 1 : 1.035
     this.zoomAlvo = 1
     this.aoTrocar?.(false)
+  }
+
+  private lampiao({ x, y, h, prof }: NonNullable<Cena['lampioes']>[number], por1: (o: THREE.Object3D) => void) {
+    const m = materialFigura(null)
+    m.uniforms.op!.value = 0
+    void this.textura('lampiao').then((t) => {
+      m.uniforms.mapa!.value = t
+      m.uniforms.op!.value = 1
+    })
+    const { w, h: alto } = (FIGURAS as Record<string, Medida>).lampiao!
+    por1(quadro(m, x, y, (w / alto) * h, h, prof, 0.5, 0.02))
+    // o vidro fica pouco abaixo do meio: um clarão curto nele e outro largo, que ilumina em volta
+    for (const [lado, forca] of [[h * 0.9, 1.1], [h * 4, 0.4]] as const) {
+      const luz = materialBrilho('#ffa040', forca)
+      this.animados.push((t) => (luz.uniforms.op!.value = forca * (this.reduzir ? 1 : 1 + (Math.sin(t * 7 + x) + Math.sin(t * 12.3 + x)) * 0.05)))
+      por1(quadro(luz, x, y + h * 0.52, lado, lado, prof))
+    }
   }
 
   private sentado({ img, x, y, s, vira, prof, cor }: NonNullable<Cena['sentados']>[number], por1: (o: THREE.Object3D) => void) {
