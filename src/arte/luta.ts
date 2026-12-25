@@ -309,7 +309,8 @@ export class Luta {
         f.malha.position.x -= lado * f.queda * h * s * 0.0035
       }
       const u = f.mat.uniforms
-      const claro = 1.35
+      // as figuras chapadas nasceram escuras; as pintadas já trazem a própria luz
+      const claro = f.medida.h > 1000 ? 1.12 : 1.35
       const preso = c.acao === 'imobilizado'
       const corrupto = c.lado === 'ronda' ? Math.max(0, (c.corrupcao - 40) / 100) : 0
       u.cor!.value.setRGB(claro * (preso ? 0.7 : 1), claro * (1 - corrupto * 0.6) * (preso ? 0.8 : 1), claro * (preso ? 1.1 : 1 - corrupto * 0.2))
