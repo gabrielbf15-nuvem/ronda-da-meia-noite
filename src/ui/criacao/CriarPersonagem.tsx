@@ -6,7 +6,8 @@ import {
 } from '../../engine/protagonista'
 import type { Classe } from '../../engine/tipos'
 import { Botao, Icone } from '../comum'
-import { CORES_CABELO, PELES, ROUPAS, desenharPersonagem } from './figura'
+import { CORES_CABELO, PELES, ROUPAS, desenharPersonagem, type Figura as FiguraPronta } from './figura'
+import { pintarPersonagem } from './pintado'
 import './criacao.css'
 
 interface Props {
@@ -46,13 +47,31 @@ const NOMES = {
 
 const alcanceEscrito = (a: number) => (a < 0.2 ? 'de perto' : a < 0.5 ? 'a meia distância' : 'de longe')
 
+/** Quanto o lugar pode ficar vazio esperando a pintura, em milissegundos. */
+const ESPERA = 400
+
 function Figura({ classe, aparencia, escala }: { classe: ClasseInicial; aparencia: Aparencia; escala: number }) {
   const lugar = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
-    const f = desenharPersonagem(classe, aparencia, { pose: 'repouso', luz: 'clara', escala })
-    f.canvas.style.width = `calc(${f.w / f.escala} * var(--tam))`
-    f.canvas.style.marginLeft = `calc(${(-f.w * f.pe) / f.escala} * var(--tam))`
-    lugar.current?.replaceChildren(f.canvas)
+    let atual = true
+    const mostrar = (f: FiguraPronta) => {
+      f.canvas.style.width = `calc(${f.w / f.escala} * var(--tam))`
+      f.canvas.style.marginLeft = `calc(${(-f.w * f.pe) / f.escala} * var(--tam))`
+      lugar.current?.replaceChildren(f.canvas)
+    }
+    const desenhar = () => mostrar(desenharPersonagem(classe, aparencia, { pose: 'repouso', luz: 'clara', escala }))
+    // a figura anterior fica até a pintura chegar; o desenho só entra se ela demorar ou não existir
+    const demora = setTimeout(() => { if (!lugar.current?.firstChild) desenhar() }, ESPERA)
+    void pintarPersonagem(classe, aparencia).then((f) => {
+      if (!atual) return
+      clearTimeout(demora)
+      if (f) mostrar(f)
+      else desenhar()
+    })
+    return () => {
+      atual = false
+      clearTimeout(demora)
+    }
   }, [classe, aparencia, escala])
   return <span ref={lugar} className="cp-figura" aria-hidden="true" />
 }
