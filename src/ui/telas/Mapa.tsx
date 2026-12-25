@@ -65,7 +65,7 @@ export function Mapa() {
             <button
               type="button"
               key={p.id}
-              className={`ponto ${eu ? 'ponto-aqui' : perto ? 'ponto-perto' : passado.has(p.id) ? 'ponto-feito' : ''} ${alvo === p.id ? 'ponto-alvo' : ''}`}
+              className={`ponto ${p.id === 'cerro' ? 'ponto-rumo' : ''} ${eu ? 'ponto-aqui' : perto ? 'ponto-perto' : passado.has(p.id) ? 'ponto-feito' : ''} ${alvo === p.id ? 'ponto-alvo' : ''}`}
               style={{ left: `${x / 19.2}%`, top: `${y / 10.8}%`, ['--nx' as string]: nx / 10, ['--ny' as string]: ny / 10 }}
               onClick={() => perto && setAlvo(p.id)}
               disabled={!perto}
@@ -78,7 +78,7 @@ export function Mapa() {
         })}
         <img className="peca-ronda" src={imagemArte('peca-ronda')} alt="" style={{ left: `${(peca.x - 62) / 19.2}%`, top: `${(peca.y + 14) / 10.8}%` }} />
       </div>
-      <Topo mostrar={['comida', 'municao']} />
+      <Topo hora />
       <aside className="mapa-lado">
         {r ? (
           <div className="ficha-destino">

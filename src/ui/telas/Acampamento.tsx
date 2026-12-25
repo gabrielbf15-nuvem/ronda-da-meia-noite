@@ -1,9 +1,9 @@
 import ARTE from 'virtual:arte'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { BICHOS, CARTAS, CRIATURAS, faixaDeCorrupcao, falasDaFogueira, ITENS, MELHORIAS, NIVEIS, NOTA_HISTORICA, PERSONAGENS, precoDeRecrutar, precoDoItem, precoDoRecurso, RECURSOS, TRAUMAS, vitalidadeTotal } from '../../engine'
-import type { Acao, Encaixe, FaixaCorrupcao, Integrante, RecursoId } from '../../engine/tipos'
+import type { Acao, AtributoId, Campanha, Encaixe, FaixaCorrupcao, Integrante, RecursoId } from '../../engine/tipos'
 import { BarraAtributo, Botao, CartaVisual, Icone, Painel } from '../comum'
-import { ativos, ATRIBUTOS, impedimento, noite, oficio, relacoes, usarJogo } from './jogo'
+import { aprendendo, ativos, ATRIBUTOS, impedimento, noite, oficio, relacoes, usarJogo } from './jogo'
 import { Retrato } from './Retrato'
 import { objetivo, Topo } from './Topo'
 
@@ -37,13 +37,13 @@ const CORRUPCAO: Record<FaixaCorrupcao, string> = {
 }
 
 /** Botão de uma ação do motor. Se a regra não deixa, mostra o motivo. */
-function Fazer({ acao, children, principal, depois, calado }: { acao: Acao; children: React.ReactNode; principal?: boolean; calado?: boolean; depois?: () => void }) {
+function Fazer({ acao, children, principal, depois }: { acao: Acao; children: ReactNode; principal?: boolean; depois?: () => void }) {
   const { c, fazer } = usarJogo()
   const motivo = impedimento(c, acao)
   return (
     <span className="fazer">
       <Botao tipo={principal ? 'principal' : 'simples'} disabled={!!motivo} onClick={() => fazer(acao) && depois?.()}>{children}</Botao>
-      {motivo && !calado && <small className="motivo">{motivo}</small>}
+      {motivo && <small className="motivo">{motivo}</small>}
     </span>
   )
 }
@@ -51,7 +51,8 @@ function Fazer({ acao, children, principal, depois, calado }: { acao: Acao; chil
 /** De noite o comércio e a vizinhança fecham: um aviso só, em vez de um por linha. */
 const Fechado = () => <p className="nota">De noite ninguém abre a porta. Volta de dia.</p>
 
-function Ficha({ i, children }: { i: Integrante; children?: React.ReactNode }) {
+/** `mostrar`: só os atributos que importam naquele lugar. A ficha inteira fica em Ronda. */
+function Ficha({ i, mostrar = ATRIBUTOS, children }: { i: Integrante; mostrar?: AtributoId[]; children?: ReactNode }) {
   const { c } = usarJogo()
   const corr = CORRUPCAO[faixaDeCorrupcao(i.atributos.corrupcao)]
   return (
@@ -60,7 +61,7 @@ function Ficha({ i, children }: { i: Integrante; children?: React.ReactNode }) {
       <div className="ficha-corpo">
         <h3>{i.nome} <small>{oficio(i)}</small></h3>
         <div className="ficha-barras">
-          {ATRIBUTOS.map((a) => <BarraAtributo key={a} atributo={a} valor={i.atributos[a]} max={a === 'vitalidade' ? vitalidadeTotal(i) : 100} />)}
+          {mostrar.map((a) => <BarraAtributo key={a} atributo={a} valor={i.atributos[a]} max={a === 'vitalidade' ? vitalidadeTotal(i) : 100} />)}
         </div>
         {(corr || i.traumas.length > 0) && (
           <p className="ficha-marcas">
@@ -74,28 +75,27 @@ function Ficha({ i, children }: { i: Integrante; children?: React.ReactNode }) {
   )
 }
 
-function Fogueira({ fechar }: { fechar: () => void }) {
+function Descanso({ fechar }: { fechar: () => void }) {
   const { c } = usarJogo()
   const falas = falasDaFogueira(c)
   return (
-    <div className="colunas">
-      <section>
-        <h3>Descansar oito horas</h3>
-        <p>A Ronda come, dorme e se recupera. O tempo passa, e o que anda no campo também se fortalece.</p>
+    <>
+      <div className="linha-acao">
+        <p>A Ronda come, dorme oito horas e se recupera. O que anda no campo também se fortalece.</p>
         <Fazer principal acao={{ tipo: 'descansar' }} depois={fechar}>Descansar</Fazer>
-        <h3>Preparar uma armadilha</h3>
-        <p>Custa 4 de munição e duas horas. Na próxima batalha, os inimigos começam feridos e mais lentos.</p>
-        <Fazer acao={{ tipo: 'prepararArmadilha' }}>Preparar</Fazer>
-        {falas.length > 0 && <h3>O que se conta no fogo</h3>}
-        {falas.map((f) => <p key={f.texto} className="causo"><strong>{f.quem}</strong>{f.texto}</p>)}
-      </section>
-      <section>
-        <h3>Crescer o acampamento</h3>
-        <Melhorias />
-      </section>
-    </div>
+      </div>
+      {falas.length > 0 && <h3>O que se conta no fogo</h3>}
+      {falas.map((f) => <p key={f.texto} className="causo"><strong>{f.quem}</strong>{f.texto}</p>)}
+    </>
   )
 }
+
+const Armadilha = () => (
+  <div className="linha-acao">
+    <p>Custa 4 de munição e duas horas. Na próxima batalha, os inimigos começam feridos e mais lentos.</p>
+    <Fazer principal acao={{ tipo: 'prepararArmadilha' }}>Preparar</Fazer>
+  </div>
+)
 
 function Melhorias() {
   const { c } = usarJogo()
@@ -117,8 +117,6 @@ function Melhorias() {
 
 function Mate() {
   const { c } = usarJogo()
-  const grupo = ativos(c)
-  const conhecidos = new Set(c.integrantes.map((i) => i.id))
   return (
     <>
       <div className="linha-acao">
@@ -127,8 +125,8 @@ function Mate() {
       </div>
       <h3>Em volta do fogo</h3>
       <ul className="fichas">
-        {grupo.map((i) => (
-          <Ficha key={i.id} i={i}>
+        {ativos(c).map((i) => (
+          <Ficha key={i.id} i={i} mostrar={['coragem']}>
             {!i.protagonista && (
               <>
                 <p className="confianca">Confiança {Math.round(i.confianca)}</p>
@@ -138,18 +136,24 @@ function Mate() {
           </Ficha>
         ))}
       </ul>
-      <h3>Gente que aceitaria vir</h3>
-      {noite(c) && <Fechado />}
-      <ul className="lista">
-        {PERSONAGENS.filter((p) => !conhecidos.has(p.id)).map((p) => (
-          <li key={p.id}>
-            <Retrato id={p.id} classe={p.classe} />
-            <span><strong>{p.nome}, {oficio(p)}</strong>{p.bio}</span>
-            <Fazer calado={noite(c)} acao={{ tipo: 'recrutar', personagemId: p.id }}>{precoDeRecrutar(c, p.id)} moedas</Fazer>
-          </li>
-        ))}
-      </ul>
     </>
+  )
+}
+
+function ChamarGente() {
+  const { c } = usarJogo()
+  const conhecidos = new Set(c.integrantes.map((i) => i.id))
+  if (noite(c)) return <Fechado />
+  return (
+    <ul className="lista">
+      {PERSONAGENS.filter((p) => !conhecidos.has(p.id)).map((p) => (
+        <li key={p.id}>
+          <Retrato id={p.id} classe={p.classe} />
+          <span><strong>{p.nome}, {oficio(p)}</strong>{p.bio}</span>
+          <Fazer acao={{ tipo: 'recrutar', personagemId: p.id }}>{precoDeRecrutar(c, p.id)} moedas</Fazer>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -184,7 +188,7 @@ function Equipar({ encaixes }: { encaixes: Encaixe[] }) {
                   <Botao onClick={() => fazer({ tipo: 'equipar', personagemId: i.id, itemId: x!.id })}>Usar</Botao>
                 </li>
               ))}
-              {!usando && livres.length === 0 && <li><span>Nada guardado. Dá para comprar ao lado.</span></li>}
+              {!usando && livres.length === 0 && <li><span>Nada guardado. Dá para comprar na outra aba.</span></li>}
             </ul>
           </section>
         )
@@ -214,40 +218,40 @@ function Bichos() {
 
 function Comercio({ encaixes, recursos }: { encaixes: Encaixe[]; recursos?: boolean }) {
   const { c } = usarJogo()
+  if (noite(c)) return <Fechado />
   return (
-    <section>
-      <h3>Comprar</h3>
-      {noite(c) && <Fechado />}
       <ul className="lista">
         {recursos && (Object.keys(RECURSOS) as RecursoId[]).filter((r) => r !== 'moedas').map((r) => (
           <li key={r}>
             <Icone nome={r === 'municao' ? 'chumbo' : RECURSOS[r].icone} tamanho={5} />
             <span><strong>{RECURSOS[r].nome}</strong>Mais {RECURSOS[r].lote}</span>
-            <Fazer calado={noite(c)} acao={{ tipo: 'comprarRecurso', recurso: r as Exclude<RecursoId, 'moedas'> }}>{precoDoRecurso(c, r)} moedas</Fazer>
+            <Fazer acao={{ tipo: 'comprarRecurso', recurso: r as Exclude<RecursoId, 'moedas'> }}>{precoDoRecurso(c, r)} moedas</Fazer>
           </li>
         ))}
         {ITENS.filter((x) => !x.raro && encaixes.includes(x.encaixe)).map((x) => (
           <li key={x.id}>
             <Icone nome={x.icone} tamanho={5} />
             <span><strong>{x.nome}</strong>{x.descricao}</span>
-            <Fazer calado={noite(c)} acao={{ tipo: 'comprarItem', itemId: x.id }}>{precoDoItem(c, x.id)} moedas</Fazer>
+            <Fazer acao={{ tipo: 'comprarItem', itemId: x.id }}>{precoDoItem(c, x.id)} moedas</Fazer>
           </li>
         ))}
       </ul>
-    </section>
   )
 }
 
 function Diario() {
   const { c } = usarJogo()
   return (
+    <ol className="diario">
+      {[...c.diario].reverse().map((d, n) => <li key={n}><small>Dia {d.dia}, {d.hora}h</small>{d.texto}</li>)}
+    </ol>
+  )
+}
+
+function Andamento() {
+  const { c } = usarJogo()
+  return (
     <div className="colunas">
-      <section>
-        <h3>O que aconteceu</h3>
-        <ol className="diario">
-          {[...c.diario].reverse().map((d, n) => <li key={n}><small>Dia {d.dia}, {d.hora}h</small>{d.texto}</li>)}
-        </ol>
-      </section>
       <section>
         <h3>Objetivo</h3>
         <p>{objetivo(c)}.</p>
@@ -259,6 +263,8 @@ function Diario() {
           <li>Farroupilhas <strong>{c.reputacao.farroupilhas}</strong></li>
           <li>Imperiais <strong>{c.reputacao.imperiais}</strong></li>
         </ul>
+      </section>
+      <section>
         <h3>Criaturas vistas</h3>
         <ul className="lista">
           {c.criaturasVistas.map((id) => {
@@ -290,7 +296,7 @@ function Altar() {
     <>
       <p>Rezar tira parte da corrupção de quem se ajoelha. Custa 1 de prata e duas horas. À noite, quem passa de 20 de corrupção piora sozinho.</p>
       <ul className="fichas">
-        {ativos(c).map((i) => <Ficha key={i.id} i={i}><Fazer acao={{ tipo: 'rezar', personagemId: i.id }}>Rezar</Fazer></Ficha>)}
+        {ativos(c).map((i) => <Ficha key={i.id} i={i} mostrar={['corrupcao']}><Fazer acao={{ tipo: 'rezar', personagemId: i.id }}>Rezar</Fazer></Ficha>)}
       </ul>
     </>
   )
@@ -318,7 +324,7 @@ function Mesa() {
           <Botao onClick={() => setUsando(null)}>Deixar</Botao>
         </div>
       )}
-      <h3>Baralho da Ronda <small>As de acampamento podem ser usadas aqui</small></h3>
+      <h3>Baralho da Ronda <small>Toca numa que diz "Usar no acampamento"</small></h3>
       <div className="maco maco-largo">
         {[...contagem].map(([id, n]) => {
           const k = carta(id)
@@ -336,45 +342,116 @@ function Mesa() {
   )
 }
 
+/** Em qual viagem cada lugar aparece para quem está aprendendo. */
+const CHEGA: Partial<Record<Lugar, number>> = { barraca: 1, cartas: 1, altar: 2 }
+const aberto = (c: Campanha, l: Lugar) =>
+  !aprendendo(c) || c.percurso.length >= (CHEGA[l] ?? 0) || (l === 'altar' && ativos(c).some((i) => i.atributos.corrupcao > 20))
+
+/** Lugares que o jogador já abriu nesta campanha, para marcar os novos. */
+const CHAVE = 'ronda.lugares'
+function lerVisitados(id: number): string[] {
+  try {
+    const g = JSON.parse(localStorage.getItem(CHAVE) ?? '{}') as { id?: number; lugares?: string[] }
+    return g.id === id && Array.isArray(g.lugares) ? g.lugares : []
+  } catch {
+    return []
+  }
+}
+
+/** O que há em cada lugar, uma aba por assunto. */
+const DENTRO: Record<Lugar, { nome: string; moedas?: boolean; corpo: (fechar: () => void) => ReactNode }[]> = {
+  fogueira: [
+    { nome: 'Descansar', corpo: (fechar) => <Descanso fechar={fechar} /> },
+    { nome: 'Armadilha', corpo: () => <Armadilha /> },
+    { nome: 'Melhorar', moedas: true, corpo: () => <Melhorias /> },
+  ],
+  mate: [
+    { nome: 'A roda', corpo: () => <Mate /> },
+    { nome: 'Chamar gente', moedas: true, corpo: () => <ChamarGente /> },
+  ],
+  cavalos: [
+    { nome: 'Montar', corpo: () => <><Bichos /><Equipar encaixes={['montaria']} /></> },
+    { nome: 'Comprar', moedas: true, corpo: () => <Comercio encaixes={['montaria']} /> },
+  ],
+  barraca: [
+    { nome: 'Equipar', corpo: () => <Equipar encaixes={['arma', 'acessorio']} /> },
+    { nome: 'Comprar', moedas: true, corpo: () => <Comercio encaixes={['arma', 'acessorio']} recursos /> },
+  ],
+  diario: [
+    { nome: 'O que aconteceu', corpo: () => <Diario /> },
+    { nome: 'Fama e criaturas', corpo: () => <Andamento /> },
+  ],
+  altar: [{ nome: 'Rezar', corpo: () => <Altar /> }],
+  cartas: [{ nome: 'Cartas', corpo: () => <Mesa /> }],
+  ronda: [{ nome: 'Ronda', corpo: () => <Todos /> }],
+}
+
+function Todos() {
+  const { c } = usarJogo()
+  return <ul className="fichas">{ativos(c).map((i) => <Ficha key={i.id} i={i} />)}</ul>
+}
+
+function PainelDoLugar({ lugar, fechar }: { lugar: Lugar; fechar: () => void }) {
+  const { c } = usarJogo()
+  const [n, setN] = useState(0)
+  const abas = DENTRO[lugar], aba = abas[n]!
+  const titulo = lugar === 'diario' ? 'Diário' : lugar === 'ronda' ? 'A Ronda' : LUGARES.find((l) => l.id === lugar)!.nome
+  return (
+    <Painel
+      titulo={titulo}
+      aoFechar={fechar}
+      meio={
+        <>
+          {abas.length > 1 && (
+            <div className="abas" role="group" aria-label="Assunto">
+              {abas.map((a, i) => <button type="button" key={a.nome} aria-pressed={i === n} onClick={() => setN(i)}>{a.nome}</button>)}
+            </div>
+          )}
+          {aba.moedas && <span className="chip"><Icone nome="two-coins" tamanho={3.4} /> {c.recursos.moedas} moedas</span>}
+        </>
+      }
+    >
+      <div className="painel-jogo" key={n}>{aba.corpo(fechar)}</div>
+    </Painel>
+  )
+}
+
 export function Acampamento() {
   const { c, fazer } = usarJogo()
-  const [aberto, setAberto] = useState<Lugar | null>(null)
-  const fechar = () => setAberto(null)
-  const titulo = aberto === 'diario' ? 'Diário' : aberto === 'ronda' ? 'A Ronda' : LUGARES.find((l) => l.id === aberto)?.nome
+  const [lugar, setLugar] = useState<Lugar | null>(null)
+  const [visitados, setVisitados] = useState(() => lerVisitados(c.id))
+  const abrir = (l: Lugar) => {
+    setLugar(l)
+    if (visitados.includes(l)) return
+    const agora = [...visitados, l]
+    setVisitados(agora)
+    try {
+      localStorage.setItem(CHAVE, JSON.stringify({ id: c.id, lugares: agora }))
+    } catch {
+      // navegação privada: a marca de novo só volta a aparecer
+    }
+  }
   return (
     <main className="tela acampamento">
-      <Topo />
+      <Topo hora />
       <section className="acampamento-objetivo">
-        <h1>Acampamento</h1>
-        <p>{objetivo(c)}.</p>
+        <h1>{objetivo(c)}</h1>
+        {aprendendo(c) && c.percurso.length === 0 && <p>Quando a Ronda estiver pronta, abre o mapa.</p>}
       </section>
       <nav className="cobre lugares" aria-label="Lugares do acampamento">
-        {LUGARES.map((l) => (
-          <button type="button" key={l.id} className="lugar" style={noPonto(l)} onClick={() => setAberto(l.id)}>
+        {LUGARES.filter((l) => aberto(c, l.id)).map((l) => (
+          <button type="button" key={l.id} className="lugar" style={noPonto(l)} onClick={() => abrir(l.id)}>
             <Icone nome={l.icone} tamanho={3.6} />{l.nome}
+            {aprendendo(c) && CHEGA[l.id] !== undefined && !visitados.includes(l.id) && <small>Novo</small>}
           </button>
         ))}
       </nav>
       <footer className="acampamento-baixo">
-        <Botao icone="three-friends" onClick={() => setAberto('ronda')}>Ronda</Botao>
-        <Botao icone="notebook" onClick={() => setAberto('diario')}>Diário</Botao>
+        <Botao icone="three-friends" onClick={() => abrir('ronda')}>Ronda</Botao>
+        <Botao icone="notebook" onClick={() => abrir('diario')}>Diário</Botao>
         <Botao tipo="principal" icone="treasure-map" onClick={() => fazer({ tipo: 'abrirMapa' })}>Abrir o mapa</Botao>
       </footer>
-      {aberto && (
-        <Painel titulo={titulo ?? ''} aoFechar={fechar}>
-          <div className="painel-jogo">
-            <p className="bolso"><Icone nome="two-coins" tamanho={3.4} /> {c.recursos.moedas} moedas</p>
-            {aberto === 'fogueira' && <Fogueira fechar={fechar} />}
-            {aberto === 'mate' && <Mate />}
-            {aberto === 'cavalos' && <div className="colunas"><div><Bichos /><Equipar encaixes={['montaria']} /></div><Comercio encaixes={['montaria']} /></div>}
-            {aberto === 'barraca' && <div className="colunas"><div><Equipar encaixes={['arma', 'acessorio']} /></div><Comercio encaixes={['arma', 'acessorio']} recursos /></div>}
-            {aberto === 'diario' && <Diario />}
-            {aberto === 'altar' && <Altar />}
-            {aberto === 'cartas' && <Mesa />}
-            {aberto === 'ronda' && <ul className="fichas">{ativos(c).map((i) => <Ficha key={i.id} i={i} />)}</ul>}
-          </div>
-        </Painel>
-      )}
+      {lugar && <PainelDoLugar key={lugar} lugar={lugar} fechar={() => setLugar(null)} />}
     </main>
   )
 }
