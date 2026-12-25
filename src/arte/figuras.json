@@ -96,10 +96,10 @@
   "escala": 6.098
  },
  "criatura-bruxa": {
-  "w": 458,
-  "h": 710,
-  "pe": 0.36,
-  "escala": 3.2
+  "w": 711,
+  "h": 1250,
+  "pe": 0.674,
+  "escala": 5.556
  },
  "criatura-cavaleiro-sem-rosto": {
   "w": 596,
@@ -108,9 +108,9 @@
   "escala": 3
  },
  "criatura-esquecidos": {
-  "w": 568,
+  "w": 557,
   "h": 1250,
-  "pe": 0.442,
+  "pe": 0.445,
   "escala": 5.896
  },
  "criatura-general-morto": {
@@ -120,22 +120,22 @@
   "escala": 5.388
  },
  "criatura-soldado": {
-  "w": 637,
-  "h": 1250,
-  "pe": 0.409,
-  "escala": 5.734
+  "w": 534,
+  "h": 717,
+  "pe": 0.191,
+  "escala": 3.2
  },
  "criatura-cacador": {
-  "w": 699,
-  "h": 1250,
-  "pe": 0.477,
-  "escala": 6.098
+  "w": 492,
+  "h": 626,
+  "pe": 0.368,
+  "escala": 3.2
  },
  "criatura-transformado": {
-  "w": 510,
-  "h": 728,
-  "pe": 0.343,
-  "escala": 3.2
+  "w": 512,
+  "h": 1250,
+  "pe": 0.618,
+  "escala": 5.482
  },
  "criatura-salamanca": {
   "w": 710,
