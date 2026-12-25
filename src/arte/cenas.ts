@@ -152,7 +152,7 @@ const lugarPintado = (id: Lugar) => (o: OpcoesCena): Cena => {
       { depois: img, y: 560, h: 200, prof: 12, cor: o.noite ? '#8fa3b6' : '#d9b48a', forca: 0.22 },
       { depois: img, y: 1000, h: 260, prof: 8.6, cor: o.noite ? '#4a5866' : '#a07a58', forca: 0.2 },
     ],
-    tropa: { depois: img, x: id === 'acampamentoFarroupilha' ? 900 : 1590, y: 800, passo: false, escala: 0.82, espaco: 205, cor: o.noite ? [1.2, 1.22, 1.3] : [1.35, 1.2, 1.08] },
+    tropa: { depois: img, x: id === 'acampamentoFarroupilha' ? 900 : 1590, y: 800, passo: false, escala: 0.82, espaco: 205, cor: o.noite ? [1.75, 1.78, 1.88] : [2, 1.78, 1.6] },
     olhos: o.noite ? [{ depois: img, x: 70, y: 690, s: 3.2, fase: 0.2 }, { depois: img, x: 1868, y: 664, s: 3.6, fase: 0.6 }] : [],
     pontos: o.noite && !chuva ? [{ depois: img, tipo: 'vagalumes', n: 16, x: 1200, y: 760, w: 1300, h: 240 }] : [],
     chuva,
