@@ -53,13 +53,13 @@ function cenaDe(c: Campanha | null, viajando: boolean, criando: boolean): [NomeC
   if (viajando) return ['viagem', { noite: n, cavaleiros, tropa, quinto: c.quintoCavaleiro }]
   switch (c.fase) {
     case 'acampamento':
-      return ['acampamento', { noite: n, cavaleiros, sentados: emVolta(c), quinto: c.quintoCavaleiro, campo: campoDe(c) }]
+      return ['acampamento', { noite: n, cavaleiros, sentados: emVolta(c), cachorro: c.bichos.some((b) => b.id === 'ovelheiro'), quinto: c.quintoCavaleiro, campo: campoDe(c) }]
     case 'evento':
     case 'consequencia':
     case 'recompensa':
       // quem chega à fogueira de Tomás ainda não tem acampamento: são ele e mais três em volta do fogo
       if (c.evento?.id === 'fogueiraDeTomas') return ['acampamento', { noite: true, cavaleiros: 4, sentados: ['tomas', 'bento', 'sinha', 'sete'], semPouso: true }]
-      if (noFogo) return ['acampamento', { noite: n, cavaleiros, sentados: emVolta(c), campo: campoDe(c) }]
+      if (noFogo) return ['acampamento', { noite: n, cavaleiros, sentados: emVolta(c), cachorro: c.bichos.some((b) => b.id === 'ovelheiro'), campo: campoDe(c) }]
       return [`lugar:${onde}`, { noite: n, chuva: chove(c), cavaleiros: Math.min(4, cavaleiros), tropa, quinto: c.quintoCavaleiro }]
     case 'mapa':
       return ['mapa', {}]

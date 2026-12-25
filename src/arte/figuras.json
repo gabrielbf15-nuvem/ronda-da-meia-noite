@@ -161,6 +161,12 @@
   "pe": 0.443,
   "escala": 2.8
  },
+ "bicho-ovelheiro": {
+  "w": 699,
+  "h": 711,
+  "pe": 0.62,
+  "escala": 7.4
+ },
  "sentado-tomas": {
   "w": 921,
   "h": 999,

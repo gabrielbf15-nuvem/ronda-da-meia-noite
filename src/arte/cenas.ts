@@ -55,6 +55,8 @@ export interface OpcoesCena {
   tropa?: string[]
   /** Quem está em volta do fogo, pelo id. */
   sentados?: string[]
+  /** O ovelheiro da Ronda monta guarda perto do fogo. */
+  cachorro?: boolean
   fogo?: boolean
   chuva?: boolean
   /** Peças do acampamento já construídas. */
@@ -190,6 +192,8 @@ const BANCOS = [
   { x: -180, y: -47, s: 1.8, direita: false, prof: 12.2 },
   { x: 265, y: -37, s: 1.8, direita: true, prof: 12.2 },
 ]
+/** À esquerda da roda, longe dos botões, olhando para o fogo. */
+const CACHORRO = { x: -775, y: 95, s: 2.1, vira: false, prof: 11.7 }
 /** Quem foi pintado à direita do fogo, com a luz vindo da esquerda. Do outro lado, senta espelhado. */
 const PINTADO_A_DIREITA = ['sete', 'firmina']
 const temAssento = (id: string) => ARTE.includes(`sentado-${id}`)
@@ -209,7 +213,8 @@ const acampamentoPintado = (o: OpcoesCena): Cena => {
   const noite = o.noite ?? true
   const img = 'pintura-acampamento'
   const cor: [number, number, number] = noite ? [0.92, 0.9, 0.9] : [1.05, 0.95, 0.88]
-  const sentados = sentar(o.sentados ?? []).map((p) => ({ ...p, depois: img, cor }))
+  const sentados: NonNullable<Cena['sentados']> = sentar(o.sentados ?? []).map((p) => ({ ...p, depois: img, cor }))
+  if (o.cachorro) sentados.push({ ...CACHORRO, x: FOGO.x + CACHORRO.x, y: FOGO.y + CACHORRO.y, img: 'bicho-ovelheiro', depois: img, cor })
   return {
     camadas: [{ ...pintura('acampamento', noite), chama: CHAMA }],
     lampioes: LAMPIOES.filter(([nome]) => o.campo?.includes(nome)).map(([, x, y, h]) => ({ depois: img, x, y, h, prof: 12.8 })),
