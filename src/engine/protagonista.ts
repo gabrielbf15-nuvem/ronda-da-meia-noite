@@ -70,13 +70,16 @@ export function sortearNome(corpo: Aparencia['corpo'], atual = '', sorteio: () =
   return livres[Math.min(livres.length - 1, Math.floor(sorteio() * livres.length))]!
 }
 
+/** O xale na cabeça é coisa de mulher na época; no homem viraria capuz. */
+export const coberturasDe = (corpo: Aparencia['corpo']) => COBERTURAS.filter((c) => c !== 'xale' || corpo === 'mulher')
+
 export function sortearAparencia(corpo: Aparencia['corpo'], sorteio: () => number = Math.random): Aparencia {
-  const ate = (n: number) => Math.min(n - 1, Math.floor(sorteio() * n))
+  const ate = (n: number) => Math.min(n - 1, Math.floor(sorteio() * n)), coberturas = coberturasDe(corpo)
   return {
     corpo,
     cabelo: CABELOS[ate(CABELOS.length)]!,
     barba: corpo === 'homem' ? BARBAS[ate(BARBAS.length)]! : 'nenhuma',
-    cobertura: COBERTURAS[ate(COBERTURAS.length)]!,
+    cobertura: coberturas[ate(coberturas.length)]!,
     pele: ate(TONS.pele),
     corCabelo: ate(TONS.corCabelo),
     roupa: ate(TONS.roupa),

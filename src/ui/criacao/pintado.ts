@@ -100,8 +100,9 @@ async function pintar(arquivo: string, { luz }: Peca, cores: Cores, corte: Corte
   return tela
 }
 
-/** O xale cobre o cabelo, então há uma cabeça só para ele. Raspado de chapéu usa a de cabelo curto. */
-function nomeCabeca({ corpo, cabelo, cobertura }: Aparencia) {
+/** O xale cobre o cabelo, então há uma cabeça só para ele. Homem de xale, de campanha antiga, aparece de vincha. Raspado de chapéu usa a de cabelo curto. */
+function nomeCabeca({ corpo, cabelo, cobertura: escolhida }: Aparencia) {
+  const cobertura = corpo === 'homem' && escolhida === 'xale' ? 'vincha' : escolhida
   if (cobertura === 'xale') return `cabeca-${corpo}-xale`
   return `cabeca-${corpo}-${cabelo === 'raspado' && cobertura === 'chapeu' ? 'curto' : cabelo}-${cobertura}`
 }
@@ -115,7 +116,7 @@ async function pecas(classe: ClasseInicial, a: Aparencia) {
   if (!corpo || !cabeca) return null
   const cores = coresDe(a)
   // na gola aberta a cabeça volta por cima, sem o pescoço dela; o xale fica atrás da gola e só o rosto volta
-  const xale = a.cobertura === 'xale', { aberta } = corpo
+  const xale = a.cobertura === 'xale' && a.corpo === 'mulher', { aberta } = corpo
   const [telaCorpo, telaCabeca, telaFrente, telaBarba] = await Promise.all([
     pintar(nCorpo, corpo, cores, aberta && xale ? 'semPescoco' : 'inteira'),
     pintar(nCabeca, cabeca, cores, aberta && !xale ? 'semPescoco' : 'inteira'),

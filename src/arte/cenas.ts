@@ -194,18 +194,13 @@ const BANCOS = [
 ]
 /** À esquerda da roda, longe dos botões, olhando para o fogo. */
 const CACHORRO = { x: -775, y: 95, s: 2.1, vira: false, prof: 11.7 }
-/** Quem foi pintado para sentar à direita do fogo: a lança e a arma ficam do lado de fora da roda. Do outro lado, senta espelhado. */
-const PINTADO_A_DIREITA = ['sete', 'firmina', 'tomas', 'bento', 'rosa']
 const temAssento = (id: string) => ARTE.includes(`sentado-${id}`)
 
-/** Cada um fica do lado em que foi pintado, se houver lugar; os da frente se ocupam primeiro. */
+/** Todos foram pintados com os joelhos para a esquerda. Quem senta à esquerda do fogo vira espelhado e fica de frente para ele. */
 function sentar(ids: string[]) {
-  const livres = [...BANCOS]
-  return ids.filter(temAssento).slice(0, BANCOS.length).map((id) => {
-    const direita = PINTADO_A_DIREITA.includes(id)
-    const banco = livres.find((b) => b.direita === direita) ?? livres[0]!
-    livres.splice(livres.indexOf(banco), 1)
-    return { ...banco, img: `sentado-${id}`, x: FOGO.x + banco.x, y: FOGO.y + banco.y, vira: banco.direita !== direita }
+  return ids.filter(temAssento).slice(0, BANCOS.length).map((id, i) => {
+    const banco = BANCOS[i]!
+    return { ...banco, img: `sentado-${id}`, x: FOGO.x + banco.x, y: FOGO.y + banco.y, vira: !banco.direita }
   })
 }
 

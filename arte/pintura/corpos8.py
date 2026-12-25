@@ -16,8 +16,8 @@ OMF=[(x+14 if x>=580 and y<800 else x,y) for x,y in OM]
 HI=[(596,494),(662,494),(664,566),(640,574),(612,568),(596,540)]
 C={'lanceiro-homem':('corpo-tomas','azul',[HT],None),'payador-homem':('corpo-cirilo',OM,[HV,HB],None),'domador-homem':('corpo-francisco',OMF,[HC],None),
 'rastreador-homem':('corpo-sete',[(328,276),(506,276),(514,400),(512,540),(320,540),(318,400)],[HE,HE2],None),
-'missioneiro-homem':('corpo-inacio',[(230,236),(604,236),(604,696),(230,696)],[HI,[(300,903),(540,903),(540,1180),(300,1180)]],'cabelo'),'benzedeira-homem':('jog-benzedeira_h','azul',[HP],None),
-'lanceiro-mulher':('jog-lanceiro_m','azul',[HL],None),'payador-mulher':('jog-payador_m','azul',[HVm,HBm],None),'domador-mulher':('jog-domador_m','azul',[HDm,HDm2],None),'rastreador-mulher':('jog-rastreador_m','azul',[HRm,HRm2],None),
+'missioneiro-homem':('jog-missioneiro_h',[(230,236),(604,236),(604,696),(230,696)],[HI,[(300,903),(540,903),(540,1180),(300,1180)]],None),'benzedeira-homem':('jog-benzedeira_h','azul',[HP],None),
+'lanceiro-mulher':('jog-lanceiro_m','azul',[HL],None),'payador-mulher':('jog-payador_m','azul',[HVm,HBm],None),'domador-mulher':('jog-domador_m','azul',[HDm,HDm2],None),'rastreador-mulher':('jog-rastreador_m','azul',[[(x+14,y+94) for x,y in HRm]],None),
 'missioneiro-mulher':('jog-missioneiro_m','azul',[HI],None),'benzedeira-mulher':('corpo-sinha',[(230,250),(362,262),(374,300),(376,420),(330,560),(300,640),(230,640)],[HP],None)}
 LU=np.array([.3,.59,.11],np.float32)
 S=ab('corpo7-sete.png');L0=pol([(352,250),(374,250),(396,268),(416,276),(440,270),(462,250),(484,258),(486,300),(460,322),(470,392),(436,392),(418,330),(404,396),(370,396),(384,322),(354,302)],.8)[...,0]*np.clip((S[...,0]-S[...,1]-34)/14,0,1)*np.clip((S[...,0]-S[...,1]*1.75)/14,0,1);L0=nd.gaussian_filter(nd.grey_closing(L0,size=(9,9)),.7)

@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
-  APARENCIA_INICIAL, BARBAS, CABELOS, CLASSES_INICIAIS, COBERTURAS, CORPOS, NOME_MAXIMO,
+  APARENCIA_INICIAL, BARBAS, CABELOS, CLASSES_INICIAIS, coberturasDe, CORPOS, NOME_MAXIMO,
   limparNome, nomeDaClasse, problemaDoPersonagem, sortearAparencia, sortearNome,
   type Aparencia, type ClasseInicial, type NovoPersonagem,
 } from '../../engine/protagonista'
@@ -266,14 +266,14 @@ function Montar({ classe, aparencia, nome, titulo, aoNomear, aoSortear, aoMudar,
           {erro && <p id={`${id}-erro`} className="cp-erro" role="alert">{erro}</p>}
         </div>
 
-        <Escolha titulo="Corpo" valores={CORPOS} atual={aparencia.corpo} nomes={NOMES.corpo} aoMudar={(corpo) => aoMudar({ corpo })} />
+        <Escolha titulo="Corpo" valores={CORPOS} atual={aparencia.corpo} nomes={NOMES.corpo} aoMudar={(corpo) => aoMudar(coberturasDe(corpo).includes(aparencia.cobertura) ? { corpo } : { corpo, cobertura: 'chapeu' })} />
         <Cores titulo="Pele" cores={PELES} atual={aparencia.pele} aoMudar={(pele) => aoMudar({ pele })} />
         <Escolha titulo="Cabelo" valores={CABELOS} atual={aparencia.cabelo} nomes={NOMES.cabelo} aoMudar={(cabelo) => aoMudar({ cabelo })} />
         <Cores titulo="Cor do cabelo" cores={CORES_CABELO} atual={aparencia.corCabelo} aoMudar={(corCabelo) => aoMudar({ corCabelo })} />
         {aparencia.corpo === 'homem' && (
           <Escolha titulo="Barba" valores={BARBAS} atual={aparencia.barba} nomes={NOMES.barba} aoMudar={(barba) => aoMudar({ barba })} />
         )}
-        <Escolha titulo="Cabeça" valores={COBERTURAS} atual={aparencia.cobertura} nomes={NOMES.cobertura} aoMudar={(cobertura) => aoMudar({ cobertura })} />
+        <Escolha titulo="Cabeça" valores={coberturasDe(aparencia.corpo)} atual={aparencia.cobertura} nomes={NOMES.cobertura} aoMudar={(cobertura) => aoMudar({ cobertura })} />
         <Cores titulo="Roupa" cores={ROUPAS} atual={aparencia.roupa} aoMudar={(roupa) => aoMudar({ roupa })} />
       </div>
       {temMais && <span className="cp-seta" aria-hidden="true" />}

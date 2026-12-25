@@ -10,7 +10,7 @@ P=[(324,142),(340,136),(364,132),(366,112),(372,98),(384,82),(400,74),(414,78),(
 q.polygon([((x-B[0])*S,(y-B[1])*S) for x,y in P],fill=255);m=np.asarray(m.filter(ImageFilter.GaussianBlur(S*.6)).resize((W,H),1)).astype(np.float32)/255
 al=np.asarray(src)[...,3].astype(np.float32)/255*m
 g=x2(src.convert('RGB'));g=g.resize((W*2,H*2),1);g.putalpha(Image.fromarray((al*255).astype(np.uint8)).resize(g.size,1))
-T={'homem-curto':(108,107,.93),'homem-longo':(116,99,.93),'homem-tranca':(124,98,.93),'mulher-curto':(112,96,.93),'mulher-longo':(114,86,.88),'mulher-tranca':(100,91,.88)}
+T={'homem-curto':(108,107,.8),'homem-longo':(116,99,.8),'homem-tranca':(124,98,.8),'mulher-curto':(112,96,.8),'mulher-longo':(114,86,.78),'mulher-tranca':(100,91,.78)}
 J=json.load(open(FJ));folha=Image.new('RGB',(2400,460),(96,102,110))
 for i,(n,(cx,fy,k)) in enumerate(T.items()):
     a=Image.open(D+f'cabeca-{n}-nada.webp').convert('RGBA');c=Image.open(D+f'cabeca-{n}-nada-cor.webp').convert('RGBA');me=J['cabecas'][f'cabeca-{n}-nada']
