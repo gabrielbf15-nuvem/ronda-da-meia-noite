@@ -230,7 +230,7 @@ export function App() {
       {nuvem && estadoNuvem && !jogo && nuvemAberta && <PainelNuvem nuvem={nuvem} estado={estadoNuvem} aoFechar={() => setNuvemAberta(false)} />}
       {jogo && (
         <JogoContexto.Provider value={jogo}>
-          {destino ? <Viagem destino={destino} aoChegar={() => setDestino(null)} /> : <Tela fase={jogo.c.fase} />}
+          {destino ? <Viagem destino={destino} aoChegar={() => setDestino(null)} /> : <Tela key={jogo.c.evento?.id} fase={jogo.c.fase} />}
         </JogoContexto.Provider>
       )}
       <div className="aviso" role="status">{aviso && <span key={aviso.n}>{aviso.texto}</span>}</div>

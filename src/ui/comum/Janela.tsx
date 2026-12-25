@@ -28,13 +28,15 @@ function Janela({ classe, aoFechar, idTitulo, children }: { classe: string; aoFe
   )
 }
 
-export function Painel({ titulo, aoFechar, children }: { titulo: string; aoFechar: () => void; children: ReactNode }) {
+/** `meio` fica no cabeçalho, entre o título e o botão de voltar: abas, moedas. */
+export function Painel({ titulo, aoFechar, meio, children }: { titulo: string; aoFechar: () => void; meio?: ReactNode; children: ReactNode }) {
   const id = useId()
   return (
     <Janela classe="painel" aoFechar={aoFechar} idTitulo={id}>
       <div className="painel-dentro">
         <header className="painel-topo">
           <h2 id={id}>{titulo}</h2>
+          {meio && <div className="painel-meio">{meio}</div>}
           <Botao onClick={aoFechar}>Voltar</Botao>
         </header>
         <div className="painel-corpo">{children}</div>

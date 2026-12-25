@@ -265,7 +265,7 @@ const respostasASalamanca: Escolha[] = [
 
 const consequencias: Evento[] = [
   { id: 'fogueiraDeTomas', titulo: 'A Fogueira no Meio do Nada', tipo: 'consequencia',
-    texto: 'Uma fogueira acesa onde não devia haver ninguém. Quatro silhuetas, cavalos ao fundo. O homem de poncho escuro não se vira. Ele já sabia que tu vinhas.',
+    texto: 'Uma fogueira acesa onde não devia haver ninguém. Silhuetas em volta, cavalos ao fundo. O homem de poncho escuro não se vira. Ele já sabia que tu vinhas.',
     fala: tomas('— Puxa um banco, vivente. A noite é comprida... E hoje tem coisa andando pelo campo que já devia estar enterrada.'),
     escolhas: [
       op('sentarBento', 'Sentar ao lado do lanceiro', 'recrutamento', 'rara', 'spears',

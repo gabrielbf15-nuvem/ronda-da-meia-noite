@@ -71,3 +71,15 @@ export const chove = (c: Campanha) => {
   for (const l of c.local + (c.hora < 12 ? c.dia - 1 : c.dia)) h = (h * 31 + l.charCodeAt(0)) >>> 0
   return noite(c) && h % 5 < 2
 }
+
+/** Primeira campanha de quem ainda não terminou nenhuma: as telas mostram as novidades aos poucos. */
+export const aprendendo = (c: Campanha) => c.nivel === 1 && c.legado.ultimoFinal === null
+
+/** O que há de mais urgente com alguém, em poucas palavras, ou null se está bem. */
+export function alerta(a: { coragem: number; sanidade: number; corrupcao: number; energia: number }): string | null {
+  if (a.corrupcao > 60) return 'Corrupção'
+  if (a.coragem < 30) return 'Com medo'
+  if (a.sanidade < 20) return 'Sem juízo'
+  if (a.energia < 10) return 'Cansaço'
+  return null
+}

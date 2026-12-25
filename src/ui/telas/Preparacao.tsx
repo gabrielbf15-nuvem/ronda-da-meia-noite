@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { CARTAS, ENCONTROS, ESTRATEGIAS, FORMACOES, MAXIMO_DE_CARTAS_NA_BATALHA, MAXIMO_NA_BATALHA as MAXIMO } from '../../engine'
+import { CARTAS, ENCONTROS, ESTRATEGIAS, FORMACOES, MAXIMO_DE_CARTAS_NA_BATALHA, MAXIMO_NA_BATALHA as MAXIMO, vitalidadeTotal } from '../../engine'
 import type { EstrategiaId, Fileira, FormacaoId } from '../../engine/tipos'
-import { Botao, CartaVisual, Icone } from '../comum'
-import { ativos, impedimento, oficio, relacoes, usarJogo } from './jogo'
+import { Botao, CartaVisual, Icone, Painel } from '../comum'
+import { alerta, aprendendo, ativos, impedimento, oficio, relacoes, usarJogo } from './jogo'
 import { Retrato } from './Retrato'
 
 const FILEIRAS: { id: Fileira; nome: string }[] = [
@@ -11,6 +11,8 @@ const FILEIRAS: { id: Fileira; nome: string }[] = [
   { id: 'retaguarda', nome: 'Atrás' },
 ]
 const NA_FRENTE = new Set(['lanceiro', 'domador', 'guerrilheiro', 'tropeiro', 'desertor'])
+
+type Parte = 'gente' | 'formacao' | 'cartas'
 
 export function Preparacao() {
   const { c, fazer } = usarJogo()
@@ -25,6 +27,7 @@ export function Preparacao() {
     [c.colecao],
   )
   const [fora, setFora] = useState<Set<number>>(() => new Set(deBatalha.slice(MAXIMO_DE_CARTAS_NA_BATALHA).map((x) => x.n)))
+  const [parte, setParte] = useState<Parte | null>(null)
   const acao = {
     tipo: 'iniciarBatalha' as const,
     integrantes: Object.entries(vao).map(([id, fileira]) => ({ id, fileira })),
@@ -38,19 +41,52 @@ export function Preparacao() {
       if (id in v) return Object.fromEntries(Object.entries(v).filter(([k]) => k !== id))
       return Object.keys(v).length >= MAXIMO ? v : { ...v, [id]: 'meio' }
     })
+  /** Quem joga pela primeira vez recebe um plano pronto; as escolhas vão aparecendo, uma luta por vez. */
+  const novato = aprendendo(c)
+  const mostrar: Record<Parte, boolean> = {
+    gente: grupo.length > MAXIMO || (grupo.length > 1 && (!novato || c.batalhas >= 1)),
+    formacao: !novato || c.batalhas >= 1,
+    cartas: !novato || c.batalhas >= 2 || deBatalha.length > MAXIMO_DE_CARTAS_NA_BATALHA,
+  }
+  const partes: { id: Parte; nome: string; icone: string; agora: string }[] = [
+    { id: 'gente', nome: 'Quem vai', icone: 'three-friends', agora: `${Object.keys(vao).length} de ${Math.min(MAXIMO, grupo.length)}` },
+    { id: 'formacao', nome: 'Formação', icone: FORMACOES.find((f) => f.id === formacao)!.icone, agora: FORMACOES.find((f) => f.id === formacao)!.nome },
+    { id: 'cartas', nome: 'Cartas', icone: 'card-draw', agora: `${acao.cartas.length} de ${MAXIMO_DE_CARTAS_NA_BATALHA}` },
+  ]
+  const fechar = () => setParte(null)
   return (
     <main className="tela preparacao">
       <header className="preparo-topo">
-        <div>
-          <h1>{encontro?.titulo ?? 'Antes da luta'}</h1>
-          <p>{encontro?.texto}</p>
-        </div>
-        <Botao tipo="principal" icone="crossed-swords" disabled={!!motivo} onClick={() => fazer(acao)}>Lutar</Botao>
+        <h1>{encontro?.titulo ?? 'Antes da luta'}</h1>
+        <p>{encontro?.texto}</p>
       </header>
+      <ul className="preparo-gente" aria-label="Quem vai lutar">
+        {grupo.filter((i) => i.id in vao).map((i) => {
+          const max = vitalidadeTotal(i), aviso = alerta(i.atributos)
+          return (
+            <li key={i.id}>
+              <Retrato id={i.id} de={i} classe={i.classe} />
+              <strong>{i.nome}</strong>
+              <span className="medidor" role="meter" aria-label="Vitalidade" aria-valuenow={Math.round(i.atributos.vitalidade)} aria-valuemin={0} aria-valuemax={max}>
+                <i style={{ width: `${Math.min(100, (i.atributos.vitalidade / max) * 100)}%` }} />
+              </span>
+              {aviso && <em>{aviso}</em>}
+            </li>
+          )
+        })}
+      </ul>
       {motivo && <p className="motivo">{motivo}</p>}
-      <div className="preparo-corpo">
-        <section>
-          <h2>Quem vai <small>{Object.keys(vao).length} de {Math.min(MAXIMO, grupo.length)}</small></h2>
+      <footer className="preparo-baixo">
+        {partes.filter((p) => mostrar[p.id]).map((p) => (
+          <button type="button" key={p.id} className="opcao" onClick={() => setParte(p.id)}>
+            <Icone nome={p.icone} tamanho={4.4} />
+            <span><strong>{p.nome}</strong>{p.agora}</span>
+          </button>
+        ))}
+        <Botao tipo="principal" icone="crossed-swords" disabled={!!motivo} onClick={() => fazer(acao)}>Lutar</Botao>
+      </footer>
+      {parte === 'gente' && (
+        <Painel titulo="Quem vai" aoFechar={fechar}>
           <ul className="escalacao">
             {grupo.map((i) => {
               const vai = i.id in vao
@@ -73,9 +109,11 @@ export function Preparacao() {
               )
             })}
           </ul>
-        </section>
-        <section>
-          <h2>Formação</h2>
+        </Painel>
+      )}
+      {parte === 'formacao' && (
+        <Painel titulo="Formação" aoFechar={fechar}>
+          <div className="painel-jogo">
           <div className="opcoes">
             {FORMACOES.map((f) => (
               <button type="button" key={f.id} className="opcao" aria-pressed={formacao === f.id} onClick={() => setFormacao(f.id)}>
@@ -84,7 +122,7 @@ export function Preparacao() {
               </button>
             ))}
           </div>
-          <h2>Estratégia</h2>
+          <h3>Estratégia</h3>
           <div className="opcoes opcoes-linha">
             {ESTRATEGIAS.map((f) => (
               <button type="button" key={f.id} className="opcao" aria-pressed={estrategia === f.id} onClick={() => setEstrategia(f.id)}>
@@ -92,9 +130,11 @@ export function Preparacao() {
               </button>
             ))}
           </div>
-        </section>
-        <section>
-          <h2>Cartas <small>{acao.cartas.length} de {MAXIMO_DE_CARTAS_NA_BATALHA}</small></h2>
+          </div>
+        </Painel>
+      )}
+      {parte === 'cartas' && (
+        <Painel titulo="Cartas que vão" aoFechar={fechar} meio={<span className="chip">{acao.cartas.length} de {MAXIMO_DE_CARTAS_NA_BATALHA}</span>}>
           <div className="maco">
             {deBatalha.map(({ carta, n }) => (
               <div key={n} className={fora.has(n) ? 'carta-fora' : ''}>
@@ -111,8 +151,8 @@ export function Preparacao() {
             ))}
             {deBatalha.length === 0 && <p>Nenhuma carta de batalha ainda.</p>}
           </div>
-        </section>
-      </div>
+        </Painel>
+      )}
     </main>
   )
 }

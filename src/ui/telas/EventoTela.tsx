@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { som } from '../../arte/som'
 import { PERSONAGENS } from '../../engine'
 import type { Evento, Integrante } from '../../engine/tipos'
@@ -27,12 +27,20 @@ function Falante({ quem, retrato }: { quem: string; retrato?: string }) {
 /** Só o que foge do caminho principal leva rótulo. */
 const ROTULO: Partial<Record<Evento['tipo'], string>> = { secundaria: 'Missão secundária', historia: 'História de companheiro' }
 
+/** Primeiro a história, sozinha na tela. As cartas só chegam quando o jogador termina de ler. */
 export function EventoTela() {
   const { c, fazer } = usarJogo()
   const e = c.evento!
+  const [lendo, setLendo] = useState(true)
   const [saindo, setSaindo] = useState<string | null>(null)
+  /** Hora em que as cartas chegaram: um toque duplo no texto não escolhe carta sem querer. */
+  const chegaram = useRef(0)
+  const mostrarCartas = () => {
+    chegaram.current = performance.now()
+    setLendo(false)
+  }
   const escolher = (id: string) => {
-    if (saindo) return
+    if (saindo || lendo || performance.now() - chegaram.current < 400) return
     som.tocar('carta')
     setSaindo(id)
     setTimeout(() => {
@@ -48,34 +56,49 @@ export function EventoTela() {
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
   })
+  const rotulo = ROTULO[e.tipo] && <small className="evento-rotulo">{ROTULO[e.tipo]}</small>
+  if (lendo) {
+    return (
+      <main className="tela evento evento-lendo">
+        <Topo bolsa={false} />
+        <section className="evento-historia" onClick={mostrarCartas}>
+          <div className="evento-texto">
+            {rotulo}
+            <h1>{e.titulo}</h1>
+            <p>{e.texto}</p>
+          </div>
+          <div className="evento-pe">
+            {e.fala ? (
+              <div className="conversa">
+                <Falante quem={e.fala.quem} retrato={e.fala.retrato} />
+                <div>
+                  <strong>{e.fala.quem}</strong>
+                  <p>{e.fala.texto}</p>
+                </div>
+              </div>
+            ) : <span />}
+            <Botao tipo="principal" autoFocus>O que fazer?</Botao>
+          </div>
+        </section>
+      </main>
+    )
+  }
   return (
-    <main className="tela evento">
-      <Topo mostrar={['comida', 'municao', 'erva']} />
+    <main className="tela evento evento-escolha">
+      <Topo />
       <section className="evento-texto">
-        {ROTULO[e.tipo] && <small className="evento-rotulo">{ROTULO[e.tipo]}</small>}
+        {rotulo}
         <h1>{e.titulo}</h1>
         <p>{e.texto}</p>
       </section>
-      <section className="evento-baixo">
-        <div className="conversa">
-          {e.fala && (
-            <>
-              <Falante quem={e.fala.quem} retrato={e.fala.retrato} />
-              <div>
-                <strong>{e.fala.quem}</strong>
-                <p>{e.fala.texto}</p>
-              </div>
-            </>
-          )}
-        </div>
-        <div className="mao" role="group" aria-label="Escolhe uma carta">
-          {e.escolhas.map((carta) => (
-            <div key={carta.id} className={`mao-carta ${saindo ? (saindo === carta.id ? 'mao-escolhida' : 'mao-descartada') : ''}`}>
-              <CartaVisual carta={carta} desativada={!!carta.bloqueada} aviso={carta.bloqueada ?? ([carta.ajuda, carta.desagrada].filter(Boolean).join('. ') || undefined)} onClick={() => escolher(carta.id)} />
-            </div>
-          ))}
-        </div>
-      </section>
+      <div className="mao" role="group" aria-label="Escolhe uma carta">
+        {e.escolhas.map((carta) => (
+          <div key={carta.id} className={`mao-carta ${saindo ? (saindo === carta.id ? 'mao-escolhida' : 'mao-descartada') : ''}`}>
+            <CartaVisual carta={carta} desativada={!!carta.bloqueada} aviso={carta.bloqueada ?? ([carta.ajuda, carta.desagrada].filter(Boolean).join('. ') || undefined)} onClick={() => escolher(carta.id)} />
+          </div>
+        ))}
+      </div>
+      <Botao className="evento-reler" onClick={() => setLendo(true)}>Reler a história</Botao>
     </main>
   )
 }
@@ -85,7 +108,7 @@ export function ConsequenciaTela() {
   const q = c.consequencia!
   return (
     <main className="tela consequencia">
-      <Topo />
+      <Topo bolsa={false} />
       <section className="folha">
         <h1>{q.titulo}</h1>
         <p>{q.texto}</p>

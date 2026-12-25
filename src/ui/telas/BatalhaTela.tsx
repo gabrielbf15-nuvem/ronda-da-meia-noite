@@ -3,14 +3,13 @@ import type { Flutuante } from '../../arte/luta'
 import { som } from '../../arte/som'
 import { avancarBatalha, CARTAS, CRIATURAS, DUPLAS, jogarCarta, motivoParaNaoJogar } from '../../engine'
 import type { Batalha, Combatente, EventoBatalha } from '../../engine/tipos'
-import { Botao, CartaVisual, Confirmar, Icone } from '../comum'
+import { Botao, CartaVisual, Confirmar, Icone, Painel } from '../comum'
 import { Configuracoes } from '../menu/Configuracoes'
-import { ATRIBUTOS, usarJogo } from './jogo'
+import { alerta, aprendendo, ATRIBUTOS, usarJogo } from './jogo'
 
 const VELOCIDADES = [1, 2, 4] as const
 const CORES = { vitalidade: '#c83a26', energia: '#6fa34e', sanidade: '#5b93c9', coragem: '#e2a63c', corrupcao: '#9a5cc4' }
 const NOMES = { vitalidade: 'Vitalidade', energia: 'Energia', sanidade: 'Sanidade', coragem: 'Coragem', corrupcao: 'Corrupção' }
-const CURTOS = { vitalidade: 'Vida', energia: 'Ener.', sanidade: 'San.', coragem: 'Cor.', corrupcao: 'Corr.' }
 const guardada = () => {
   const v = Number(localStorage.getItem('ronda.velocidade'))
   return VELOCIDADES.find((x) => x === v) ?? 1
@@ -25,19 +24,55 @@ function tocarEventos(ev: EventoBatalha[]) {
   if (t.has('medo') || t.has('transformou')) som.tocar('medo')
 }
 
-function Linha({ m }: { m: Combatente }) {
-  const v = { vitalidade: (m.vida / m.vidaMax) * 100, energia: m.energia, sanidade: m.sanidade, coragem: m.coragem, corrupcao: m.corrupcao }
+const medidas = (m: Combatente) => ({ vitalidade: (m.vida / m.vidaMax) * 100, energia: m.energia, sanidade: m.sanidade, coragem: m.coragem, corrupcao: m.corrupcao })
+
+function Medidor({ de, valor }: { de: keyof typeof CORES; valor: number }) {
   return (
-    <tr className={m.estado === 'lutando' ? '' : 'fora-de-luta'}>
-      <th scope="row">{m.nome}{m.estado !== 'lutando' && <small>{m.estado === 'caido' ? 'Caiu' : 'Fugiu'}</small>}</th>
-      {ATRIBUTOS.map((a) => (
-        <td key={a}>
-          <span className="medidor" role="meter" aria-label={NOMES[a]} aria-valuenow={Math.round(v[a])} aria-valuemin={0} aria-valuemax={100}>
-            <i style={{ width: `${Math.max(0, Math.min(100, v[a]))}%`, background: CORES[a] }} />
+    <span className="medidor" role="meter" aria-label={NOMES[de]} aria-valuenow={Math.round(valor)} aria-valuemin={0} aria-valuemax={100}>
+      <i style={{ width: `${Math.max(0, Math.min(100, valor))}%`, background: CORES[de] }} />
+    </span>
+  )
+}
+
+/** Na luta, só a vida e o que pede atenção. Os cinco atributos abrem num toque. */
+function Resumo({ ronda, aoAbrir }: { ronda: Combatente[]; aoAbrir: () => void }) {
+  return (
+    <button type="button" className="batalha-resumo" onClick={aoAbrir}>
+      {ronda.map((m) => {
+        const aviso = m.estado === 'caido' ? 'Caiu' : m.estado === 'fugiu' ? 'Fugiu' : alerta(m)
+        return (
+          <span key={m.id} className={m.estado === 'lutando' ? '' : 'fora-de-luta'}>
+            <strong>{m.nome}</strong>
+            {aviso ? <em>{aviso}</em> : null}
+            <Medidor de="vitalidade" valor={medidas(m).vitalidade} />
           </span>
-        </td>
-      ))}
-    </tr>
+        )
+      })}
+      <small>Ver tudo</small>
+    </button>
+  )
+}
+
+function Atributos({ ronda, aoFechar }: { ronda: Combatente[]; aoFechar: () => void }) {
+  return (
+    <Painel titulo="Como está cada um" aoFechar={aoFechar}>
+      <table className="batalha-ronda">
+        <thead>
+          <tr><td />{ATRIBUTOS.map((a) => <th scope="col" key={a}>{NOMES[a]}</th>)}</tr>
+        </thead>
+        <tbody>
+          {ronda.map((m) => {
+            const v = medidas(m)
+            return (
+              <tr key={m.id} className={m.estado === 'lutando' ? '' : 'fora-de-luta'}>
+                <th scope="row">{m.nome}{m.estado !== 'lutando' && <small>{m.estado === 'caido' ? 'Caiu' : 'Fugiu'}</small>}</th>
+                {ATRIBUTOS.map((a) => <td key={a}><Medidor de={a} valor={v[a]} /></td>)}
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </Painel>
   )
 }
 
@@ -47,15 +82,17 @@ export function BatalhaTela() {
   const [b, setB] = useState<Batalha>(c.batalha!)
   const [vel, setVel] = useState<number>(guardada)
   const [pausada, setPausada] = useState(false)
-  const [janela, setJanela] = useState<'ajustes' | 'sair' | null>(null)
+  const [janela, setJanela] = useState<'ajustes' | 'sair' | 'atributos' | null>(null)
   const [subindo, setSubindo] = useState<(Flutuante & { n: number })[]>([])
   const [dito, setDito] = useState<{ titulo?: string; texto: string; n: number } | null>(null)
   const conta = useRef(0)
-  const ritmo = useRef({ vel, pausada })
-  ritmo.current = { vel, pausada }
+  /** A luta também espera enquanto uma janela está aberta. */
+  const parada = pausada || janela !== null
+  const ritmo = useRef({ vel, parada })
+  ritmo.current = { vel, parada }
 
   const contar = useCallback((n: Batalha) => {
-    const nums = palco?.lutar(n) ?? []
+    const nums = (palco?.lutar(n) ?? []).filter((f) => f.texto !== 'Errou')
     if (nums.length) setSubindo((s) => [...s.slice(-14), ...nums.map((f) => ({ ...f, n: conta.current++ }))])
     if (!n.eventos.length) return
     tocarEventos(n.eventos)
@@ -76,7 +113,7 @@ export function BatalhaTela() {
         contar(velha)
       }
       // com cartas na mão a luta para e espera, sem prazo: o jogador escolhe com calma
-      if (ritmo.current.pausada || document.hidden || velha.escolha) return
+      if (ritmo.current.parada || document.hidden || velha.escolha) return
       const nova = avancarBatalha(velha, dt, ritmo.current.vel)
       viva.current = nova
       if (nova.eventos.length || nova.combatentes !== velha.combatentes) contar(nova)
@@ -106,7 +143,7 @@ export function BatalhaTela() {
     const tecla = (e: KeyboardEvent) => {
       if (document.querySelector('dialog[open]')) return
       if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) setPausada((p) => !p)
-      if (ritmo.current.pausada) return
+      if (ritmo.current.parada) return
       const carta = viva.current.escolha?.cartas[Number(e.key) - 1]
       if (carta && !motivoParaNaoJogar(viva.current, carta)) jogar(carta.id)
     }
@@ -129,6 +166,9 @@ export function BatalhaTela() {
     ?? (b.combatentes.filter((x) => x.lado === 'inimigo').length === 1 ? b.combatentes.find((x) => x.lado === 'inimigo') : undefined)
   const ronda = b.combatentes.filter((x) => x.lado === 'ronda')
   const inimigos = b.combatentes.filter((x) => x.lado === 'inimigo')
+  /** Na primeira luta de todas, a tela ensina a jogar uma carta e mais nada. */
+  const primeira = aprendendo(c) && c.batalhas === 0
+  const usaMunicao = b.escolha?.cartas.some((k) => k.custo?.municao) || b.municao < 8
   const trocarVel = () => {
     const n = VELOCIDADES[(VELOCIDADES.indexOf(vel as 1) + 1) % VELOCIDADES.length]!
     localStorage.setItem('ronda.velocidade', String(n))
@@ -145,14 +185,14 @@ export function BatalhaTela() {
               <span className="medidor medidor-chefe" role="meter" aria-label={`Vida: ${chefe.nome}`} aria-valuenow={Math.round(chefe.vida)} aria-valuemin={0} aria-valuemax={chefe.vidaMax}>
                 <i style={{ width: `${(chefe.vida / chefe.vidaMax) * 100}%` }} />
               </span>
-              <p>{CRIATURAS.find((k) => k.id === chefe.criatura)?.mecanica}</p>
+              {(b.escolhasFeitas < 2 || pausada) && <p>{CRIATURAS.find((k) => k.id === chefe.criatura)?.mecanica}</p>}
             </>
           ) : (
             <p>{inimigos.filter((x) => x.estado === 'lutando').length} de {inimigos.length} inimigos de pé</p>
           )}
         </div>
         <div className="batalha-ritmo">
-          <Botao onClick={trocarVel} aria-label={`Velocidade ${vel} vezes. Tocar para mudar`}>{vel}x</Botao>
+          {!primeira && <Botao onClick={trocarVel} aria-label={`Velocidade ${vel} vezes. Tocar para mudar`}>{vel}x</Botao>}
           <Botao onClick={() => setPausada(!pausada)}>{pausada ? 'Seguir' : 'Pausar'}</Botao>
         </div>
       </header>
@@ -181,6 +221,7 @@ export function BatalhaTela() {
           </div>
         </section>
       )}
+      {janela === 'atributos' && <Atributos ronda={ronda} aoFechar={() => setJanela(null)} />}
       {janela === 'ajustes' && <Configuracoes aoFechar={() => setJanela(null)} />}
       {janela === 'sair' && (
         <Confirmar
@@ -194,12 +235,7 @@ export function BatalhaTela() {
       )}
 
       <section className="batalha-baixo">
-        <table className="batalha-ronda">
-          <thead>
-            <tr><td />{ATRIBUTOS.map((a) => <th scope="col" key={a}><abbr title={NOMES[a]}><span>{NOMES[a]}</span><span>{CURTOS[a]}</span></abbr></th>)}</tr>
-          </thead>
-          <tbody>{ronda.map((m) => <Linha key={m.id} m={m} />)}</tbody>
-        </table>
+        <Resumo ronda={ronda} aoAbrir={() => setJanela('atributos')} />
         <div className="mao" role="group" aria-label="Cartas da vez">
           {b.escolha?.cartas.map((carta) => {
             const motivo = motivoParaNaoJogar(b, carta)
@@ -207,7 +243,7 @@ export function BatalhaTela() {
             return (
               <div className={`mao-carta ${dupla ? 'mao-dupla' : ''}`} key={carta.id}>
                 {dupla && <span className="selo-dupla"><Icone nome="linked-rings" tamanho={2.8} /> {dupla}</span>}
-                <CartaVisual carta={carta} tamanho="pequena" desativada={!!motivo || pausada} aviso={motivo ?? custo(carta)} onClick={() => jogar(carta.id)} />
+                <CartaVisual carta={carta} tamanho="pequena" desativada={!!motivo || pausada} aviso={motivo ?? (primeira ? undefined : custo(carta))} onClick={() => jogar(carta.id)} />
               </div>
             )
           })}
@@ -215,14 +251,13 @@ export function BatalhaTela() {
         <div className="batalha-vez">
           {b.escolha ? (
             <>
-              <h2><Icone nome="sands-of-time" tamanho={5} /> A luta espera</h2>
-              <p>Escolhe com calma.</p>
+              {b.escolhasFeitas < 2 && primeira && <p><strong>A luta espera por ti.</strong> Lê com calma e toca numa carta.</p>}
               <Botao onClick={() => jogar(null)} disabled={pausada}>Guardar as cartas</Botao>
             </>
           ) : (
-            !fim && <p>A luta segue. A próxima carta já vem.</p>
+            !fim && primeira && <p>A luta segue. A próxima carta já vem.</p>
           )}
-          <span className="chip"><Icone nome="chumbo" tamanho={3.4} /> {b.municao} de munição</span>
+          {usaMunicao && !primeira && <span className="chip"><Icone nome="chumbo" tamanho={3.4} /> {b.municao} de munição</span>}
         </div>
       </section>
 

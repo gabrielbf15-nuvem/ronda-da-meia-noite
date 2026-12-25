@@ -41,19 +41,6 @@ ul, ol { list-style: none; }
 .mao-escolhida { transform: translateY(-5rem) scale(1.06); z-index: 2; }
 .mao-descartada { transform: translateY(14rem); opacity: 0; }
 
-/* ---------- evento */
-.evento-texto { max-width: 78rem; margin-top: -6rem; padding-right: 2rem; }
-.evento-texto h1 { margin-bottom: 1.6rem; }
-.evento-rotulo { display: block; margin-bottom: .4rem; font-size: 2.2rem; line-height: 1; color: var(--dourado); text-shadow: 0 .2rem 1rem #000; }
-.evento-texto p { font-size: calc(2.8rem * var(--escala-texto)); text-shadow: 0 .2rem 1rem #000, 0 0 2rem #000; text-wrap: pretty; }
-.evento-baixo { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 3rem; }
-.conversa { flex: 1; display: flex; align-items: flex-end; gap: 2rem; min-width: 0; margin: 0 0 -3rem -4.5rem; }
-.conversa:not(:has(.falante)) { margin-left: 0; }
-.conversa > div { padding-bottom: 5rem; min-width: 0; }
-.conversa strong { display: block; margin-bottom: .8rem; font: 700 4.4rem/1 var(--titulo); color: var(--dourado); }
-.conversa p { font-size: var(--t-fala); line-height: 1.2; text-shadow: 0 .2rem 1rem #000; text-wrap: pretty; }
-.falante { flex: none; width: 46rem; margin-left: -8rem; display: block; }
-.retrato.falante { width: 28rem; height: 28rem; margin: 0 0 5rem 4.5rem; }
 
 .retrato { display: block; flex: none; width: 10rem; height: 10rem; border-radius: .8rem; overflow: hidden; background: #2c2029; position: relative; }
 .retrato img { position: absolute; max-width: none; }
@@ -79,24 +66,18 @@ ul, ol { list-style: none; }
 .viagem p { margin-top: 1rem; font-size: calc(2.8rem * var(--escala-texto)); text-shadow: 0 .2rem 1rem #000; }
 
 /* ---------- acampamento */
-.acampamento-objetivo { max-width: 62rem; margin-top: -6rem; pointer-events: none; }
-.acampamento-objetivo p { margin-top: 1rem; font-size: calc(2.8rem * var(--escala-texto)); color: var(--pergaminho-suave); text-shadow: 0 .2rem 1rem #000; }
 .lugar { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; display: inline-flex; align-items: center; gap: 1rem; min-height: var(--toque); padding: 0 2rem .3rem 1.6rem; border: 0; border-radius: .6rem; background: rgba(12, 8, 12, .78); color: var(--pergaminho); font: 500 3rem/1 var(--titulo); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
 .lugar .icone { color: var(--dourado-claro); }
-.lugar:hover { background: var(--brasa); }
+@media (hover: hover) { .lugar:hover { background: var(--brasa); } }
 .acampamento-baixo { margin-top: auto; display: flex; justify-content: flex-end; gap: 1.4rem; z-index: 1; }
 
 .painel-jogo { position: relative; }
 .painel-jogo h3 { margin: 2.6rem 0 1.2rem; font: 700 3.6rem/1.05 var(--titulo); color: var(--dourado); }
-.painel-jogo h3:first-child, .bolso + * > :first-child > h3:first-child, .bolso + * > h3:first-child { margin-top: 0; }
-.painel-jogo h3 small, .preparacao h2 small { margin-left: .8rem; font: 500 var(--t-pequeno)/1.2 var(--corpo); color: var(--pergaminho-suave); }
-.bolso { display: flex; align-items: center; gap: .8rem; margin-bottom: 2rem; font-weight: 700; }
-.bolso .icone { color: var(--dourado); }
+.painel-jogo > h3:first-child, .colunas > section > h3:first-child, .painel-jogo > section:first-child > h3:first-child { margin-top: 0; }
+.painel-jogo h3 small { margin-left: .8rem; font: 500 var(--t-pequeno)/1.2 var(--corpo); color: var(--pergaminho-suave); }
 .colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
 .colunas p { margin-bottom: 1.8rem; text-wrap: pretty; }
 .retrato-pintado img { width: 160%; left: -30%; top: -24%; }
-.retrato-pintado.falante img { width: 100%; left: 0; top: 0; }
-.retrato-pintado.falante { height: auto; aspect-ratio: 5 / 7; }
 .laco, .rixa { display: block; margin: .4rem 0 0; font-size: var(--t-pequeno); font-style: normal; font-weight: 700; }
 .laco { color: #b9d987; }
 .rixa { color: #f0a08a; }
@@ -172,21 +153,12 @@ ul, ol { list-style: none; }
 .ficha-destino li .icone { color: #7d2115; }
 .ficha-destino .motivo { color: #8c1f14; font-weight: 700; }
 
-/* ---------- preparação */
-.preparacao { background: rgba(8, 5, 9, .74); gap: 2rem; }
-.preparo-topo { display: flex; align-items: center; justify-content: space-between; gap: 3rem; }
-.preparo-topo p { margin-top: .8rem; font-size: calc(2.7rem * var(--escala-texto)); }
-.preparo-topo .botao { flex: none; }
-.preparo-corpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 4rem; }
-.preparo-corpo section { min-height: 0; overflow: auto; padding: .4rem; scrollbar-color: var(--couro) transparent; }
-.preparacao h2 { margin: 0 0 1.4rem; font: 700 3.8rem/1 var(--titulo); color: var(--dourado); }
 .opcoes + h2 { margin-top: 2.6rem; }
 .escalacao { display: flex; flex-direction: column; gap: 1.4rem; }
 .escalacao li { padding: 1rem; border-radius: .8rem; background: rgba(44, 32, 41, .6); opacity: .6; }
 .escalacao .vai { opacity: 1; background: #38221c; }
 .escalar { display: flex; align-items: center; gap: 1.6rem; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: 500 var(--t-pequeno)/1.2 var(--corpo); text-align: left; cursor: pointer; }
 .escalar strong { display: block; font: 700 3.2rem/1.1 var(--titulo); }
-.escalar .retrato { width: 8rem; height: 8rem; }
 .fileiras { display: flex; gap: .6rem; margin-top: 1rem; }
 .fileiras button { flex: 1; padding: 0 .6rem; }
 .fileiras button:disabled { opacity: .4; }
@@ -194,7 +166,6 @@ ul, ol { list-style: none; }
 .opcao { display: flex; align-items: center; gap: 1.6rem; min-height: var(--toque); padding: 1rem 1.6rem; border: 0; border-radius: .8rem; background: rgba(44, 32, 41, .8); color: var(--pergaminho); font: 500 var(--t-pequeno)/1.15 var(--corpo); text-align: left; cursor: pointer; }
 .opcao strong { display: block; font-size: var(--t-corpo); }
 .opcao[aria-pressed='true'] { background: var(--dourado); color: var(--tinta); }
-.preparacao .maco { justify-content: center; }
 
 /* ---------- batalha */
 .batalha { padding-top: 2rem; padding-bottom: 2rem; }
@@ -212,20 +183,11 @@ ul, ol { list-style: none; }
 .medidor i { display: block; height: 100%; transition: width .16s linear; }
 .medidor-chefe { height: 1.6rem; }
 .medidor-chefe i { background: linear-gradient(90deg, #a92b1c, #f08a2c); }
-.batalha-baixo { margin-top: auto; display: grid; grid-template-columns: 62rem 1fr 32rem; align-items: end; gap: 2.6rem; }
-.batalha-ronda { width: 100%; border-collapse: separate; border-spacing: 1.1rem .55rem; margin-left: -1.1rem; table-layout: fixed; font-weight: 700; font-size: 2.3rem; line-height: 1.1; }
-.batalha-ronda tr > :first-child { width: 15rem; }
-.batalha-ronda th { text-align: left; }
-.batalha-ronda thead th { font-size: 1.9rem; }
-.batalha-ronda tbody th small { display: block; font-size: 1.8rem; color: #f0a08c; }
 .fora-de-luta { opacity: .5; }
 .batalha .mao { min-height: 30rem; gap: 1.6rem; }
 .batalha .mao-carta { animation-delay: calc(var(--i) * .05s); animation-duration: .25s; }
 .batalha .carta-pequena { width: 25rem; min-height: 29rem; }
 .batalha-vez { display: flex; flex-direction: column; align-items: flex-start; gap: 1.2rem; }
-.batalha-vez h2 { display: flex; align-items: center; gap: 1rem; font: 700 3.6rem/1 var(--titulo); }
-.batalha-vez h2 .icone { color: var(--dourado); }
-.batalha-vez .medidor { width: 100%; }
 .numero { position: absolute; transform: translate(-50%, -100%); font: 700 4.2rem/1 var(--titulo); white-space: nowrap; text-shadow: 0 0 .6rem #000, 0 .3rem 1rem #000; animation: subir 1.1s ease-out both; }
 .numero-dano { color: #ffe0b8; }
 .numero-critico { color: #ffb03a; font-size: 6.4rem; }
@@ -246,31 +208,13 @@ ul, ol { list-style: none; }
 .compacto .tela h1 { font-size: 4.6rem; }
 .compacto .topo { gap: .8rem; }
 .compacto .topo-faixa { padding: .6rem 1.4rem; gap: .4rem 1.6rem; }
-.compacto .evento-texto { max-width: 52rem; margin-top: -5rem; }
-.compacto .evento-texto h1 { margin-bottom: .8rem; }
-.compacto .evento-texto p { font-size: calc(2.35rem * var(--escala-texto)); line-height: 1.22; }
-.compacto .evento-baixo { gap: 1rem; }
-.compacto .evento .mao, .compacto .recompensa .mao { gap: 1rem; }
-.compacto .evento .carta, .compacto .recompensa .carta { width: 21.5rem; min-height: 25rem; padding: .8rem .9rem 1rem; gap: .3rem; border-width: .5rem; }
-.compacto .evento .carta .icone, .compacto .recompensa .carta .icone { width: 6.4rem !important; height: 6.4rem !important; }
 .compacto .carta-nome { font-size: 2.8rem; }
-.compacto .falante { width: 21rem; margin-left: -3rem; }
-.compacto .retrato.falante { width: 13rem; height: 13rem; margin: 0 0 1.6rem 2rem; }
-.compacto .conversa { gap: .8rem; margin: 0 0 -1.2rem -2rem; }
-.compacto .conversa:not(:has(.falante)) { margin-left: 0; }
-.compacto .conversa > div { padding-bottom: 1.6rem; }
-.compacto .conversa strong { font-size: 3rem; margin-bottom: .3rem; }
-.compacto .conversa p { font-size: calc(2.3rem * var(--escala-texto)); }
 .compacto .folha { padding: 2.2rem 2.8rem; gap: 1.4rem; width: min(96rem, 100%); }
 .compacto .consequencia .folha { max-height: calc(100% - 8rem); }
 .compacto .folha p { font-size: calc(2.4rem * var(--escala-texto)); }
 .compacto .recompensa-meio { gap: .6rem; }
 .compacto .recompensa .mao { margin: 1.6rem 0 .4rem; }
-.compacto .acampamento-objetivo { max-width: 34rem; margin-top: -5.4rem; }
-.compacto .acampamento-objetivo p { font-size: var(--t-pequeno); margin-top: .4rem; }
 /* em coluna à esquerda: em fileira embaixo, os botões cobririam quem senta em volta do fogo */
-.compacto .lugares { position: static; width: auto; aspect-ratio: auto; transform: none; margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
-.compacto .lugares .lugar { position: static; transform: none; font-size: 2.6rem; padding: 0 1.4rem .2rem 1rem; }
 .compacto .acampamento-baixo { position: absolute; right: max(2rem, env(safe-area-inset-right)); bottom: max(1.2rem, env(safe-area-inset-bottom)); gap: .8rem; }
 .compacto .painel { width: 98vw; height: 97vh; }
 .compacto .colunas { gap: 3rem; }
@@ -280,35 +224,16 @@ ul, ol { list-style: none; }
 .compacto .botao { padding: 0 1.8rem .2rem; font-size: 2.9rem; }
 .compacto .ponto i { width: 3.4rem; height: 3.4rem; border-width: .35rem; }
 .compacto .ponto span { font-size: 2.1rem; }
-.compacto .ponto:not(.ponto-perto, .ponto-aqui) span { font-size: max(1.8rem, 11.5px); padding: 0 .6rem .2rem; background: rgba(238, 218, 170, .8); }
 .compacto .mapa-lado { width: 27rem; margin-top: .8rem; gap: .8rem; }
-.compacto .ficha-destino { padding: 1.2rem 1.4rem 1.4rem; gap: .5rem; line-height: 1.15; font-size: var(--t-pequeno); }
+.compacto .ficha-destino { padding: 1.2rem 1.4rem 1.4rem; gap: .5rem; line-height: 1.15; font-size: calc(2.3rem * var(--escala-texto)); }
+.compacto .ficha-destino small { display: none; }
 .compacto .ficha-destino h1 { font-size: 3.2rem; }
 .compacto .ficha-destino > .icone { display: none; }
 .compacto .ficha-destino li { margin-top: .3rem; }
-.compacto .preparacao { gap: .8rem; }
-.compacto .preparo-corpo { gap: 1.6rem; }
-.compacto .preparo-topo p { font-size: var(--t-pequeno); margin-top: .2rem; }
-.compacto .preparacao h2 { font-size: 3rem; margin-bottom: .8rem; }
 .compacto .batalha-nome { width: 46rem; }
 .compacto .batalha-nome h1 { font-size: 3.4rem; margin-bottom: .3rem; }
 .compacto .batalha-nome p { font-size: max(1.9rem, 11.5px); margin-top: .3rem; }
-.compacto .batalha-baixo { grid-template-columns: 31rem 1fr 18rem; gap: 1rem; }
-.compacto .batalha-ronda { font-size: max(1.9rem, 11.5px); border-spacing: .45rem .3rem; margin-left: -.45rem; }
-.compacto .batalha-ronda tr > :first-child { width: 9.4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.batalha-ronda abbr { text-decoration: none; }
-.batalha-ronda abbr span + span, .compacto .batalha-ronda abbr span:first-child { display: none; }
-.compacto .batalha-ronda abbr span + span { display: inline; }
-.compacto .batalha-ronda thead th { font-size: max(1.9rem, 11.5px); font-weight: 500; }
-.compacto .batalha-ronda tbody th small { font-size: max(1.5rem, 11.5px); }
-.compacto .batalha .mao { min-height: 21rem; gap: .8rem; }
-.compacto .batalha .carta-pequena { width: 17.4rem; min-height: 21rem; padding: .5rem .6rem .7rem; gap: .2rem; border-width: .4rem; font-size: max(1.8rem, 11.5px); line-height: 1.1; }
-.compacto .batalha .carta-pequena .carta-nome { font-size: 2.3rem; }
-.compacto .batalha .carta-pequena .carta-categoria { display: none; }
-.compacto .batalha .carta-pequena .icone { width: 4.6rem !important; height: 4.6rem !important; }
-.compacto .batalha .carta-pequena .carta-aviso { padding-top: .2rem; }
 .compacto .batalha-vez { gap: .6rem; font-size: max(1.9rem, 11.5px); }
-.compacto .batalha-vez h2 { font-size: 2.4rem; }
 .compacto .batalha-vez .chip { font-size: max(1.9rem, 11.5px); }
 .compacto .batalha-vez .botao { font-size: 2.3rem; padding: 0 1rem .2rem; }
 .compacto .numero { font-size: 3rem; }
@@ -316,6 +241,134 @@ ul, ol { list-style: none; }
 .compacto .numero-medo, .compacto .numero-aviso { font-size: 2.2rem; }
 .compacto .batalha-dito { top: 14rem; padding: .8rem 1.4rem; font-size: 2.2rem; }
 .compacto .batalha-fim h2 { font-size: 6rem; }
+
+/* ---------- evento: primeiro a história, depois as cartas */
+.evento-rotulo { display: block; margin-bottom: .4rem; font-size: 2.2rem; line-height: 1; color: var(--dourado); }
+.evento-texto { max-width: 118rem; text-shadow: 0 .2rem 1rem #000, 0 0 2rem #000; }
+.evento-texto p { margin-top: 1.6rem; font-size: calc(3.5rem * var(--escala-texto)); line-height: 1.32; text-wrap: pretty; }
+.evento-lendo { padding-top: 0; background: linear-gradient(0deg, rgba(6, 8, 14, .9), rgba(6, 8, 14, .62) 48%, transparent 80%); }
+.evento-lendo .topo { position: absolute; z-index: 1; right: max(4.5rem, env(safe-area-inset-right)); top: max(3rem, env(safe-area-inset-top)); }
+.evento-historia { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 3.6rem; cursor: pointer; }
+.evento-lendo .evento-texto { min-height: 0; overflow: auto; }
+.evento-pe { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 4rem; }
+.evento-pe .botao { flex: none; }
+.conversa { display: flex; align-items: center; gap: 2.6rem; min-width: 0; max-width: 118rem; }
+.conversa strong { display: block; margin-bottom: .6rem; font: 700 4rem/1 var(--titulo); color: var(--dourado); }
+.conversa p { font-size: var(--t-fala); line-height: 1.22; text-shadow: 0 .2rem 1rem #000; text-wrap: pretty; }
+.falante { flex: none; width: 20rem; display: block; }
+.retrato.falante { width: 20rem; height: 20rem; }
+.retrato-pintado.falante { height: auto; aspect-ratio: 5 / 7; }
+.retrato-pintado.falante img { width: 100%; left: 0; top: 0; }
+.evento-escolha { background: linear-gradient(0deg, rgba(6, 8, 14, .6), transparent 40%), radial-gradient(130rem 46rem at 0 0, rgba(6, 8, 14, .88), transparent); }
+.evento-escolha .topo { position: absolute; z-index: 1; right: max(4.5rem, env(safe-area-inset-right)); top: max(3rem, env(safe-area-inset-top)); }
+.evento-escolha .evento-texto { max-width: 104rem; }
+.evento-escolha .evento-texto p { font-size: calc(2.8rem * var(--escala-texto)); }
+.evento-escolha .mao { margin-top: auto; }
+.evento .carta-categoria, .recompensa .carta-categoria, .batalha .carta-categoria { display: none; }
+.evento .carta { width: 34rem; min-height: 36rem; font-size: calc(2.5rem * var(--escala-texto)); }
+.evento-reler { display: none; }
+
+/* ---------- novidades e avisos */
+.chip-pouco { color: #ffb59a; }
+.chip-pouco .icone { color: #ffb59a; }
+.lugar small { padding: .1rem .8rem .3rem; border-radius: .4rem; background: var(--dourado); color: var(--tinta); font: 700 max(1.9rem, 12px)/1.2 var(--corpo); }
+.bolsa b { font-size: 3.4rem; font-variant-numeric: tabular-nums; }
+.painel-meio { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+.painel-meio .abas { margin: 0; flex-wrap: nowrap; }
+.painel-meio .chip { margin-left: auto; }
+.acampamento-objetivo { max-width: 90rem; margin-top: -6rem; pointer-events: none; }
+.acampamento-objetivo p { margin-top: 1rem; font-size: calc(2.8rem * var(--escala-texto)); color: var(--pergaminho-suave); text-shadow: 0 .2rem 1rem #000; }
+
+/* ---------- preparação */
+.preparacao { background: linear-gradient(0deg, rgba(8, 5, 9, .9), rgba(8, 5, 9, .5) 50%, rgba(8, 5, 9, .75)); justify-content: space-between; gap: 2rem; }
+.preparo-topo { text-align: center; align-self: center; max-width: 120rem; }
+.preparo-topo p { margin-top: 1.4rem; font-size: calc(3.2rem * var(--escala-texto)); text-wrap: pretty; text-shadow: 0 .2rem 1rem #000; }
+.preparo-gente { display: flex; justify-content: center; gap: 3.6rem; }
+.preparo-gente li { width: 20rem; display: flex; flex-direction: column; align-items: center; gap: .8rem; text-align: center; }
+.preparo-gente .retrato { width: 20rem; height: 20rem; }
+.preparo-gente strong { font: 700 3.2rem/1.1 var(--titulo); }
+.preparo-gente .medidor { width: 100%; }
+.preparo-gente .medidor i { background: #c83a26; }
+.preparo-gente em { font-style: normal; font-weight: 700; color: #ffb59a; font-size: var(--t-pequeno); }
+.preparacao > .motivo { text-align: center; }
+.preparo-baixo { display: flex; justify-content: center; align-items: stretch; gap: 1.6rem; }
+.preparo-baixo .opcao .icone { color: var(--dourado); }
+.preparo-baixo .botao { padding-left: 4rem; padding-right: 4rem; }
+.escalar .retrato { width: 8rem; height: 8rem; }
+.painel .escalacao { display: grid; grid-template-columns: repeat(auto-fill, minmax(56rem, 1fr)); }
+.painel .opcoes { grid-template-columns: 1fr 1fr; }
+.painel .opcoes-linha { grid-template-columns: 1fr 1fr 1fr; }
+
+/* ---------- batalha: a Ronda em resumo */
+.batalha-baixo { margin-top: auto; display: grid; grid-template-columns: 36rem 1fr 36rem; align-items: end; gap: 2.6rem; }
+.batalha-resumo { justify-self: start; width: 32rem; min-height: var(--toque); padding: 1.2rem 1.4rem; margin: 0 0 0 -1.4rem; border: 0; border-radius: .8rem; background: rgba(12, 8, 12, .55); color: var(--pergaminho); font: 700 2.3rem/1.1 var(--corpo); text-align: left; display: grid; gap: 1rem; cursor: pointer; touch-action: manipulation; }
+.batalha-resumo > span { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem 1rem; }
+.batalha-resumo strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.batalha-resumo em { font-style: normal; color: #ffb59a; }
+.batalha-resumo .medidor { grid-column: 1 / -1; }
+.batalha-resumo small { font-size: 2rem; font-weight: 500; color: var(--pergaminho-suave); text-decoration: underline; text-underline-offset: .4rem; }
+.batalha .carta-linhas { font-size: calc(2.3rem * var(--escala-texto)); }
+.batalha .carta-aviso { color: var(--tinta-suave); }
+.batalha .carta:disabled .carta-aviso { color: #7d2115; }
+.batalha-ronda { width: 100%; border-collapse: separate; border-spacing: 1.6rem 1.8rem; table-layout: fixed; font-weight: 700; }
+.batalha-ronda th { text-align: left; }
+.batalha-ronda th small { display: block; color: #f0a08c; }
+
+/* ---------- mapa: só os nomes que contam agora */
+.ponto:not(.ponto-perto, .ponto-aqui, .ponto-rumo) span { display: none; }
+.ponto:not(.ponto-perto, .ponto-aqui, .ponto-rumo) i { opacity: .6; }
+
+/* ---------- celular deitado, o que mudou */
+.compacto .evento-lendo { padding-top: 0; }
+.compacto .evento-lendo .topo, .compacto .evento-escolha .topo { right: max(2rem, env(safe-area-inset-right)); top: max(1.4rem, env(safe-area-inset-top)); }
+.compacto .evento-historia { gap: 1.8rem; }
+.compacto .evento-texto { max-width: 112rem; }
+.compacto .evento-texto p { margin-top: .8rem; font-size: calc(3.1rem * var(--escala-texto)); line-height: 1.28; }
+.compacto .evento-pe { gap: 2.4rem; }
+.compacto .conversa { gap: 1.8rem; }
+.compacto .conversa strong { font-size: 3rem; margin-bottom: .2rem; }
+.compacto .conversa p { font-size: calc(2.8rem * var(--escala-texto)); }
+.compacto .falante, .compacto .retrato.falante { width: 13rem; }
+.compacto .retrato.falante:not(.retrato-pintado) { height: 13rem; }
+.compacto .evento-escolha .evento-texto { max-width: 78rem; min-height: 8.4rem; }
+.compacto .evento-escolha .evento-texto p { display: none; }
+.compacto .evento-escolha .mao { gap: 1.6rem; margin: auto 0; align-items: stretch; }
+.compacto .evento-reler { display: inline-flex; align-self: flex-start; position: absolute; left: max(2rem, env(safe-area-inset-left)); bottom: max(1.2rem, env(safe-area-inset-bottom)); }
+.compacto .evento .carta { width: min(36rem, 30vw); min-height: 27rem; padding: 1.2rem 1.4rem 1.4rem; gap: .6rem; font-size: calc(2.6rem * var(--escala-texto)); }
+.compacto .evento .carta .carta-nome { font-size: 3.3rem; }
+.compacto .evento .carta .icone { width: 6rem !important; height: 6rem !important; }
+.compacto .recompensa .carta { width: 28rem; min-height: 23rem; padding: .8rem 1rem 1rem; gap: .4rem; font-size: calc(2.3rem * var(--escala-texto)); }
+.compacto .recompensa .carta .icone { width: 5.4rem !important; height: 5.4rem !important; }
+.compacto .recompensa .mao { gap: 1.2rem; }
+.compacto .acampamento-objetivo { max-width: 60rem; margin-top: -7rem; }
+.compacto .acampamento-objetivo p { font-size: calc(2.4rem * var(--escala-texto)); margin-top: .4rem; }
+/* em duas colunas à esquerda: em fileira embaixo, os botões cobririam quem senta em volta do fogo */
+.compacto .lugares { position: static; width: fit-content; aspect-ratio: auto; transform: none; margin-top: auto; display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: .8rem; }
+.compacto .lugares .lugar { position: static; transform: none; font-size: 2.8rem; padding: 0 1.6rem .2rem 1.2rem; }
+.compacto .acampamento-baixo .botao-simples .icone { display: none; }
+.compacto .painel-topo { padding: .8rem 1.4rem .6rem 2.4rem; }
+.compacto .painel-topo h2 { font-size: 3.6rem; }
+.compacto .painel-corpo { padding: .8rem 2.4rem 2rem; }
+.compacto .painel-meio { gap: 1rem; }
+.compacto .painel-meio .abas button { font-size: 2.4rem; padding: 0 1.4rem; }
+.compacto .preparo-topo p { font-size: calc(2.7rem * var(--escala-texto)); margin-top: .6rem; }
+.compacto .preparo-gente { gap: 2.4rem; }
+.compacto .preparo-gente li { width: 15rem; gap: .5rem; }
+.compacto .preparo-gente .retrato { width: 14rem; height: 14rem; }
+.compacto .preparo-gente strong { font-size: 2.6rem; }
+.compacto .preparo-baixo { gap: 1rem; }
+.compacto .batalha-baixo { grid-template-columns: min(25rem, 19vw) 1fr min(21rem, 15vw); gap: 1.2rem; }
+.compacto .batalha-resumo { width: min(25rem, 19vw); padding: .7rem 1rem; margin-left: -1rem; gap: .5rem; font-size: 2.1rem; }
+.compacto .batalha-resumo > span { column-gap: .4rem; }
+.compacto .batalha-resumo .medidor { height: .8rem; }
+.compacto .batalha-resumo small { font-size: 2.15rem; }
+.compacto .batalha .mao { min-height: 21rem; gap: 1rem; }
+.compacto .batalha .carta-pequena { width: min(25rem, 18.4vw); min-height: 21rem; padding: .6rem .8rem .8rem; gap: .3rem; border-width: .4rem; line-height: 1.12; }
+.compacto .batalha .carta-pequena .carta-linhas, .compacto .batalha .carta-aviso { font-size: 2.2rem; }
+.compacto .batalha .carta-pequena .carta-nome { font-size: 2.7rem; }
+.compacto .batalha .carta-pequena .icone { width: 4.6rem !important; height: 4.6rem !important; }
+.compacto .batalha .carta-pequena .carta-aviso { padding-top: .2rem; }
+.compacto .batalha-vez { font-size: 2.2rem; }
 
 .girar { display: none; }
 @media (orientation: portrait) and (max-width: 820px) {
@@ -332,7 +385,6 @@ ul, ol { list-style: none; }
 .folha-rolo { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 2.4rem; padding-bottom: 2.4rem; mask-image: linear-gradient(#000 calc(100% - 3.6rem), transparent); }
 
 /* as pinturas têm muito detalhe: o texto solto ganha uma sombra larga por trás */
-.menu::before, .evento::before, .acampamento::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.menu::before, .acampamento::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 .menu::before { background: linear-gradient(90deg, rgba(6, 8, 14, .82), rgba(6, 8, 14, .5) 26%, transparent 48%); }
-.evento::before { background: radial-gradient(90rem 42rem at 0 0, rgba(6, 8, 14, .8), transparent), linear-gradient(0deg, rgba(6, 8, 14, .8), transparent 38%); }
-.acampamento::before { background: radial-gradient(70rem 26rem at 0 0, rgba(6, 8, 14, .8), transparent); }
+.acampamento::before { background: radial-gradient(140rem 34rem at 0 0, rgba(6, 8, 14, .9), rgba(6, 8, 14, .6) 45%, transparent); }
