@@ -147,7 +147,7 @@ const lugarPintado = (id: Lugar) => (o: OpcoesCena): Cena => {
       { depois: img, y: 560, h: 200, prof: 12, cor: o.noite ? '#8fa3b6' : '#d9b48a', forca: 0.22 },
       { depois: img, y: 1000, h: 260, prof: 8.6, cor: o.noite ? '#4a5866' : '#a07a58', forca: 0.2 },
     ],
-    tropa: { depois: img, x: 850, y: 745, passo: false, escala: 0.72, espaco: 150, cor: o.noite ? [0.62, 0.66, 0.74] : [0.95, 0.85, 0.78] },
+    tropa: { depois: img, x: 900, y: 745, passo: false, escala: 0.72, espaco: 180, cor: o.noite ? [0.62, 0.66, 0.74] : [0.95, 0.85, 0.78] },
     olhos: o.noite ? [{ depois: img, x: 1190, y: 500, s: 3.2, fase: 0.2 }, { depois: img, x: 1850, y: 560, s: 3.6, fase: 0.6 }] : [],
     pontos: o.noite && !chuva ? [{ depois: img, tipo: 'vagalumes', n: 16, x: 1200, y: 760, w: 1300, h: 240 }] : [],
     chuva,
@@ -246,7 +246,7 @@ const lugar = (id: Lugar) => (o: OpcoesCena): Cena => {
       { img: 'capim-frio', prof: 8.6, vento: [0.006, 0.06, 0.16], cor: o.noite ? undefined : [1.9, 1.1, 0.8] },
     ],
     nevoas: [{ depois: img, y: 640, h: 230, prof: 11, cor: o.noite ? '#8fb0b6' : '#e2a068', forca: 0.3 }],
-    tropa: { depois: img, x: 850, y: 712, passo: false, escala: 0.8, espaco: 165 },
+    tropa: { depois: img, x: 900, y: 712, passo: false, escala: 0.8, espaco: 200 },
     olhos: o.noite ? [{ depois: img, x: 1190, y: 632, s: 3.4, fase: 0.2 }, { depois: img, x: 1800, y: 640, s: 3.8, fase: 0.6 }] : [],
     pontos: o.noite && !chuva ? [{ depois: img, tipo: 'vagalumes', n: 16, x: 1200, y: 690, w: 1300, h: 170 }] : [],
     chuva,
@@ -279,7 +279,7 @@ const viagem = (o: OpcoesCena): Cena => ({
     { img: 'viagem-capim', prof: 8, corre: 0.13, vento: [0.005, 0.08, 0.14] },
   ],
   nevoas: [{ depois: 'viagem-chao', y: 800, h: 200, prof: 11, cor: o.noite ? '#a7a294' : '#f0b070', forca: 0.3 }],
-  tropa: { depois: 'viagem-chao', x: 1330, y: 872, passo: true, escala: 1, espaco: 235 },
+  tropa: { depois: 'viagem-chao', x: 1420, y: 872, passo: true, escala: 1, espaco: 262 },
 })
 
 export type NomeCena = 'menu' | 'criacao' | 'acampamento' | 'mapa' | 'viagem' | `lugar:${Lugar}` | `batalha:${Lugar}`

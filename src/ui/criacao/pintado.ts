@@ -104,12 +104,14 @@ function nomeCabeca({ corpo, cabelo, cobertura }: Aparencia) {
   return `cabeca-${corpo}-${cabelo === 'raspado' && cobertura === 'chapeu' ? 'curto' : cabelo}-${cobertura}`
 }
 
+const coresDe = (a: Aparencia) => [PELES[a.pele]!.cor, CORES_CABELO[a.corCabelo]!.cor, ROUPAS[a.roupa]!.cor].map(rgb)
+
 async function pecas(classe: ClasseInicial, a: Aparencia) {
   const nCorpo = `corpo-${classe}-${a.corpo}`, nCabeca = nomeCabeca(a), nBarba = `barba-${a.barba}`
   const corpo = CORPOS[nCorpo], cabeca = CABECAS[nCabeca]
   const barba = a.corpo === 'homem' && a.barba !== 'nenhuma' ? BARBAS[nBarba] : undefined
   if (!corpo || !cabeca) return null
-  const cores = [PELES[a.pele]!.cor, CORES_CABELO[a.corCabelo]!.cor, ROUPAS[a.roupa]!.cor].map(rgb)
+  const cores = coresDe(a)
   // na gola aberta a cabeça volta por cima, sem o pescoço dela; o xale fica atrás da gola e só o rosto volta
   const xale = a.cobertura === 'xale', { aberta } = corpo
   const [telaCorpo, telaCabeca, telaFrente, telaBarba] = await Promise.all([
@@ -169,6 +171,40 @@ export async function pintarRetrato(classe: ClasseInicial, aparencia: Aparencia,
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = tamanho
     juntar(canvas.getContext('2d')!, p, tamanho / 2 - corpo.x * k, (cabeca.y * corpo.cabeca - corpo.y) * k + tamanho * 0.02, k)
+    return canvas
+  } catch {
+    return null
+  }
+}
+
+const MONTADO = MEDIDAS.montado as unknown as { montado: Peca; 'montado-lanca': Peca; sobe: readonly number[] }
+/** Tamanho da cabeça do jogador em cima do cavalo. */
+const CABECA_MONTADA = 0.228
+
+/** O personagem a cavalo, em uma folha de 8 quadros de passo como a das outras tropas. Null quando falta a pintura. */
+export async function pintarMontado(classe: ClasseInicial, a: Aparencia): Promise<HTMLCanvasElement | null> {
+  try {
+    const nome = classe === 'lanceiro' ? 'montado-lanca' : 'montado', p = MONTADO[nome]
+    const r = await pecas(classe, a)
+    if (!r) return null
+    // a cabeça vai inteira, com o pescoço, porque a capa cobre a emenda
+    const [folha, telaCabeca] = await Promise.all([pintar(nome, p, coresDe(a)), pintar(nomeCabeca(a), r.cabeca, coresDe(a))])
+    const canvas = document.createElement('canvas')
+    canvas.width = p.w
+    canvas.height = p.h
+    const c = canvas.getContext('2d')!, k = CABECA_MONTADA, { cabeca, barba, telaBarba } = r
+    c.imageSmoothingQuality = 'high'
+    MONTADO.sobe.forEach((sobe, i) => {
+      const x = (i * p.w) / 8 + p.x - cabeca.x * k, y = p.y + 8 - sobe - cabeca.y * k
+      c.drawImage(telaCabeca, x, y, cabeca.w * k, cabeca.h * k)
+      if (telaBarba && barba && cabeca.boca)
+        c.drawImage(telaBarba, x + (cabeca.boca.x - barba.x) * k, y + (cabeca.boca.y - barba.y) * k, barba.w * k, barba.h * k)
+    })
+    c.drawImage(folha, 0, 0)
+    // a mesma luz de lua das outras tropas
+    c.globalCompositeOperation = 'source-atop'
+    c.fillStyle = 'rgba(8,12,30,0.16)'
+    c.fillRect(0, 0, p.w, p.h)
     return canvas
   } catch {
     return null

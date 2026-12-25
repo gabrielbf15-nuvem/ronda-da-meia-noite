@@ -72,10 +72,10 @@
   "escala": 3.1
  },
  "classe-lanceiro-montado": {
-  "w": 672,
-  "h": 638,
-  "pe": 0.443,
-  "escala": 2.8
+  "w": 1160,
+  "h": 1100,
+  "pe": 0.459,
+  "escala": 4.365
  },
  "criatura-lobisomem": {
   "w": 919,
@@ -102,9 +102,9 @@
   "escala": 5.556
  },
  "criatura-cavaleiro-sem-rosto": {
-  "w": 1292,
+  "w": 1321,
   "h": 1050,
-  "pe": 0.539,
+  "pe": 0.542,
   "escala": 4.008
  },
  "criatura-esquecidos": {

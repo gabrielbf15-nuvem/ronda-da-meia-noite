@@ -198,7 +198,7 @@ export function por(m: THREE.Mesh, x: number, y: number, w: number, h: number, p
 export interface Medida { w: number; h: number; pe: number; escala: number }
 /** Figura pronta: `pe` é a posição do pé em fração da largura. */
 export interface Roupa { canvas: HTMLCanvasElement; pe: number; escala: number }
-interface Tropeiro { malha: THREE.Mesh; fase: number; passo: boolean }
+interface Tropeiro { malha: THREE.Mesh; fase: number; passo: boolean; eu: boolean }
 
 /** O palco único, atrás de todas as telas. */
 export class Palco {
@@ -493,7 +493,7 @@ export class Palco {
     m.uniforms.quadro!.value.set(0.125, 0, 1 / 8, 1)
     if (silhueta) m.uniforms.cor!.value.setRGB(0.1, 0.1, 0.14)
     const malha = quadro(m, x, y, 360 * s, 400 * s, prof, 0.5, 0.95)
-    this.tropa.push({ malha, fase, passo })
+    this.tropa.push({ malha, fase, passo, eu: img === 'tropa-eu' })
     return malha
   }
 
@@ -512,7 +512,11 @@ export class Palco {
   montar(folha: HTMLCanvasElement) {
     const t = new THREE.CanvasTexture(folha)
     t.premultiplyAlpha = true
+    t.anisotropy = 4
+    const velha = this.texturas.get('tropa-eu')
     this.texturas.set('tropa-eu', t)
+    for (const c of this.tropa) if (c.eu) (c.malha.material as THREE.ShaderMaterial).uniforms.mapa!.value = t
+    velha?.dispose()
   }
 
   private camada(c: Camada, t: THREE.Texture) {

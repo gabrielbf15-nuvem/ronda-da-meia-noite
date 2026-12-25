@@ -8,7 +8,7 @@ import type { Acao, Campanha, LocalId, NivelId, Perfil } from '../engine/tipos'
 import { nuvem, usarNuvem } from '../nuvem'
 import { Botao, usarConfiguracoes } from './comum'
 import { CriarPersonagem, desenharMontado, desenharPersonagem } from './criacao'
-import { pintarPersonagem } from './criacao/pintado'
+import { pintarMontado, pintarPersonagem } from './criacao/pintado'
 import { Menu } from './menu'
 import { PainelNuvem } from './nuvem'
 import { Acampamento } from './telas/Acampamento'
@@ -115,6 +115,9 @@ export function App() {
     let vale = true
     void pintarPersonagem(classe, aparencia).then((f) => {
       if (vale && f) palco.vestir(id, f)
+    })
+    void pintarMontado(classe, aparencia).then((f) => {
+      if (vale && f) palco.montar(f)
     })
     return () => {
       vale = false
