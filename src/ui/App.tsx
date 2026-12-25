@@ -8,6 +8,7 @@ import type { Acao, Campanha, LocalId, NivelId, Perfil } from '../engine/tipos'
 import { nuvem, usarNuvem } from '../nuvem'
 import { Botao, usarConfiguracoes } from './comum'
 import { CriarPersonagem, desenharMontado, desenharPersonagem } from './criacao'
+import { pintarPersonagem } from './criacao/pintado'
 import { Menu } from './menu'
 import { PainelNuvem } from './nuvem'
 import { Acampamento } from './telas/Acampamento'
@@ -107,8 +108,17 @@ export function App() {
   const chaveEu = eu?.aparencia ? JSON.stringify([eu.id, eu.classe, eu.aparencia]) : ''
   useEffect(() => {
     if (!palco || !eu?.aparencia) return
-    palco.vestir(eu.id, desenharPersonagem(eu.classe as ClasseInicial, eu.aparencia))
-    palco.montar(desenharMontado(eu.classe as ClasseInicial, eu.aparencia))
+    const { id, aparencia } = eu, classe = eu.classe as ClasseInicial
+    palco.vestir(id, desenharPersonagem(classe, aparencia))
+    palco.montar(desenharMontado(classe, aparencia))
+    // a pintura demora a baixar: até lá, ou se faltar, vale o desenho
+    let vale = true
+    void pintarPersonagem(classe, aparencia).then((f) => {
+      if (vale && f) palco.vestir(id, f)
+    })
+    return () => {
+      vale = false
+    }
     // só refaz quando a figura muda, não a cada ação da campanha
   }, [palco, chaveEu])
 
@@ -220,7 +230,7 @@ export function App() {
       {nuvem && estadoNuvem && !jogo && nuvemAberta && <PainelNuvem nuvem={nuvem} estado={estadoNuvem} aoFechar={() => setNuvemAberta(false)} />}
       {jogo && (
         <JogoContexto.Provider value={jogo}>
-          {destino ? <Viagem destino={destino} aoChegar={() => setDestino(null)} /> : <Tela fase={jogo.c.fase} />}
+          {destino ? <Viagem destino={destino} aoChegar={() => setDestino(null)} /> : <Tela key={jogo.c.evento?.id} fase={jogo.c.fase} />}
         </JogoContexto.Provider>
       )}
       <div className="aviso" role="status">{aviso && <span key={aviso.n}>{aviso.texto}</span>}</div>
