@@ -4,7 +4,9 @@ import { CORES_CABELO, PELES, ROUPAS, type Figura } from './figura'
 
 /**
  * O personagem do jogador em pintura. São duas peças: a cabeça (cabelo e cobertura) por trás e o corpo da classe por cima,
- * com o lenço escondendo a emenda. Cada peça tem uma máscara `-cor`: vermelho é pele, verde é cabelo e azul é pano.
+ * com o lenço escondendo a emenda. Corpo de gola aberta traz o próprio pescoço: ali a cabeça entra sem o dela, e por cima.
+ * Cada peça tem uma máscara `-cor`: vermelho é pele, verde é cabelo e azul é pano. A transparência dela, de 255 (fora) a 128
+ * (dentro), marca o pescoço da cabeça e, no corpo, a parte do pescoço que passa por trás do queixo.
  */
 interface Peca {
   w: number
@@ -21,6 +23,8 @@ interface Corpo extends Peca {
   altura: number
   /** Tamanho da cabeça neste corpo. */
   cabeca: number
+  /** Gola aberta: o pescoço que aparece é o do corpo. */
+  aberta?: boolean
 }
 interface Cabeca extends Peca {
   boca?: { x: number; y: number }
@@ -57,13 +61,18 @@ function baixar(arquivo: string) {
   return p
 }
 
-const NOITE = 0.78
+/** Escurece a cor da lista até a luz da noite. Cor muito clara escurece mais, senão o brilho estoura em branco. */
+const noite = (cor: Rgb) => Math.min(0.78, 168 / Math.max(...cor))
+/** O que tirar de uma peça: nada, o pescoço marcado na máscara, ou tudo menos a pele do rosto. */
+type Corte = 'inteira' | 'semPescoco' | 'soRosto'
 /** Troca as cores de uma peça e devolve a tela pronta. */
-async function pintar(arquivo: string, { luz }: Peca, cores: readonly Rgb[]): Promise<HTMLCanvasElement> {
+async function pintar(arquivo: string, { luz }: Peca, cores: readonly Rgb[], corte: Corte = 'inteira'): Promise<HTMLCanvasElement> {
   const [base, mascara] = await Promise.all([baixar(arquivo), baixar(`${arquivo}-cor`)])
   const saida = new ImageData(new Uint8ClampedArray(base.data), base.width, base.height)
-  const d = saida.data, m = mascara.data
+  const d = saida.data, m = mascara.data, luzes = cores.map(noite)
   for (let i = 0; i < d.length; i += 4) {
+    if (corte !== 'inteira') d[i + 3]! *= Math.max(0, 1 - (255 - m[i + 3]!) / 127)
+    if (corte === 'soRosto') d[i + 3]! *= m[i]! / 255
     if (!d[i + 3]) continue
     const r = d[i]!, g = d[i + 1]!, b = d[i + 2]!
     const claro = 0.3 * r + 0.59 * g + 0.11 * b
@@ -73,7 +82,7 @@ async function pintar(arquivo: string, { luz }: Peca, cores: readonly Rgb[]): Pr
       if (q < 0.02) continue
       const t = claro / luz[k]!, cor = cores[k]!
       // um pouco mais escuro que a cor da lista, que é a luz da noite; o que passa da média puxa para o branco e guarda o brilho
-      const brilho = Math.max(0, t - 1.1) * 0.16, tom = Math.min(t, 1.5) * NOITE
+      const brilho = Math.max(0, t - 1.1) * 0.16, tom = Math.min(t, 1.5) * luzes[k]!
       nr += (cor[0] * tom + (255 - cor[0]) * brilho - nr) * q
       ng += (cor[1] * tom + (255 - cor[1]) * brilho - ng) * q
       nb += (cor[2] * tom + (255 - cor[2]) * brilho - nb) * q
@@ -101,10 +110,15 @@ async function pecas(classe: ClasseInicial, a: Aparencia) {
   const barba = a.corpo === 'homem' && a.barba !== 'nenhuma' ? BARBAS[nBarba] : undefined
   if (!corpo || !cabeca) return null
   const cores = [PELES[a.pele]!.cor, CORES_CABELO[a.corCabelo]!.cor, ROUPAS[a.roupa]!.cor].map(rgb)
-  const [telaCorpo, telaCabeca, telaBarba] = await Promise.all([
-    pintar(nCorpo, corpo, cores), pintar(nCabeca, cabeca, cores), barba ? pintar(nBarba, barba, cores) : null,
+  // na gola aberta a cabeça volta por cima, sem o pescoço dela; o xale fica atrás da gola e só o rosto volta
+  const xale = a.cobertura === 'xale', { aberta } = corpo
+  const [telaCorpo, telaCabeca, telaFrente, telaBarba] = await Promise.all([
+    pintar(nCorpo, corpo, cores, aberta && xale ? 'semPescoco' : 'inteira'),
+    pintar(nCabeca, cabeca, cores, aberta && !xale ? 'semPescoco' : 'inteira'),
+    aberta && xale ? pintar(nCabeca, cabeca, cores, 'soRosto') : null,
+    barba ? pintar(nBarba, barba, cores) : null,
   ])
-  return { corpo, cabeca, barba, telaCorpo, telaCabeca, telaBarba }
+  return { corpo, cabeca, barba, telaCorpo, telaCabeca, telaFrente: telaFrente ?? (aberta ? telaCabeca : null), telaBarba }
 }
 type Pecas = NonNullable<Awaited<ReturnType<typeof pecas>>>
 
@@ -112,10 +126,18 @@ type Pecas = NonNullable<Awaited<ReturnType<typeof pecas>>>
 function juntar(c: CanvasRenderingContext2D, p: Pecas, x: number, y: number, k: number) {
   const kc = k * p.corpo.cabeca, cx = x + p.corpo.x * k - p.cabeca.x * kc, cy = y + p.corpo.y * k - p.cabeca.y * kc
   c.imageSmoothingQuality = 'high'
-  c.drawImage(p.telaCabeca, cx, cy, p.cabeca.w * kc, p.cabeca.h * kc)
-  if (p.telaBarba && p.barba && p.cabeca.boca)
-    c.drawImage(p.telaBarba, cx + (p.cabeca.boca.x - p.barba.x) * kc, cy + (p.cabeca.boca.y - p.barba.y) * kc, p.barba.w * kc, p.barba.h * kc)
+  const cabeca = (tela: HTMLCanvasElement) => c.drawImage(tela, cx, cy, p.cabeca.w * kc, p.cabeca.h * kc)
+  const barba = () => {
+    if (p.telaBarba && p.barba && p.cabeca.boca)
+      c.drawImage(p.telaBarba, cx + (p.cabeca.boca.x - p.barba.x) * kc, cy + (p.cabeca.boca.y - p.barba.y) * kc, p.barba.w * kc, p.barba.h * kc)
+  }
+  cabeca(p.telaCabeca)
+  if (!p.telaFrente) barba()
   c.drawImage(p.telaCorpo, x, y, p.corpo.w * k, p.corpo.h * k)
+  if (p.telaFrente) {
+    cabeca(p.telaFrente)
+    barba()
+  }
 }
 
 /** A figura inteira, virada para a direita e com os pés na base. Null quando falta a pintura: aí vale o desenho de figura.ts. */
