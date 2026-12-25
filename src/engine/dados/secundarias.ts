@@ -53,11 +53,11 @@ const cenas: Evento[] = [
       op('puxarCavalo', 'Tirar o cavalo de cima', 'sobrevivencia', 'incomum', 'rope-coil',
         ['Cansa a Ronda', 'Pode escurecer antes'], [
           d(3, 'Corda, ombro e um palavrão por palmo. A perna sai torta, mas sai. Quando a noite cai, a sanga já ficou longe.', [atr('todos', 'energia', -12), rep('povo', 8), bem('posteiro'), nomeDoCachorro], { com: ['domador', 2] }),
-          d(2, 'O cavalo sai. O sol também. Na beira da sanga, uns vultos se levantam da água, um por um.', [atr('todos', 'energia', -8), rep('povo', 8), bem('posteiro'), nomeDoCachorro, batalha('poraoDaEstancia')]),
+          d(2, 'O cavalo sai. O sol também. Na beira da sanga, uns vultos se levantam da água, um por um.', [atr('todos', 'energia', -8), rep('povo', 8), bem('posteiro'), nomeDoCachorro, batalha('mortosDaSanga')]),
         ]),
       op('esperarOsOutros', 'Esperar os que voltam', 'combate', 'incomum', 'campfire',
         ['Batalha certa', 'Anselmo guarda uma prata para isso'], [
-          d(1, 'Vocês acendem um fogo e formam em volta do velho. O cachorro escolhe o lugar dele na linha, sem ninguém mandar.', [rec('prata', 1), conf(4), bem('posteiro'), nomeDoCachorro, batalha('poraoDaEstancia')]),
+          d(1, 'Vocês acendem um fogo e formam em volta do velho. O cachorro escolhe o lugar dele na linha, sem ninguém mandar.', [rec('prata', 1), conf(4), bem('posteiro'), nomeDoCachorro, batalha('mortosDaSanga')]),
         ]),
       op('soOCachorro', 'Levar só o cachorro', 'destino', 'amaldicoada', 'run',
         ['Sai antes de escurecer', 'O velho fica'], [
@@ -122,11 +122,11 @@ const cenas: Evento[] = [
       op('perguntarDaJanta', 'Perguntar do prato', 'narrativa', 'rara', 'conversation',
         ['Só a filha sabe a resposta', 'Pode não bastar'], [
           d(3, '— O que a tua mãe botou na mesa? Uma diz feijão, sem piscar. A outra começa a chorar: — Ela nunca tira o meu prato. A primeira sorri com dentes demais e sobe numa árvore sem usar as mãos.', [atr('todos', 'sanidade', -3), bem('zulmira'), agendar('anaNoPortao', 0)], { com: ['benzedeira', 2] }),
-          d(2, 'As duas acertam a resposta. Só que uma continua sorrindo depois que a conversa acaba.', [bem('zulmira'), agendar('anaNoPortao', 0), batalha('bruxaDaMata')]),
+          d(2, 'As duas acertam a resposta. Só que uma continua sorrindo depois que a conversa acaba.', [bem('zulmira'), agendar('anaNoPortao', 0), batalha('outraAna')]),
         ]),
       op('soltarAsMaos', 'Separar as duas', 'combate', 'incomum', 'bowie-knife',
         ['Batalha certa', 'Acaba com a dúvida'], [
-          d(1, 'No instante em que as mãos se soltam, uma delas esquece como é que gente fica em pé.', [bem('zulmira'), agendar('anaNoPortao', 0), batalha('bruxaDaMata')]),
+          d(1, 'No instante em que as mãos se soltam, uma delas esquece como é que gente fica em pé.', [bem('zulmira'), agendar('anaNoPortao', 0), batalha('outraAna')]),
         ]),
       op('levarAsDuas', 'Levar as duas para casa', 'destino', 'amaldicoada', 'crossroad',
         ['Ninguém precisa escolher', 'Uma delas não é gente'], [
@@ -153,6 +153,8 @@ const cenas: Evento[] = [
 
   // -------------------------------------------------------------- acampamento farroupilha
   { id: 'cartasDosMortos', titulo: 'As Cartas dos Mortos', tipo: 'secundaria',
+    // Quem vendeu o acampamento aos imperiais não encontra mais o sargento.
+    se: [{ tipo: 'marca', marca: 'traiuFarrapos', ausente: true }],
     texto: 'O sargento Valério abre um saco de couro em cima do tambor. São dezoito cartas, escritas na véspera da batalha por quem não sabia que era véspera. Nenhuma foi entregue.',
     fala: valerio('— Os nomes eu chamo todo dia. Mas carta não se entrega gritando.'),
     escolhas: [
@@ -178,7 +180,7 @@ const cenas: Evento[] = [
           d(1, 'Tomás guarda a carta no poncho sem abrir. — Tem coisa que a gente já sabe de cor — ele diz.', [conf(8)]),
         ]),
       op('quebrarLacre', 'Quebrar o lacre', 'destino', 'epica', 'envelope',
-        ['Desobedece Tomás', 'Revela uma pista dele'], [
+        ['Desobedece a Tomás', 'Revela uma pista dele'], [
           d(1, '"Se ainda estás com medo, lembra que eles também estão. Vai." Não há assinatura. Tomás não pergunta o que dizia. Só monta e vai na frente.', [pista('tomas'), conf(-4)]),
         ]),
       op('guardarCarta', 'Guardar no saco', 'estrategia', 'incomum', 'knapsack',
@@ -200,7 +202,7 @@ const cenas: Evento[] = [
           d(1, 'Ela escuta com a cabeça inclinada. — Agora lê o que está escrito — ela diz. E tu lês.', [carta('cartaDaViuva'), rep('povo', 6), atr('todos', 'sanidade', -4), bem('valerio')]),
         ]),
       op('largarNaPorta', 'Deixar tudo com ela', 'destino', 'amaldicoada', 'run',
-        ['Dezoito cartas a menos na mala', 'Ela que se arranje'], [
+        ['Um saco a menos na mala', 'Ela que se arranje'], [
           d(1, 'Ela fica na porta com o saco nos braços, procurando o nome dele num papel que não sabe ler. Vocês não olham para trás.', [conf(-7), rep('povo', -5), mal('valerio')]),
         ]),
     ] },
@@ -277,7 +279,7 @@ const cenas: Evento[] = [
         ]),
       op('deixarOSino', 'Deixar o sino como está', 'destino', 'amaldicoada', 'church',
         ['Não mexe com o passado dos outros', 'Ele vai continuar tocando'], [
-          d(1, '— Talvez seja melhor — diz Honório, sem acreditar. De longe, vocês ouvem a primeira badalada da noite. Sem badalo, parece um soluço.', [atr('todos', 'coragem', -5), mal('honorio')]),
+          d(1, '— Talvez seja melhor — diz Honório, sem acreditar. De longe, vocês ainda ouvem o sino. Sem badalo, parece um soluço.', [atr('todos', 'coragem', -5), mal('honorio')]),
         ]),
     ] },
   { id: 'caixaDoPadre', titulo: 'A Caixa do Outro Padre', tipo: 'secundaria',
@@ -285,8 +287,8 @@ const cenas: Evento[] = [
     escolhas: [
       op('absolverPadre', 'Dar a absolvição', 'narrativa', 'rara', 'prayer',
         ['Pode dar paz a ele', 'Pode não ser o que ele quer'], [
-          d(3, 'Honório reza a parte que dói. O outro padre escuta até o fim, pega a trança com cuidado e se desfaz em cheiro de vela.', [atr('todos', 'corrupcao', -4), bem('honorio'), agendar('cordaDoSino', 0)], { com: ['missioneiro', 3] }),
-          d(2, 'Ele escuta até a palavra perdão. Essa, ele não aceita. E não veio sozinho.', [bem('honorio'), agendar('cordaDoSino', 0), batalha('poraoDaEstancia')]),
+          d(3, 'Honório reza a parte que dói. O outro padre escuta até o fim, passa a mão na trança com cuidado e se desfaz em cheiro de vela.', [atr('todos', 'corrupcao', -4), bem('honorio'), agendar('cordaDoSino', 0)], { com: ['missioneiro', 3] }),
+          d(2, 'Ele escuta até a palavra perdão. Essa, ele não aceita. E não veio sozinho.', [bem('honorio'), agendar('cordaDoSino', 0), batalha('ultimoBanco')]),
         ]),
       op('lerCartaDeAmor', 'Ler a carta que ele não mandou', 'sobrenatural', 'epica', 'envelope',
         ['Evita a batalha', 'Custa sanidade'], [
@@ -298,12 +300,12 @@ const cenas: Evento[] = [
         ]),
     ] },
   { id: 'cordaDoSino', titulo: 'A Corda do Sino', tipo: 'secundaria',
-    texto: 'O badalo está de volta no lugar. Honório segura a corda e não puxa. Amarrou nela a trança, com um nó de quem nunca tinha feito uma trança.',
+    texto: 'O badalo está de volta no lugar. Honório segura a corda e não puxa. Amarrou nela a trança que estava na caixa, com um nó de quem tem medo de apertar.',
     fala: honorio('— Toquem vocês. Eu ainda estou aprendendo a não ter medo.'),
     escolhas: [
       op('tocarPorEla', 'Tocar por ela', 'sobrenatural', 'epica', 'ringing-bell',
         ['Ganha o Toque de Finados', 'Uma carta de batalha épica'], [
-          d(1, 'Uma badalada só, comprida. No campo, muito longe, um choro para no meio e escuta.', [carta('toqueDeFinados')]),
+          d(1, 'Uma badalada só, comprida. No campo, até muito longe, tudo o que andava para e escuta.', [carta('toqueDeFinados')]),
         ]),
       op('tocarPelosVivos', 'Tocar pelos vivos', 'narrativa', 'incomum', 'church',
         ['A Ronda recupera a coragem', 'O povo escuta'], [
@@ -347,7 +349,7 @@ const cenas: Evento[] = [
         ]),
       op('dizerOsNomes', 'Dizer os nomes deles', 'narrativa', 'rara', 'scroll-unfurled',
         ['Evita a batalha', 'Consome tempo e sanidade'], [
-          d(1, 'O soldado lê os botões das fardas, o farrapo lê os lenços bordados. Cada nome deita um morto. Quando clareia faltam três, e esses três deitam sozinhos.', [tempo(3), atr('todos', 'sanidade', -7), bem('tregua'), agendar('quarentaCruzes', 0)]),
+          d(1, 'O soldado lê os nomes costurados nas fardas, o farrapo lê os lenços bordados. Cada nome deita um morto. Quando clareia faltam três, e esses três deitam sozinhos.', [tempo(3), atr('todos', 'sanidade', -7), bem('tregua'), agendar('quarentaCruzes', 0)]),
         ]),
     ] },
   { id: 'quarentaCruzes', titulo: 'Quarenta Cruzes Iguais', tipo: 'secundaria', hora: 6,
@@ -391,15 +393,15 @@ const cenas: Evento[] = [
       op('cortarFita', 'Cortar a fita de medir', 'estrategia', 'rara', 'bowie-knife',
         ['Pode evitar a batalha', 'Alguém tem que chegar perto'], [
           d(3, 'Sem a fita, ele olha a cova e já não sabe para quem é. Senta na beirada, com a pá no colo, e espera uma ordem que não vem.', [bem('eulalia'), agendar('centoEDoze', 0)], { com: ['guerrilheiro', 3] }),
-          d(2, 'A fita se enrola no pulso de quem cortou e aperta, tirando a medida.', [atr('aleatorio', 'corrupcao', 7), bem('eulalia'), agendar('centoEDoze', 0), batalha('cavaleiro')]),
+          d(2, 'A fita se enrola no pulso de quem cortou e aperta, tirando a medida.', [atr('aleatorio', 'corrupcao', 7), bem('eulalia'), agendar('centoEDoze', 0), batalha('homemDaFita')]),
         ]),
       op('enfrentarOHomem', 'Mandar que ele pare', 'combate', 'incomum', 'crossed-swords',
         ['Batalha certa', 'Ele cavou a cova de muita gente'], [
-          d(1, 'Ele larga a pá com cuidado, para não estragar. Depois puxa um sabre de dentro da terra.', [bem('eulalia'), agendar('centoEDoze', 0), batalha('cavaleiro')]),
+          d(1, 'Ele larga a pá com cuidado, para não estragar. Depois puxa um sabre de dentro da terra.', [bem('eulalia'), agendar('centoEDoze', 0), batalha('homemDaFita')]),
         ]),
       op('pagarCoveiro', 'Pagar pelo serviço', 'narrativa', 'rara', 'metal-bar',
         ['Custa 1 de prata', 'Evita a batalha'], [
-          d(1, 'Vocês põem a prata na borda da cova e dizem que o serviço está encerrado. Ele confere o peso, faz que sim com a cabeça que não tem e tapa o buraco vazio.', [rec('prata', -1), bem('eulalia'), agendar('centoEDoze', 0)]),
+          d(1, 'Vocês põem a prata na borda da cova e dizem que o serviço está encerrado. Ele confere o peso, faz que sim com o rosto que não tem e tapa o buraco vazio.', [rec('prata', -1), bem('eulalia'), agendar('centoEDoze', 0)]),
         ], { tipo: 'recurso', recurso: 'prata', minimo: 1 }),
     ] },
   { id: 'centoEDoze', titulo: 'Cento e Doze', tipo: 'secundaria', hora: 7,
@@ -501,9 +503,9 @@ export const CENAS_SECUNDARIAS = cenas.map((e) => (SEM_BRIGA.includes(e.id) ? { 
 const AJUDADOS: Record<MissaoId, { nome: string; bem: string; mal: string }> = {
   posteiro: { nome: 'Anselmo, o posteiro',
     bem: 'Anselmo manca, mas ainda sai a campo. Todo fim de tarde olha a estrada, assobia uma vez e fica contente por ninguém vir: quer dizer que o cachorro tem serviço.',
-    mal: 'Encontraram Anselmo na sanga, encostado no salso. Em volta dele o capim estava amassado em círculo, como se um cachorro tivesse deitado ali por muitas noites.' },
+    mal: 'Encontraram Anselmo na sanga, encostado no salso. Em volta dele o capim estava amassado em círculo, como se um cachorro tivesse dado voltas ali até o fim.' },
   zulmira: { nome: 'Dona Zulmira',
-    bem: 'Na vila do Umbu ainda se prega a porta em noite de vento, por costume. A de Zulmira fica aberta. Ana cresceu e tem uma filha que não atende quando chamam: vai ver primeiro quem é.',
+    bem: 'Na vila do Umbu ainda se prega a porta em noite de vento, por costume. A de Zulmira fica aberta. Ana tem uma filha, que não atende quando chamam: vai ver primeiro quem é.',
     mal: 'Zulmira ainda põe o prato na mesa. De manhã, ele aparece vazio e lavado. Ela nunca perguntou por quem.' },
   valerio: { nome: 'Sargento Valério',
     bem: 'Na manhã em que chegou a última resposta, o sargento Valério leu a lista e ninguém respondeu. Ele chorou de alívio, dobrou o papel e foi para casa.',

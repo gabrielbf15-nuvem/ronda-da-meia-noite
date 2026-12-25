@@ -185,7 +185,7 @@ export function BatalhaTela() {
       {janela === 'sair' && (
         <Confirmar
           titulo="Voltar ao menu?"
-          texto="A Ronda está salva no começo desta batalha. Quando voltares, a luta recomeça."
+          texto="A jornada está salva no começo desta batalha. Quando voltares, a luta recomeça."
           sim="Voltar ao menu"
           nao="Ficar"
           aoSim={sair}
@@ -220,7 +220,7 @@ export function BatalhaTela() {
               <Botao onClick={() => jogar(null)} disabled={pausada}>Guardar as cartas</Botao>
             </>
           ) : (
-            !fim && <p>A Ronda luta. A próxima carta já vem.</p>
+            !fim && <p>A luta segue. A próxima carta já vem.</p>
           )}
           <span className="chip"><Icone nome="chumbo" tamanho={3.4} /> {b.municao} de munição</span>
         </div>
@@ -228,7 +228,7 @@ export function BatalhaTela() {
 
       {fim && (
         <section className="batalha-fim">
-          <h2>{fim === 'vitoria' ? 'O campo se cala' : fim === 'fuga' ? 'A Ronda escapou' : 'A Ronda caiu'}</h2>
+          <h2>{fim === 'vitoria' ? 'O campo se cala' : fim === 'fuga' ? 'Deu para escapar' : 'Ninguém ficou de pé'}</h2>
           <Botao tipo="principal" autoFocus onClick={() => fazer({ tipo: 'terminarBatalha', batalha: viva.current })}>Seguir</Botao>
         </section>
       )}

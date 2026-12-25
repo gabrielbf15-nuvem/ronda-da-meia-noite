@@ -74,7 +74,7 @@ export const EVENTOS_DOS_LANCEIROS: Evento[] = [
     ],
   },
   {
-    id: 'madrugadaDosLanceiros', titulo: 'Antes de Clarear', tipo: 'consequencia',
+    id: 'madrugadaDosLanceiros', titulo: 'Antes de Clarear', tipo: 'consequencia', hora: 5,
     texto: 'O mesmo acampamento, a mesma noite. Falta pouco para o dia. Do lado de lá do cerro vem um tropel abafado, de quem enrolou pano nos cascos. Os lanceiros já estão de pé.',
     fala: sargento('— Eu sei o que vem. Não vim pedir que tu mude isso. Vim pedir que alguém conte.'),
     escolhas: [
@@ -110,7 +110,7 @@ export const EVENTOS_DOS_LANCEIROS: Evento[] = [
     ],
   },
   {
-    id: 'osQueFicaram', titulo: 'Os que Ficaram', tipo: 'consequencia',
+    id: 'osQueFicaram', titulo: 'Os que Ficaram', tipo: 'consequencia', hora: 6,
     texto: 'Quando clareia, o cerro é só capim, pedra e vento. Nenhum corpo, nenhum rastro. Mas o caderno da companhia está no alforje da Ronda, com os nomes escritos em letra firme. Mais de cem.',
     escolhas: [
       {

@@ -61,7 +61,7 @@ export function novaCampanha(opcoes: OpcoesDeCampanha = {}): Campanha {
       eventosVistos: [...(perfil?.eventos ?? [])], caidos: [...(perfil?.caidos ?? [])], ultimoFinal: perfil?.ultimoFinal ?? null,
     },
   }
-  anotar(c, 'Terceira noite sozinho na estrada. Tem alguma coisa andando no mesmo passo que eu.')
+  anotar(c, 'Terceira noite na estrada, sem ver ninguém. Tem alguma coisa andando no mesmo passo que eu.')
   abrirProximo(c)
   return c
 }
@@ -164,7 +164,7 @@ function sonhar(c: Campanha) {
 /** Na hora de partir, quem precisa de ajuda chama. É uma vez por lugar. */
 function abrirMapa(c: Campanha) {
   const missao = c.percurso.length ? SECUNDARIAS[c.local] : undefined
-  if (!missao || c.vistos.includes(missao)) {
+  if (!missao || c.vistos.includes(missao) || !(EVENTOS[missao]!.se ?? []).every((x) => valeCondicao(c, x))) {
     c.fase = 'mapa'
     return
   }
@@ -296,6 +296,8 @@ export function destinosPossiveis(c: Campanha): LocalId[] {
   return ultimo ? REGIOES[ultimo].ligacoes : ['estancia']
 }
 
+const FEMININOS: LocalId[] = ['estancia', 'vila', 'mata', 'igreja']
+
 function viajar(c: Campanha, destino: LocalId) {
   if (!destinosPossiveis(c).includes(destino)) throw new ErroDeRegra('Não há caminho direto até lá')
   const regiao = REGIOES[destino]
@@ -309,7 +311,7 @@ function viajar(c: Campanha, destino: LocalId) {
   if (c.recursos.comida < fome) for (const i of ativosDe(c)) mudarAtributo(i, 'energia', -15)
   c.recursos.comida = Math.max(0, c.recursos.comida - fome)
   c.quintoCavaleiro = ativosDe(c).length === 4 && sorte(c) < 0.6
-  anotar(c, `Partimos para ${regiao.nome}.`)
+  anotar(c, `Partimos para ${FEMININOS.includes(destino) ? 'a' : 'o'} ${regiao.nome}.`)
 
   // No Jarau tudo o que ficou para depois chega de uma vez.
   for (const a of c.agendados) a.viagens -= destino === 'cerro' ? 99 : 1
@@ -373,7 +375,7 @@ function abrirProximo(c: Campanha) {
         if (se && !valeCondicao(c, se)) return { ...carta, bloqueada: motivoDoBloqueio(se) }
         const classe = desfechos.map((d) => d.bonusClasse?.classe).find((k) => k && temAjuda(c, k))
         if (!classe) return carta
-        const quem = ativosDe(c).some((i) => i.classe === classe) ? CLASSES[classe].nome : nomeDoCachorro(c)
+        const quem = ativosDe(c).find((i) => i.classe === classe)?.nome ?? nomeDoCachorro(c)
         return { ...carta, ajuda: `${quem} melhora as chances` }
       }),
     }
@@ -388,10 +390,11 @@ const nomeDoCachorro = (c: Campanha) => c.bichos.find((x) => x.id === 'ovelheiro
 /** O faro do cachorro vale por um rastreador. */
 const temAjuda = (c: Campanha, classe: string) => ativosDe(c).some((i) => i.classe === classe) || (classe === 'rastreador' && temCachorro(c))
 
-/** Troca {a} e {b} pelos nomes de quem está na rixa grave, e {cachorro} pelo nome dele. */
+/** Troca {a} e {b} pelos nomes de quem está na rixa grave, {cachorro} pelo nome dele e {quem} por quem virou criatura. */
 function comNomes(c: Campanha, original: string): string {
   const rixa = c.rixas.find((r) => r.grave)
   const texto = original.replaceAll('{cachorro}', nomeDoCachorro(c) ?? 'O cachorro')
+    .replaceAll('{quem}', c.integrantes.find((i) => i.estado === 'transformado')?.nome ?? 'A criatura')
   return rixa ? texto.replaceAll('{a}', PERSONAGENS[rixa.a]!.nome).replaceAll('{b}', PERSONAGENS[rixa.b]!.nome) : texto
 }
 
@@ -420,7 +423,7 @@ function decidir(c: Campanha, escolhaId: string) {
   }
   else if (desfecho.bonusClasse && temClasse(desfecho.bonusClasse.classe)) c.consequencia.motivo = `${nomeDoCachorro(c)} fez diferença aqui.`
   else if (possiveis.some((d) => d.bonusClasse && temClasse(d.bonusClasse.classe))) c.consequencia.motivo = 'A sorte virou, mesmo com ajuda.'
-  anotar(c, `${aberto.titulo}: ${escolha.nome.toLowerCase()}.`)
+  anotar(c, `${aberto.titulo}: ${escolha.nome}.`)
   c.fase = 'consequencia'
   verificarCompanheiros(c)
 }
@@ -569,7 +572,7 @@ function terminarBatalha(c: Campanha, b: Batalha) {
   if (!c.marcas.includes('encontrouTomas')) {
     c.consequencia = {
       titulo: 'Alguém no escuro', mudancas,
-      texto: 'Tu cais de cara no barro. Antes de a vista escurecer, ouves um tiro, um cavalo e uma voz calma: "Esse ainda respira. Traz."',
+      texto: 'Tu cais de cara no barro. Antes de a vista escurecer, ouves um tiro, um cavalo e uma voz calma: "Ainda respira. Traz."',
     }
     c.fase = 'consequencia'
     return
@@ -577,7 +580,7 @@ function terminarBatalha(c: Campanha, b: Batalha) {
   c.consequencia = {
     titulo: b.fim === 'fuga' ? 'Último Galope' : 'A Ronda recua',
     texto: b.fim === 'fuga'
-      ? 'O galope só para quando o uivo já não se escuta. Ninguém pergunta quem ficou para trás.'
+      ? 'O galope só para quando já não se escuta nada atrás. Ninguém pergunta quem ficou para trás.'
       : 'Vocês se arrastam para longe, carregando quem ainda respira. Aquilo não segue. Não precisa.',
     mudancas,
   }
@@ -613,7 +616,7 @@ function cair(c: Campanha, i: Integrante, b: Batalha, mudancas: Mudancas) {
   i.atributos.vitalidade = Math.max(1, Math.round(vitalidadeTotal(i) * 0.15))
   if (i.protagonista || sorte(c) < 0.35) {
     const t = traumatizar(c, i)
-    mudancas.push({ texto: t ? `${i.nome} voltou ferido, com um trauma: ${TRAUMAS[t].nome}` : `${i.nome} voltou muito ferido`, bom: false })
+    mudancas.push({ texto: t ? `${i.nome} voltou com feridas e um trauma: ${TRAUMAS[t].nome}` : `${i.nome} voltou com feridas feias`, bom: false })
   } else mudancas.push({ texto: `${i.nome} escapou por pouco`, bom: false })
 }
 
@@ -636,7 +639,7 @@ function virarCriatura(c: Campanha, i: Integrante, mudancas: Mudancas) {
     // A história do jogador continua: ele volta a si na beira do abismo.
     i.atributos.corrupcao = 90
     traumatizar(c, i)
-    mudancas.push({ texto: `${i.nome} voltou a si coberto de barro, sem lembrar da noite`, bom: false })
+    mudancas.push({ texto: `${i.nome} voltou a si com barro até os olhos, sem lembrar da noite`, bom: false })
     return
   }
   i.estado = 'transformado'
@@ -697,10 +700,13 @@ function receberCarta(c: Campanha, id: string) {
 
 function terminarCampanha(c: Campanha, id: FinalId) {
   const { nome, texto } = FINAIS[id]
+  // Quem o jogador entregou não tem epílogo de quem viveu.
+  const traidos = id === 'traidor' ? companheirosDe(c) : []
   c.final = {
     id, nome, texto,
     epilogos: [
-      ...c.integrantes.filter((i) => i.estado !== 'partiu').map((i) => ({ nome: i.nome, texto: epilogo(i, c.marcas) })),
+      ...c.integrantes.filter((i) => i.estado !== 'partiu' && !traidos.includes(i)).map((i) => ({ nome: i.nome, texto: epilogo(i, c.marcas, id) })),
+      ...(traidos.length ? [{ nome: 'Os nomes da lista', texto: `${traidos.map((i) => i.nome).join(', ')}. Os soldados bateram em cada porta antes do sol. ${traidos.length > 1 ? 'Ninguém perguntou quem tinha contado. Já sabiam.' : 'Não houve pergunta nenhuma. Só um nome dito baixo, e era o teu.'}` }] : []),
       ...c.bichos.map((x) => ({ nome: x.nome, texto: BICHOS[x.id].epilogo })),
       ...epilogosDosAjudados(c),
       ...(c.destino.includes('cadernoDosNomes') ? [EPILOGO_DO_CADERNO] : []),
@@ -715,16 +721,29 @@ function terminarCampanha(c: Campanha, id: FinalId) {
   anotar(c, nome + '.')
 }
 
-export function epilogo(i: Integrante, marcas: string[] = []): string {
+/** Nos finais em que o jogador não volta para a fogueira, o epílogo dele é outro. */
+const SEM_VOLTA: Partial<Record<FinalId, (nome: string) => string>> = {
+  traidor: (nome) => `${nome} nunca mais sentou numa roda de mate. Toda noite conta o ouro, e toda noite falta uma moeda.`,
+  senhorDoJarau: (nome) => `${nome} não voltou para a fogueira. Em noite sem lua, quem passa perto do cerro escuta o próprio nome, dito com calma. É melhor não responder.`,
+  fogueiraApagada: (nome) => `Ninguém achou ${nome}. Na cinza da última fogueira ficou uma cuia virada para baixo, como faz quem já tomou a sua parte.`,
+}
+
+export function epilogo(i: Integrante, marcas: string[] = [], final?: FinalId): string {
   const corrompido = i.estado === 'transformado' || i.atributos.corrupcao > 60
   if (i.protagonista) {
+    const semVolta = final && SEM_VOLTA[final]
+    if (semVolta) return semVolta(i.nome)
     return corrompido
       ? `${i.nome} ainda senta junto à fogueira. O fogo é que já não esquenta. Do Jarau, alguém chama, e a cada noite demora menos para responder.`
-      : `${i.nome} chegou por último e ficou até o fim. Quando perguntam pela Ronda, oferece um banco, serve um mate e muda de assunto.`
+      : `${i.nome} chegou sem ter ninguém e ficou até o fim. Quando perguntam pela Ronda, oferece um banco, serve um mate e muda de assunto.`
   }
   const e = PERSONAGENS[i.id]!.epilogos
   return i.estado === 'morto' ? e.morto : corrompido ? e.corrompido : (marcas.includes(`honrou:${i.id}`) && EPILOGOS_HONRADOS[i.id]) || e.vivo
 }
+
+/** O ofício no gênero da pessoa: "domadora", não "domador". */
+const oficioDe = (x: Campanha['caidos'][number]) =>
+  Object.values(PERSONAGENS).find((p) => p.nome === x.nome)?.papel ?? CLASSES[x.classe].nome.toLowerCase()
 
 /** O que se conta na fogueira por causa de outras campanhas: Tomás e os causos de quem caiu. */
 export function falasDaFogueira(c: Campanha): { quem: string; texto: string }[] {
@@ -735,7 +754,7 @@ export function falasDaFogueira(c: Campanha): { quem: string; texto: string }[] 
   }
   return [...falas, ...caidos.slice(0, 3).map((x) => ({
     quem: 'Causo de fogueira',
-    texto: `Contam que numa outra Ronda andava ${x.nome}, ${CLASSES[x.classe].nome.toLowerCase()}. ${x.causa}. Tem quem jure que ainda escuta aquele passo no campo.`,
+    texto: `Contam que numa outra Ronda andava ${x.nome}, ${oficioDe(x)}. ${x.causa}. Tem quem jure que ainda escuta aquele passo no campo.`,
   }))]
 }
 

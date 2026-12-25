@@ -108,7 +108,7 @@ export function criarBatalha(p: PedidoDeBatalha): Batalha {
   if (p.encontro.id === 'patrulha' && p.destino.includes('dividaDeSangue')) {
     b.fim = 'vitoria'
     b.eventos.push(
-      { tipo: 'destino', cartaId: 'dividaDeSangue', texto: 'Um dos soldados baixa a arma. "Esse aí me salvou a vida. Deixa passar."' },
+      { tipo: 'destino', cartaId: 'dividaDeSangue', texto: 'Um dos soldados baixa a arma. "Foi essa gente que me salvou a vida. Deixa passar."' },
       { tipo: 'fim', resultado: 'vitoria' })
   }
   return b
@@ -367,7 +367,7 @@ function derrubar(b: Batalha, c: Combatente) {
   abrirCaderno(b)
   if (b.destino.includes('misericordia')) {
     b.destino = b.destino.filter((d) => d !== 'misericordia')
-    b.eventos.push({ tipo: 'destino', cartaId: 'misericordia', texto: 'Um uivo conhecido. A criatura que tu poupaste salta do escuro.' })
+    b.eventos.push({ tipo: 'destino', cartaId: 'misericordia', texto: 'Alguém salta do escuro e se põe na frente de vocês. É quem tu poupaste, e não esqueceu.' })
     for (const o of ativos(b, 'inimigo')) causarDano(b, o, 45, 'comum', false)
   }
 }

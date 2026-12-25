@@ -3,7 +3,7 @@ import { eNoite, escolherUm, limitar } from './base'
 import { CARTAS } from './dados/cartas'
 import { FINAIS, ITENS, RECURSOS } from './dados/mundo'
 import { CLASSES, PERSONAGENS, TRAUMAS } from './dados/personagens'
-import { acharAtivo, alvosDe, ativosDe, criarIntegrante, desequipar, mudarAtributo, mudarConfianca, traumatizar } from './integrantes'
+import { acharAtivo, alvosDe, ativosDe, companheirosDe, criarIntegrante, desequipar, mudarAtributo, mudarConfianca, traumatizar } from './integrantes'
 import { agendarAcerto, criarRixa, esquecerRelacoes } from './relacoes'
 
 export type Mudancas = Consequencia['mudancas']
@@ -12,6 +12,7 @@ const NOME_DO_ATRIBUTO: Record<AtributoId, string> = {
   vitalidade: 'Vitalidade', energia: 'Energia', sanidade: 'Sanidade', coragem: 'Coragem', corrupcao: 'Corrupção',
 }
 const NOME_DA_FACCAO: Record<FaccaoId, string> = { povo: 'o povo', imperiais: 'os imperiais', farroupilhas: 'os farroupilhas' }
+const passaram = (horas: number) => (horas === 1 ? 'Passou 1 h' : `Passaram ${horas} h`)
 const comSinal = (n: number) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`)
 
 export function anotar(c: Campanha, texto: string) {
@@ -41,7 +42,7 @@ export function valeCondicao(c: Campanha, se: Condicao): boolean {
 /** Por que uma escolha está fechada, sem entregar segredo. */
 export function motivoDoBloqueio(se: Condicao): string {
   switch (se.tipo) {
-    case 'recurso': return `Precisa de ${se.minimo} de ${RECURSOS[se.recurso].nome.toLowerCase()}`
+    case 'recurso': return `Precisa de ${se.minimo} ${se.recurso === 'moedas' ? '' : 'de '}${RECURSOS[se.recurso].nome.toLowerCase()}`
     case 'classe': return `Precisa de ${CLASSES[se.classe].nome}`
     case 'pistas': return se.sobre === 'tomas' ? 'Tu ainda sabes pouco sobre Tomás' : 'Tu ainda sabes pouco sobre o General'
     case 'cartaDestino': return `Precisa da carta ${CARTAS[se.carta]!.nome}`
@@ -177,8 +178,15 @@ export function aplicar(c: Campanha, e: Efeito, mudancas: Mudancas, escolhido?: 
     case 'batalha': c.encontro = e.encontro; return
     case 'tempo':
       passarHoras(c, e.horas)
-      dizer(e.horas > 0 ? `Passaram ${e.horas} h` : `Economizou ${-e.horas} h`, e.horas < 0)
+      dizer(e.horas > 0 ? passaram(e.horas) : `Economizou ${-e.horas} h`, e.horas < 0)
       return
+    case 'ateAHora': {
+      const antes = c.dia * 24 + c.hora
+      irAteAHora(c, e.hora)
+      const horas = c.dia * 24 + c.hora - antes
+      if (horas > 0) dizer(passaram(horas), false)
+      return
+    }
     case 'ameaca':
       if (e.valor > 0) subirAmeaca(c, e.valor)
       else c.ameaca = limitar(c.ameaca + e.valor)
@@ -201,7 +209,8 @@ export function aplicar(c: Campanha, e: Efeito, mudancas: Mudancas, escolhido?: 
       }
       return
     case 'esquecer': {
-      const lembram = ativosDe(c).filter((i) => i.esquecimentos < 3)
+      // Quem esquece é um dos companheiros; o jogador, só se não houver mais ninguém.
+      const lembram = [companheirosDe(c), ativosDe(c)].map((g) => g.filter((i) => i.esquecimentos < 3)).find((g) => g.length) ?? []
       if (lembram.length === 0) return
       const i = escolherUm(c, lembram)
       i.esquecimentos += 1

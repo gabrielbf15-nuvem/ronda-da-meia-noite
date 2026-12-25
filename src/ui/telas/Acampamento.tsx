@@ -80,7 +80,7 @@ function Fogueira({ fechar }: { fechar: () => void }) {
   return (
     <div className="colunas">
       <section>
-        <h3>Descansar até amanhã</h3>
+        <h3>Descansar oito horas</h3>
         <p>A Ronda come, dorme e se recupera. O tempo passa, e o que anda no campo também se fortalece.</p>
         <Fazer principal acao={{ tipo: 'descansar' }} depois={fechar}>Descansar</Fazer>
         <h3>Preparar uma armadilha</h3>
@@ -122,7 +122,7 @@ function Mate() {
   return (
     <>
       <div className="linha-acao">
-        <p>Uma cuia passa de mão em mão e devolve a coragem.</p>
+        <p>Uma cuia passa de mão em mão e devolve a coragem. Custa 1 de erva e uma hora.</p>
         <Fazer principal acao={{ tipo: 'tomarMate' }}>Tomar mate</Fazer>
       </div>
       <h3>Em volta do fogo</h3>
@@ -288,7 +288,7 @@ function Altar() {
   const { c } = usarJogo()
   return (
     <>
-      <p>Rezar tira parte da corrupção de quem se ajoelha. À noite, quem passa de 20 de corrupção piora sozinho.</p>
+      <p>Rezar tira parte da corrupção de quem se ajoelha. Custa 1 de prata e duas horas. À noite, quem passa de 20 de corrupção piora sozinho.</p>
       <ul className="fichas">
         {ativos(c).map((i) => <Ficha key={i.id} i={i}><Fazer acao={{ tipo: 'rezar', personagemId: i.id }}>Rezar</Fazer></Ficha>)}
       </ul>

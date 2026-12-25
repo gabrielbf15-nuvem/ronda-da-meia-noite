@@ -10,7 +10,7 @@ const classes: Classe[] = [
       { tipo: 'dano', alvo: 'inimigoFoco', valor: 32, tipoDano: 'comum' }) },
   { id: 'benzedeira', nome: 'Benzedeira', especialidade: 'Cura e purificação', icone: 'prayer',
     vitalidade: 80, dano: 7, alcance: 0.4, intervaloMs: 1800, usaMunicao: false, tipoDano: 'sagrado',
-    habilidade: h('Benção da madrugada', 'Cura quem está mais ferido', 8000, 14,
+    habilidade: h('Bênção da madrugada', 'Cura quem está mais ferido', 8000, 14,
       { tipo: 'curar', alvo: 'aliadoMaisFerido', valor: 28 }) },
   { id: 'payador', nome: 'Payador', especialidade: 'Moral e suporte', icone: 'guitar',
     vitalidade: 90, dano: 8, alcance: 0.3, intervaloMs: 1600, usaMunicao: false, tipoDano: 'comum',
@@ -77,7 +77,7 @@ const personagens: Personagem[] = [
   { id: 'sete', temperamento: 'pratico', nome: 'Sete', papel: 'rastreador', classe: 'rastreador', custo: 30,
     bio: 'Sétimo filho homem de uma família de sete. Ri de tudo, menos de lua cheia.',
     falas: [
-      '— Tem um rastro que nos segue faz três noites. Cinco cavalos. Só que nós não somos cinco.',
+      '— Faz três noites que eu conto os nossos cavalos e conto os rastros. Sempre sobra um rastro.',
       '— Minha mãe teve sete guris. No último, chamou o padre às pressas e me deu um lampião. Nunca disse para quê.',
       '— Achei pegada de Tomás no Cerro do Jarau. Antiga. Ele disse que nunca esteve lá.'],
     epilogos: {
@@ -107,12 +107,12 @@ const personagens: Personagem[] = [
   { id: 'inacio', temperamento: 'devoto', nome: 'Inácio', papel: 'missioneiro', classe: 'missioneiro', custo: 45,
     bio: 'Último guardião de uma redução em ruínas. Reza em guarani e bate em latim.',
     falas: [
-      '— O sino da minha igreja toca sem badalo. Eu fui ver. Não devia ter ido.',
+      '— Tem uma igreja por aí com um sino que toca sem badalo. Eu fui ver. Não devia ter ido.',
       '— Deus está em todo lugar, dizem. No Jarau eu procurei bastante.',
       '— Um homem se confessou comigo em 1828. Disse que guardou uma carta que valia mil vidas. Era o Tomás.'],
     epilogos: {
-      vivo: 'Inácio levantou de novo a parede da igreja. O sino agora tem badalo e só toca quando mandam.',
-      morto: 'A gente dele levou o corpo de Inácio para a redução. Naquela noite o sino ficou em silêncio.',
+      vivo: 'Inácio levantou de novo a parede da igreja. Ainda falta o telhado. Ele diz que assim Deus escuta melhor.',
+      morto: 'A gente dele levou o corpo de Inácio para a redução. Cada um que passa por lá põe uma pedra na parede que ele começou.',
       corrompido: 'Há missa todas as noites nas ruínas. Quem reza não tem rosto, e quem responde não tem pressa.' } },
   { id: 'gumercindo', temperamento: 'pratico', nome: 'Gumercindo', papel: 'mascate', classe: 'mascate', custo: 40,
     bio: 'Vende para imperial, farrapo e assombração. Os três pagam em dia.',
@@ -129,7 +129,7 @@ const personagens: Personagem[] = [
     falas: [
       '— Imperial queima, farrapo queima. Pelo menos o Boitatá não faz discurso.',
       '— Eu durmo com um olho aberto. O outro sonha com a minha casa.',
-      '— Se um dia for preciso queimar essa Ronda pra salvar o povo, eu acendo o fósforo. Só pra tu saber.'],
+      '— Se um dia for preciso queimar essa Ronda pra salvar o povo, eu acendo a tocha. Só pra tu saber.'],
     epilogos: {
       vivo: 'Rosa reconstruiu a casa com as próprias mãos. A porta não tem tranca.',
       morto: 'O povo da vila chama aquele capão de mato de Descanso da Rosa. Soldado nenhum entra lá.',

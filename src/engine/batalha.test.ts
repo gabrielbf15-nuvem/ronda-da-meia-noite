@@ -65,7 +65,7 @@ describe('tempo e escolha de cartas', () => {
 })
 
 describe('cartas', () => {
-  it('Laço de Couro imobiliza por dois turnos', () => {
+  it('Laço de Couro imobiliza por dez segundos', () => {
     const b = jogarCarta(comMao(criarBatalha(pedido()), 'lacoDeCouro'), 'lacoDeCouro')
     expect(de(b, 'inimigo-0').i.imobilizadoAte).toBe(10000)
   })

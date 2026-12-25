@@ -175,7 +175,7 @@ export interface Regiao {
 
 // ---------------------------------------------------------------- efeitos fora da batalha
 
-export type AlvoEfeito = 'todos' | 'aleatorio' | 'maisFerido' | 'maisCorrompido' | 'escolhido'
+export type AlvoEfeito = 'todos' | 'aleatorio' | 'maisFerido' | 'maisCorrompido' | 'escolhido' | 'daRixa'
 
 export type Efeito =
   | { tipo: 'recurso'; recurso: RecursoId; valor: number }
@@ -189,6 +189,8 @@ export type Efeito =
   | { tipo: 'agendar'; evento: string; viagens: number }
   | { tipo: 'batalha'; encontro: string }
   | { tipo: 'tempo'; horas: number }
+  /** Leva o relógio até a próxima vez que der essa hora. */
+  | { tipo: 'ateAHora'; hora: number }
   | { tipo: 'ameaca'; valor: number }
   | { tipo: 'pista'; sobre: 'tomas' | 'general'; valor: number }
   | { tipo: 'trauma'; alvo: AlvoEfeito }

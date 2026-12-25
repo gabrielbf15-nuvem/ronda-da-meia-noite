@@ -8,7 +8,7 @@ const regioes: Regiao[] = [
     chamada: 'Some um por noite. Sempre alguém que ouviu a mãe chamar.', ligacoes: ['mata', 'igreja'],
     missao: 'vilaDosDesaparecidos', icone: 'village' },
   { id: 'acampamentoFarroupilha', nome: 'Acampamento farroupilha', area: 'campos', perigo: 2, horasDeViagem: 6, x: 0.3, y: 0.8,
-    chamada: 'A sentinela jura que os mortos de ontem responderam à chamada.', ligacoes: ['campoDeBatalha'],
+    chamada: 'A sentinela jura que os mortos respondem à chamada toda manhã.', ligacoes: ['campoDeBatalha'],
     missao: 'chamadaDosMortos', icone: 'camping-tent' },
   { id: 'mata', nome: 'Mata fechada', area: 'ruinas', perigo: 3, horasDeViagem: 6, x: 0.49, y: 0.22,
     chamada: 'A coruja repete tudo o que se diz ali, com voz de gente.', ligacoes: ['cemiterio'],

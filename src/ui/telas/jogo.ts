@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 import type { Palco } from '../../arte/palco'
 import type { Acao, AtributoId, Campanha, ClasseId, Integrante } from '../../engine/tipos'
 import { agir, CLASSES, eNoite, PERSONAGENS } from '../../engine'
+import { type ClasseInicial, nomeDaClasse } from '../../engine/protagonista'
 
 export interface Jogo {
   c: Campanha
@@ -55,9 +56,10 @@ export function completar(c: Campanha): Campanha {
   }
 }
 
-/** O ofício de alguém, no gênero da pessoa. O protagonista fica com o nome da classe que o jogador escolheu. */
-export const oficio = (i: { id: string; classe: ClasseId }) => {
+/** O ofício de alguém, no gênero da pessoa. O do protagonista segue o corpo que o jogador escolheu. */
+export const oficio = (i: { id: string; classe: ClasseId; aparencia?: Integrante['aparencia'] }) => {
   const p = PERSONAGENS.find((x) => x.id === i.id)
+  if (i.aparencia) return nomeDaClasse(i.classe as ClasseInicial, i.aparencia.corpo)
   return p ? p.papel[0]!.toUpperCase() + p.papel.slice(1) : CLASSES.find((k) => k.id === i.classe)!.nome
 }
 

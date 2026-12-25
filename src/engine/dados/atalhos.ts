@@ -13,6 +13,8 @@ export const marca = (id: string): Efeito => ({ tipo: 'marca', marca: id })
 export const batalha = (encontro: string): Efeito => ({ tipo: 'batalha', encontro })
 export const agendar = (evento: string, viagens: number): Efeito => ({ tipo: 'agendar', evento, viagens })
 export const tempo = (horas: number): Efeito => ({ tipo: 'tempo', horas })
+/** Anda o relógio até a hora que o texto diz, em vez de somar horas. */
+export const ateAHora = (hora: number): Efeito => ({ tipo: 'ateAHora', hora })
 export const pista = (sobre: 'tomas' | 'general', valor = 1): Efeito => ({ tipo: 'pista', sobre, valor })
 export const item = (id: string): Efeito => ({ tipo: 'item', item: id })
 export const recrutar = (personagem: string): Efeito => ({ tipo: 'recrutar', personagem })

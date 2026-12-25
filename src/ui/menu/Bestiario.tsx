@@ -42,7 +42,7 @@ export function Bestiario({ criaturas, vistas, aoFechar }: { criaturas: Criatura
                       Fonte: <a href={atual.tradicao.fonte.url} target="_blank" rel="noreferrer">{atual.tradicao.fonte.nome}</a>
                     </p>
                   </section>
-                ) : (
+                ) : atual.tipo !== 'humano' && (
                   <p className="bestiario-fonte">Criação do jogo. Não vem de uma lenda registrada.</p>
                 )}
               </div>

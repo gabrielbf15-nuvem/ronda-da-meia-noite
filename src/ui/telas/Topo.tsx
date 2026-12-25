@@ -34,7 +34,7 @@ export function Topo({ mostrar = ['moedas', 'comida', 'erva', 'municao', 'prata'
       {saindo && (
         <Confirmar
           titulo="Voltar ao menu?"
-          texto="A Ronda já está salva. Tu continuas daqui quando quiseres."
+          texto="A jornada já está salva. Tu continuas daqui quando quiseres."
           sim="Voltar ao menu"
           nao="Ficar"
           aoSim={sair}
