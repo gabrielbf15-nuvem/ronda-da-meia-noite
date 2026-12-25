@@ -1,5 +1,5 @@
 import type { Evento, Fala } from '../tipos'
-import { ameaca, atr, conf, confDe, d, dizendo, marca, op, pista, rec, rep, semBriga, tempo } from './atalhos'
+import { ameaca, ateAHora, atr, conf, confDe, d, dizendo, marca, op, pista, rec, rep, semBriga, tempo } from './atalhos'
 
 /*
  * Uma história para cada companheiro. Acontece na estrada, com quem já confia no jogador.
@@ -52,15 +52,15 @@ export const HISTORIAS: Evento[] = [
     dizendo('Sete', 'sete')('— Se eu não responder pelo nome, não vem atrás. Só deixa isso aceso, para eu saber onde é.'), [
       op('segurarOLampiao', 'Ficar com o lampião aceso', 'narrativa', 'epica', 'old-lantern',
         ['Uma noite inteira acordado', 'Exige coragem'], [
-          d(1, 'Uma coisa grande anda em volta da luz até clarear e não chega perto. De manhã, Sete volta descalço, pergunta se falou dormindo e ri. Dessa vez é riso mesmo.', [tempo(4), ...honrou('sete'), atr('todos', 'coragem', -5), atr('todos', 'energia', -6)]),
+          d(1, 'Uma coisa grande anda em volta da luz até clarear e não chega perto. De manhã, Sete volta descalço, pergunta se falou dormindo e ri. Dessa vez é riso mesmo.', [ateAHora(6), ...honrou('sete'), atr('todos', 'coragem', -5), atr('todos', 'energia', -6)]),
         ]),
       op('amarrarSete', 'Amarrar Sete por precaução', 'estrategia', 'comum', 'rope-coil',
         ['Mais seguro para a Ronda', 'Ele deixa'], [
-          d(1, 'De manhã, os nós estão inteiros e as cordas estão vazias. Sete aparece ao meio-dia, com capim no cabelo, e devolve a corda enrolada.', [confDe('sete', -8), atr('todos', 'coragem', -4)]),
+          d(1, 'De manhã, os nós estão inteiros e as cordas estão vazias. Sete aparece ao meio-dia, com capim no cabelo, e devolve a corda enrolada.', [ateAHora(12), confDe('sete', -8), atr('todos', 'coragem', -4)]),
         ]),
       op('vigiarArmado', 'Vigiar de arma na mão', 'combate', 'comum', 'musket',
         ['Ninguém dorme', 'Ele vai saber'], [
-          d(1, 'Nada acontece. É o que vocês dizem a ele. Sete olha o chão em volta do acampamento, lê o que está escrito ali e agradece a mentira.', [atr('todos', 'energia', -8), confDe('sete', 4)]),
+          d(1, 'Nada acontece. É o que vocês dizem a ele. Sete olha o chão em volta do acampamento, lê o que está escrito ali e agradece a mentira.', [ateAHora(6), atr('todos', 'energia', -8), confDe('sete', 4)]),
         ]),
     ], 18),
   historia('cirilo', 'A Milonga que Ele não Canta',
@@ -72,7 +72,7 @@ export const HISTORIAS: Evento[] = [
         ]),
       op('pedirOutra', 'Pedir outra música', 'sobrevivencia', 'comum', 'square-bottle',
         ['Ele vai agradecer', 'A noite fica mais leve'], [
-          d(1, 'Ele solta o ar e toca uma de baile, dessas que ninguém ouve parado. Mas olha para o poço mais de uma vez.', [confDe('cirilo', 5), atr('todos', 'coragem', 8), atr('todos', 'sanidade', 4)]),
+          d(1, 'Ele solta o ar e toca uma de baile, dessas que ninguém ouve parado. Mas olha para trás mais de uma vez, para o lado onde fica o poço.', [confDe('cirilo', 5), atr('todos', 'coragem', 8), atr('todos', 'sanidade', 4)]),
         ]),
       op('esconderOPoco', 'Perguntar onde fica o poço', 'estrategia', 'incomum', 'well',
         ['Resolver de uma vez', 'A ameaça diminui'], [
@@ -84,7 +84,7 @@ export const HISTORIAS: Evento[] = [
     dizendo('Firmina', 'firmina')('— Achei ele guri, no mato, comendo com os cachorros. Criei como se cria potro. Eu não sabia o que era.'), [
       op('irAteEle', 'Ir com ela até ele', 'narrativa', 'epica', 'paw',
         ['Consome tempo', 'Pode ser a última vez'], [
-          d(1, 'Ele está deitado num banhado, velho e quase cego, e abana a cabeça quando reconhece o cheiro. Firmina tira do pescoço dele um laço puído. — Vai, bicho. Já domei o que tinha para domar.', [tempo(3), ...honrou('firmina'), ameaca(-4)]),
+          d(1, 'Ele está deitado num banhado, magro e quase cego, e abana a cabeça quando reconhece o cheiro. Firmina tira do pescoço dele um laço puído. — Vai, bicho. Já domei o que tinha para domar.', [tempo(3), ...honrou('firmina'), ameaca(-4)]),
         ]),
       op('cuidarDaMarca', 'Cuidar da ferida', 'sobrevivencia', 'incomum', 'herbs-bundle',
         ['Usa ervas medicinais', 'Ela não pediu'], [
@@ -128,7 +128,7 @@ export const HISTORIAS: Evento[] = [
         ]),
       op('deixarNaPrateleira', 'Deixar na prateleira', 'destino', 'comum', 'run',
         ['Negócio é negócio', 'Ele diz que não se importa'], [
-          d(1, '— Mercadoria vendida — ele diz, e compra um pacote de fumo. Ele não fuma.', [rec('erva', 1), confDe('gumercindo', -12)]),
+          d(1, '— Mercadoria vendida — ele diz, e compra um pacote de erva. Paga sem conferir o peso, ele que confere tudo.', [rec('erva', 1), confDe('gumercindo', -12)]),
         ]),
       op('perguntarQuemVende', 'Perguntar quem trouxe', 'estrategia', 'incomum', 'old-lantern',
         ['Revela uma pista de Tomás'], [
@@ -152,7 +152,7 @@ export const HISTORIAS: Evento[] = [
         ]),
     ]),
   historia('francisco', 'A Moeda que Volta',
-    'Francisco joga uma moeda para cima, e ela demora demais para cair. É do pagamento daquela tropa entregue no Jarau. Ele já gastou todas. Todas voltaram para o bolso.',
+    'Francisco joga uma moeda para cima, e ela demora demais para cair. É do pagamento de uma tropa que ele entregou no Jarau. Ele já gastou todas. Todas voltaram para o bolso.',
     dizendo('Francisco', 'francisco')('— Dinheiro que volta não é pagamento, vivente. É coleira.'), [
       op('devolverAMoeda', 'Devolver na estrada do Jarau', 'narrativa', 'epica', 'crossroad',
         ['Consome tempo', 'Revela uma pista do General'], [

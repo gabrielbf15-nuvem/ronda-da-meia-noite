@@ -131,6 +131,6 @@ describe('bichos', () => {
 
 it('campanhas inteiras não deixam nenhum nome sem trocar', () => {
   for (let semente = 1; semente <= 25; semente++) {
-    jogarCampanha({ semente }, (c) => expect(JSON.stringify([c.evento, c.consequencia])).not.toMatch(/\{(a|b|cachorro)\}/))
+    jogarCampanha({ semente }, (c) => expect(JSON.stringify([c.evento, c.consequencia])).not.toMatch(/\{(a|b|cachorro|quem)\}/))
   }
 }, 60000)

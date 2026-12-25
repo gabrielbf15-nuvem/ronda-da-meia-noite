@@ -30,7 +30,7 @@ export const EVENTOS_DOS_BICHOS: Evento[] = [
       op('passarAPorteira', 'Passar pela porteira', 'combate', 'comum', 'wooden-door',
         ['Mais curto', 'Ele não quer ir'], [
           d(2, 'A porteira bate atrás de vocês. {cachorro} rosna para um lugar vazio, e o lugar vazio dá um passo.', [batalha('mortosDoCampo')]),
-          d(1, 'Nada acontece. {cachorro} anda o dia inteiro encostado na tua perna, e à noite tu descobres que falta uma bota.', [tempo(-1), atr('todos', 'sanidade', -4)]),
+          d(1, 'Nada acontece. {cachorro} anda o resto do caminho encostado na tua perna, e mais adiante tu descobres que falta uma bota.', [tempo(-1), atr('todos', 'sanidade', -4)]),
         ]),
       op('mandarBuscar', 'Dizer "busca!"', 'narrativa', 'rara', 'paw',
         ['Ele resolve do jeito dele', 'Pode trazer alguma coisa'], [
@@ -86,7 +86,7 @@ export const EVENTOS_DOS_BICHOS: Evento[] = [
       op('apostarNoTordilho', 'Apostar no tordilho', 'estrategia', 'comum', 'two-coins',
         ['Contra outro cavalo', 'Dinheiro quase certo'], [
           d(3, 'Não foi corrida, foi passeio. Vocês dividem as moedas e a fama de quem entende.', [rec('moedas', 22)]),
-          d(1, 'Na metade da raia o tordilho para, olha para o mato e não dá mais um passo. Ninguém cobra a aposta. Vai todo mundo embora depressa.', [rec('moedas', -10), atr('todos', 'coragem', -5)]),
+          d(1, 'Na metade da raia o tordilho para, olha para o mato e não dá mais um passo. Ninguém devolve a aposta. Vai todo mundo embora depressa.', [rec('moedas', -10), atr('todos', 'coragem', -5)]),
         ]),
       op('olharAsRaias', 'Avisar que há rastro na raia', 'narrativa', 'incomum', 'deer-track',
         ['Alguém corre ali de noite', 'O povo escuta'], [

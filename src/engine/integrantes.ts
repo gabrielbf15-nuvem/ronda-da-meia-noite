@@ -42,6 +42,10 @@ export function alvosDe(c: Campanha, alvo: AlvoEfeito, escolhido?: string): Inte
     case 'aleatorio': return [escolherUm(c, ativos)]
     case 'maisFerido': return [maior((i) => -i.atributos.vitalidade / vitalidadeTotal(i))]
     case 'maisCorrompido': return [maior((i) => i.atributos.corrupcao)]
+    case 'daRixa': {
+      const rixa = c.rixas.find((r) => r.grave)
+      return ativos.filter((i) => i.id === rixa?.a || i.id === rixa?.b)
+    }
     case 'escolhido': return [escolhido ? acharAtivo(c, escolhido) : maior((i) => i.atributos.corrupcao)]
   }
 }

@@ -52,11 +52,11 @@ export function discutirEscolha(c: Campanha, t: Temperamento | undefined, escolh
   const antiga = c.rixas.find((r) => !r.grave && contra.some((i) => eDoPar(r, i.id)) && aFavor.some((i) => eDoPar(r, i.id)))
   if (antiga) {
     const [a, b] = [contra, aFavor].map((lado) => lado.find((i) => eDoPar(antiga, i.id))!)
-    if (sorte(c) < CHANCE_DE_PIORAR) criarRixa(c, a!, b!, true, `brigaram de novo, agora por "${escolha.toLowerCase()}"`, mudancas)
+    if (sorte(c) < CHANCE_DE_PIORAR) criarRixa(c, a!, b!, true, `brigaram de novo, agora por "${escolha}"`, mudancas)
     return
   }
   if (sorte(c) >= CHANCE_DE_RIXA) return
-  criarRixa(c, escolherUm(c, contra), escolherUm(c, aFavor), false, `discordaram sobre "${escolha.toLowerCase()}"`, mudancas)
+  criarRixa(c, escolherUm(c, contra), escolherUm(c, aFavor), false, `discordaram sobre "${escolha}"`, mudancas)
 }
 
 export function salvarNoEvento(c: Campanha, quem: Integrante, mudancas: Mudancas) {

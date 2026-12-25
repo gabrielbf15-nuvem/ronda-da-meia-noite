@@ -60,7 +60,7 @@ const NOMES_DE_CLASSE: Record<ClasseInicial, Record<Aparencia['corpo'], string>>
 export const nomeDaClasse = (classe: ClasseInicial, corpo: Aparencia['corpo']): string => NOMES_DE_CLASSE[classe][corpo]
 
 const NOMES: Record<Aparencia['corpo'], readonly string[]> = {
-  homem: ['Anastácio', 'Belarmino', 'Claudino', 'Damasceno', 'Estanislau', 'Fidêncio', 'Honório', 'Juvêncio', 'Laurindo', 'Manduca', 'Norberto', 'Policarpo', 'Quirino', 'Serafim', 'Tibúrcio', 'Venâncio'],
+  homem: ['Anastácio', 'Belarmino', 'Claudino', 'Damasceno', 'Estanislau', 'Fidêncio', 'Hilário', 'Juvêncio', 'Laurindo', 'Manduca', 'Norberto', 'Policarpo', 'Quirino', 'Serafim', 'Timóteo', 'Venâncio'],
   mulher: ['Adelaide', 'Balbina', 'Castorina', 'Deolinda', 'Eufrásia', 'Felisbina', 'Generosa', 'Honorina', 'Idalina', 'Jacinta', 'Leocádia', 'Maricota', 'Perpétua', 'Quitéria', 'Rosaura', 'Zeferina'],
 }
 

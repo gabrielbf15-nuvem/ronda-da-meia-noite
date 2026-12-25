@@ -8,7 +8,7 @@ import { Retrato } from './Retrato'
 const FILEIRAS: { id: Fileira; nome: string }[] = [
   { id: 'frente', nome: 'Frente' },
   { id: 'meio', nome: 'Meio' },
-  { id: 'retaguarda', nome: 'Trás' },
+  { id: 'retaguarda', nome: 'Atrás' },
 ]
 const NA_FRENTE = new Set(['lanceiro', 'domador', 'guerrilheiro', 'tropeiro', 'desertor'])
 
