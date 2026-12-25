@@ -1,0 +1,154 @@
+import type { Aparencia, ClasseInicial } from '../../engine/protagonista'
+import MEDIDAS from '../../arte/jogador.json'
+import { CORES_CABELO, PELES, ROUPAS, type Figura } from './figura'
+
+/**
+ * O personagem do jogador em pintura. São duas peças: a cabeça (cabelo e cobertura) por trás e o corpo da classe por cima,
+ * com o lenço escondendo a emenda. Cada peça tem uma máscara `-cor`: vermelho é pele, verde é cabelo e azul é pano.
+ */
+interface Peca {
+  w: number
+  h: number
+  /** Claridade média de pele, cabelo e pano na pintura, de 0 a 255. A cor escolhida cai em cima dela. */
+  luz: readonly number[]
+  /** Base do pescoço, em pontos da peça. É por ela que cabeça e corpo se encaixam. */
+  x: number
+  y: number
+}
+interface Corpo extends Peca {
+  pe: number
+  /** Altura da pessoa em unidades do desenho, sem contar a arma que passa da cabeça. */
+  altura: number
+  /** Tamanho da cabeça neste corpo. */
+  cabeca: number
+}
+interface Cabeca extends Peca {
+  boca?: { x: number; y: number }
+}
+const CORPOS = MEDIDAS.corpos as unknown as Record<string, Corpo | undefined>
+const CABECAS = MEDIDAS.cabecas as unknown as Record<string, Cabeca | undefined>
+const BARBAS = MEDIDAS.barbas as unknown as Record<string, Peca | undefined>
+
+type Rgb = readonly [number, number, number]
+const rgb = (cor: string): Rgb => [1, 3, 5].map((i) => parseInt(cor.slice(i, i + 2), 16)) as unknown as Rgb
+
+const PASTA = `${import.meta.env.BASE_URL}arte/jogador/`
+const guardadas = new Map<string, Promise<ImageData>>()
+
+async function pontos(arquivo: string): Promise<ImageData> {
+  const img = new Image()
+  img.src = `${PASTA}${arquivo}.webp`
+  await img.decode()
+  const tela = document.createElement('canvas')
+  tela.width = img.naturalWidth
+  tela.height = img.naturalHeight
+  const c = tela.getContext('2d', { willReadFrequently: true })!
+  c.drawImage(img, 0, 0)
+  return c.getImageData(0, 0, tela.width, tela.height)
+}
+/** Baixa uma vez só. Se falhar, esquece, para a próxima tentativa baixar de novo. */
+function baixar(arquivo: string) {
+  let p = guardadas.get(arquivo)
+  if (!p) {
+    p = pontos(arquivo)
+    guardadas.set(arquivo, p)
+    p.catch(() => guardadas.delete(arquivo))
+  }
+  return p
+}
+
+const NOITE = 0.78
+/** Troca as cores de uma peça e devolve a tela pronta. */
+async function pintar(arquivo: string, { luz }: Peca, cores: readonly Rgb[]): Promise<HTMLCanvasElement> {
+  const [base, mascara] = await Promise.all([baixar(arquivo), baixar(`${arquivo}-cor`)])
+  const saida = new ImageData(new Uint8ClampedArray(base.data), base.width, base.height)
+  const d = saida.data, m = mascara.data
+  for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue
+    const r = d[i]!, g = d[i + 1]!, b = d[i + 2]!
+    const claro = 0.3 * r + 0.59 * g + 0.11 * b
+    let nr = r, ng = g, nb = b
+    for (let k = 0; k < 3; k++) {
+      const q = m[i + k]! / 255
+      if (q < 0.02) continue
+      const t = claro / luz[k]!, cor = cores[k]!
+      // um pouco mais escuro que a cor da lista, que é a luz da noite; o que passa da média puxa para o branco e guarda o brilho
+      const brilho = Math.max(0, t - 1.1) * 0.16, tom = Math.min(t, 1.5) * NOITE
+      nr += (cor[0] * tom + (255 - cor[0]) * brilho - nr) * q
+      ng += (cor[1] * tom + (255 - cor[1]) * brilho - ng) * q
+      nb += (cor[2] * tom + (255 - cor[2]) * brilho - nb) * q
+    }
+    d[i] = nr
+    d[i + 1] = ng
+    d[i + 2] = nb
+  }
+  const tela = document.createElement('canvas')
+  tela.width = base.width
+  tela.height = base.height
+  tela.getContext('2d')!.putImageData(saida, 0, 0)
+  return tela
+}
+
+/** O xale cobre o cabelo, então há uma cabeça só para ele. Raspado de chapéu usa a de cabelo curto. */
+function nomeCabeca({ corpo, cabelo, cobertura }: Aparencia) {
+  if (cobertura === 'xale') return `cabeca-${corpo}-xale`
+  return `cabeca-${corpo}-${cabelo === 'raspado' && cobertura === 'chapeu' ? 'curto' : cabelo}-${cobertura}`
+}
+
+async function pecas(classe: ClasseInicial, a: Aparencia) {
+  const nCorpo = `corpo-${classe}-${a.corpo}`, nCabeca = nomeCabeca(a), nBarba = `barba-${a.barba}`
+  const corpo = CORPOS[nCorpo], cabeca = CABECAS[nCabeca]
+  const barba = a.corpo === 'homem' && a.barba !== 'nenhuma' ? BARBAS[nBarba] : undefined
+  if (!corpo || !cabeca) return null
+  const cores = [PELES[a.pele]!.cor, CORES_CABELO[a.corCabelo]!.cor, ROUPAS[a.roupa]!.cor].map(rgb)
+  const [telaCorpo, telaCabeca, telaBarba] = await Promise.all([
+    pintar(nCorpo, corpo, cores), pintar(nCabeca, cabeca, cores), barba ? pintar(nBarba, barba, cores) : null,
+  ])
+  return { corpo, cabeca, barba, telaCorpo, telaCabeca, telaBarba }
+}
+type Pecas = NonNullable<Awaited<ReturnType<typeof pecas>>>
+
+/** Desenha cabeça, barba e corpo com o canto do corpo em (x, y). */
+function juntar(c: CanvasRenderingContext2D, p: Pecas, x: number, y: number, k: number) {
+  const kc = k * p.corpo.cabeca, cx = x + p.corpo.x * k - p.cabeca.x * kc, cy = y + p.corpo.y * k - p.cabeca.y * kc
+  c.imageSmoothingQuality = 'high'
+  c.drawImage(p.telaCabeca, cx, cy, p.cabeca.w * kc, p.cabeca.h * kc)
+  if (p.telaBarba && p.barba && p.cabeca.boca)
+    c.drawImage(p.telaBarba, cx + (p.cabeca.boca.x - p.barba.x) * kc, cy + (p.cabeca.boca.y - p.barba.y) * kc, p.barba.w * kc, p.barba.h * kc)
+  c.drawImage(p.telaCorpo, x, y, p.corpo.w * k, p.corpo.h * k)
+}
+
+/** A figura inteira, virada para a direita e com os pés na base. Null quando falta a pintura: aí vale o desenho de figura.ts. */
+export async function pintarPersonagem(classe: ClasseInicial, aparencia: Aparencia): Promise<Figura | null> {
+  try {
+    const p = await pecas(classe, aparencia)
+    if (!p) return null
+    const { corpo, cabeca } = p, kc = corpo.cabeca
+    const x0 = corpo.x - cabeca.x * kc, y0 = corpo.y - cabeca.y * kc
+    const esq = Math.ceil(Math.max(0, -x0)), topo = Math.ceil(Math.max(0, -y0))
+    const w = Math.ceil(Math.max(corpo.w, x0 + cabeca.w * kc)) + esq, h = corpo.h + topo
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    juntar(canvas.getContext('2d')!, p, esq, topo, 1)
+    return { canvas, w, h, pe: (esq + corpo.pe * corpo.w) / w, escala: (corpo.h - y0) / corpo.altura }
+  } catch {
+    return null
+  }
+}
+
+/** Só o rosto e os ombros, em um quadrado. */
+export async function pintarRetrato(classe: ClasseInicial, aparencia: Aparencia, tamanho: number): Promise<HTMLCanvasElement | null> {
+  try {
+    const p = await pecas(classe, aparencia)
+    if (!p) return null
+    // a cabeça com chapéu e um pouco de ombro enchem o quadrado
+    const { corpo, cabeca } = p, alto = cabeca.y * corpo.cabeca * 1.28, k = tamanho / alto
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = tamanho
+    juntar(canvas.getContext('2d')!, p, tamanho / 2 - corpo.x * k, (cabeca.y * corpo.cabeca - corpo.y) * k + tamanho * 0.02, k)
+    return canvas
+  } catch {
+    return null
+  }
+}

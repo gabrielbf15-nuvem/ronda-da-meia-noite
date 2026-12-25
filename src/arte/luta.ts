@@ -121,6 +121,17 @@ export class Luta {
     return f
   }
 
+  /** A pintura do protagonista pode chegar com a batalha já aberta. */
+  vestir(integranteId: string) {
+    const roupa = this.palco.roupas.get(integranteId)
+    if (!roupa) return
+    for (const f of this.figuras.values()) {
+      if (f.c.integranteId !== integranteId || f.c.criatura || f.c.montado) continue
+      f.mat.uniforms.mapa!.value = roupa.textura
+      f.medida = roupa.medida
+    }
+  }
+
   /** Altura da figura em pé, em pontos do desenho. */
   private altura(f: Figura) {
     return (f.medida.h / f.medida.escala) * f.tam

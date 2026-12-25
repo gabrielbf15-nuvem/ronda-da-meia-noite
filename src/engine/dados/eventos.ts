@@ -436,7 +436,7 @@ const consequencias: Evento[] = [
     escolhas: [
       op('lerCarta', 'Puxar a carta', 'destino', 'epica', 'envelope',
         ['Revela o segredo de Tomás', 'Ele pode acordar'], [
-          d(1, '"Cessem as hostilidades. A guerra acabou." Quando tu levantas os olhos, Tomás está acordado, olhando a fogueira. — Agora tu também carrega — ele diz.',
+          d(1, '"Cessem as hostilidades. A guerra acabou." Quando tu levantas os olhos, Tomás está acordado, olhando a fogueira. — Agora tu também carregas — ele diz.',
             [pista('tomas', 2), pista('general'), conf(-5)]),
         ], { tipo: 'cartaDestino', carta: 'independente' }),
       op('perguntarManha', 'Perguntar de manhã', 'narrativa', 'incomum', 'talk',

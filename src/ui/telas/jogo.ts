@@ -77,9 +77,9 @@ export const aprendendo = (c: Campanha) => c.nivel === 1 && c.legado.ultimoFinal
 
 /** O que há de mais urgente com alguém, em poucas palavras, ou null se está bem. */
 export function alerta(a: { coragem: number; sanidade: number; corrupcao: number; energia: number }): string | null {
-  if (a.corrupcao > 60) return 'Corrompido demais'
+  if (a.corrupcao > 60) return 'Corrupção'
   if (a.coragem < 30) return 'Com medo'
-  if (a.sanidade < 20) return 'Perdendo o juízo'
-  if (a.energia < 10) return 'Sem fôlego'
+  if (a.sanidade < 20) return 'Sem juízo'
+  if (a.energia < 10) return 'Cansaço'
   return null
 }

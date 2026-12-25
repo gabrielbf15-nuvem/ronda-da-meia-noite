@@ -1,11 +1,15 @@
-# Publica o jogo em https://rondadameianoite.com.br a cada mudança na main.
+# Publica https://rondadameianoite.com.br a cada mudança na main.
 # O domínio fica em Settings > Pages do repositório; com Actions, um arquivo CNAME é ignorado.
-name: Publicar o jogo
+name: Publicar o site
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+env:
+  # O que fica no ar: "em-breve" é a página de lançamento, "dist" é o jogo.
+  NO_AR: em-breve
 
 permissions:
   contents: read
@@ -28,7 +32,7 @@ jobs:
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: ${{ env.NO_AR }}
 
   publicar:
     needs: montar

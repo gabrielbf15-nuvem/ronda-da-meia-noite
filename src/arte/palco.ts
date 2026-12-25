@@ -501,7 +501,11 @@ export class Palco {
   vestir(integranteId: string, f: Roupa) {
     const t = new THREE.CanvasTexture(f.canvas)
     t.premultiplyAlpha = true
+    t.anisotropy = 4
+    const velha = this.roupas.get(integranteId)
     this.roupas.set(integranteId, { textura: t, medida: { w: f.canvas.width, h: f.canvas.height, pe: f.pe, escala: f.escala } })
+    this.luta?.vestir(integranteId)
+    velha?.textura.dispose()
   }
 
   /** O protagonista a cavalo, na mesma folha de 8 quadros das outras tropas. */
