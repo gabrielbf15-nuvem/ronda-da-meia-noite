@@ -18,7 +18,6 @@ import { ativos, chove, completar, JogoContexto, noite, type Jogo } from './tela
 import { Mapa } from './telas/Mapa'
 import { Preparacao } from './telas/Preparacao'
 import { Recompensa } from './telas/Recompensa'
-import { FEICAO } from './telas/Retrato'
 import { Viagem } from './telas/Viagem'
 
 const FOGO = new Set(['mula', 'boitata'])
@@ -112,10 +111,6 @@ export function App() {
     palco.montar(desenharMontado(eu.classe as ClasseInicial, eu.aparencia))
     // só refaz quando a figura muda, não a cada ação da campanha
   }, [palco, chaveEu])
-
-  useEffect(() => {
-    if (palco) for (const [id, f] of Object.entries(FEICAO)) palco.vestir(id, desenharPersonagem(f.classe, f.aparencia))
-  }, [palco])
 
   const noMenu = c === null
   const lerProgresso = useCallback(() => {

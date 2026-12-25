@@ -1,51 +1,51 @@
 {
  "classe-lanceiro": {
-  "w": 629,
-  "h": 603,
-  "pe": 0.273,
-  "escala": 3.1
+  "w": 627,
+  "h": 1400,
+  "pe": 0.447,
+  "escala": 6.667
  },
  "classe-benzedeira": {
-  "w": 356,
-  "h": 592,
-  "pe": 0.329,
-  "escala": 3.1
+  "w": 540,
+  "h": 1323,
+  "pe": 0.406,
+  "escala": 7.113
  },
  "classe-payador": {
-  "w": 435,
-  "h": 501,
-  "pe": 0.428,
-  "escala": 3.1
+  "w": 519,
+  "h": 1400,
+  "pe": 0.611,
+  "escala": 7.071
  },
  "classe-domador": {
-  "w": 529,
-  "h": 655,
-  "pe": 0.422,
-  "escala": 3.1
+  "w": 494,
+  "h": 1400,
+  "pe": 0.438,
+  "escala": 7.254
  },
  "classe-rastreador": {
-  "w": 538,
-  "h": 503,
-  "pe": 0.346,
-  "escala": 3.1
+  "w": 516,
+  "h": 1400,
+  "pe": 0.573,
+  "escala": 7.0
  },
  "classe-missioneiro": {
-  "w": 364,
-  "h": 663,
-  "pe": 0.305,
-  "escala": 3.1
+  "w": 593,
+  "h": 1400,
+  "pe": 0.526,
+  "escala": 6.573
  },
  "classe-mascate": {
-  "w": 416,
-  "h": 607,
-  "pe": 0.481,
-  "escala": 3.1
+  "w": 670,
+  "h": 1400,
+  "pe": 0.537,
+  "escala": 7.0
  },
  "classe-guerrilheiro": {
-  "w": 551,
-  "h": 574,
-  "pe": 0.26,
-  "escala": 3.1
+  "w": 719,
+  "h": 1400,
+  "pe": 0.526,
+  "escala": 7.216
  },
  "classe-atirador": {
   "w": 608,
@@ -54,10 +54,10 @@
   "escala": 3.1
  },
  "classe-tropeiro": {
-  "w": 561,
-  "h": 610,
-  "pe": 0.255,
-  "escala": 3.1
+  "w": 744,
+  "h": 1400,
+  "pe": 0.72,
+  "escala": 6.863
  },
  "classe-desertor": {
   "w": 456,
@@ -184,5 +184,11 @@
   "h": 1000,
   "pe": 0.297,
   "escala": 6.667
+ },
+ "lampiao": {
+  "w": 373,
+  "h": 918,
+  "pe": 0.5,
+  "escala": 7.0
  }
 }
