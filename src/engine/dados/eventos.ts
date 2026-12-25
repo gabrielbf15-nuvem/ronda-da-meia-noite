@@ -11,7 +11,7 @@ import { SONHOS } from './sonhos'
 // ================================================================ missões
 
 /** Quem não te acompanha some da cena, mas ainda pode ser chamado depois. */
-const partida = 'Agora tu fazes parte da Ronda da Meia-Noite. Os outros dois saem antes de clarear, para rondar outra estrada.'
+const partida = 'Agora tu és da Ronda da Meia-Noite. Os outros dois partem cedo, para vigiar outra estrada.'
 const encontroComTomas = agendar('fogueiraDeTomas', 0)
 const sentar = (id: string) => [marca('encontrouTomas'), recrutar(id), atr('todos', 'coragem', 15), atr('todos', 'vitalidade', 25)]
 
@@ -278,7 +278,7 @@ const consequencias: Evento[] = [
         ]),
       op('sentarSete', 'Olhar o escuro com o rastreador', 'recrutamento', 'rara', 'deer-track',
         ['Sete fica contigo', 'Atira longe e lê rastros'], [
-          d(1, 'Sete aproxima o lampião do chão atrás de ti. Ao lado das tuas pegadas há outras, que tu não tinhas visto. "Vieram contigo até aqui", ele diz, e pela primeira vez não ri. ' + partida, sentar('sete')),
+          d(1, 'Sete aproxima o lampião do chão atrás de ti. Ao lado das tuas pegadas há outras. "Vieram contigo até aqui", ele diz, e pela primeira vez não ri. ' + partida, sentar('sete')),
         ]),
     ] },
 

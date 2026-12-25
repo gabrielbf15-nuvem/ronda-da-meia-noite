@@ -735,7 +735,7 @@ export function epilogo(i: Integrante, marcas: string[] = [], final?: FinalId): 
     if (semVolta) return semVolta(i.nome)
     return corrompido
       ? `${i.nome} ainda senta junto à fogueira. O fogo é que já não esquenta. Do Jarau, alguém chama, e a cada noite demora menos para responder.`
-      : `${i.nome} chegou por último e ficou até o fim. Quando perguntam pela Ronda, oferece um banco, serve um mate e muda de assunto.`
+      : `${i.nome} chegou sem ter ninguém e ficou até o fim. Quando perguntam pela Ronda, oferece um banco, serve um mate e muda de assunto.`
   }
   const e = PERSONAGENS[i.id]!.epilogos
   return i.estado === 'morto' ? e.morto : corrompido ? e.corrompido : (marcas.includes(`honrou:${i.id}`) && EPILOGOS_HONRADOS[i.id]) || e.vivo
